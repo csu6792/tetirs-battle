@@ -78,7 +78,7 @@ canvas{display:block;border-radius:6px;background:#0b1230}
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
 const W=10,H=20,COLS=['','#2ec4f1','#ffd23f','#b86bff','#3ddc84','#ff5a5f','#4d7cfe','#ff9f1c','#7a869e'];
-const DEF_URL='wss://broker.mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
+const DEF_URL='wss://mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
 // ===== 迷你 MQTT 3.1.1 over WebSocket 客戶端（QoS0，不需外部函式庫） =====
