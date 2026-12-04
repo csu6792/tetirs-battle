@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>方塊對戰 Tetris Battle</title>
+<meta name="theme-color" content="#0f1530">
+<style>
+:root{--bg:#0f1530;--tx:#f2f5ff;--mu:#9fb0dd;--ac:#ffd23f;--ok:#3ddc84;--bad:#ff5a5f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:radial-gradient(120% 80% at 50% 0,#27407a,var(--bg) 70%);color:var(--tx);font-family:-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button{font-family:inherit;color:inherit;border:0;cursor:pointer}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center}
+.scr.on{display:flex}
+h1{margin:0;font-size:34px}.mu{color:var(--mu);font-size:14px;margin:0}
+input{padding:12px 14px;border-radius:12px;border:2px solid #3a4f8a;background:#16204a;color:var(--tx);font-size:18px;text-align:center;width:min(80vw,260px);font-family:inherit;user-select:text;-webkit-user-select:text}
+.btn{padding:14px 22px;border-radius:14px;background:linear-gradient(#5ee39b,#2fbf6e);color:#063a1d;font-weight:900;font-size:18px;box-shadow:0 4px 0 #1f8a4e;min-width:220px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1f8a4e}
+.btn.alt{background:linear-gradient(#8fb4ff,#5a86e8);color:#0b1f4d;box-shadow:0 4px 0 #3a5fb5}
+.btn.off{background:#3a456b;color:#8c98c0;box-shadow:none;pointer-events:none}
+details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(86vw,320px);margin-top:6px}
+#code{font-size:56px;font-weight:900;letter-spacing:8px;color:var(--ac)}
+.pl{display:flex;justify-content:space-between;gap:20px;width:min(80vw,280px);padding:12px 16px;border-radius:14px;background:rgba(255,255,255,.1);font-weight:800}
+.pl i{font-style:normal;color:var(--ok)}
+#game{justify-content:flex-start;gap:6px;padding:8px}
+#hud{font-size:14px;color:var(--mu);height:22px;margin-top:4px}#hud b{color:var(--tx)}
+#field{display:flex;gap:10px;align-items:flex-start;justify-content:center}
+.side{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mu)}
+#stat{font-size:12px;line-height:1.5;color:var(--tx);font-weight:800;text-align:center}
+canvas{display:block;border-radius:6px;background:#0b1230}
+#meBox{position:relative;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#garb{position:absolute;left:-7px;bottom:0;width:5px;height:0;background:var(--bad);border-radius:3px;transition:height .15s}
+.fl{position:absolute;left:0;right:0;background:#fff;pointer-events:none;animation:fl .3s forwards}
+@keyframes fl{to{opacity:0;transform:scaleY(.2)}}
+.pop{position:absolute;left:50%;top:35%;transform:translateX(-50%);font-weight:900;font-size:26px;color:var(--ac);-webkit-text-stroke:1px #5a3a00;text-shadow:0 3px 0 #5a3a00;pointer-events:none;animation:pp .9s forwards;white-space:nowrap}
+@keyframes pp{to{opacity:0;transform:translate(-50%,-60px)}}
+#cd{position:absolute;inset:0;display:grid;place-items:center;font-size:80px;font-weight:900;text-shadow:0 4px 0 #0008;pointer-events:none}
+.shk{animation:shk .3s}@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(100%,420px);margin-top:6px}
+#pad button{height:46px;border-radius:12px;background:rgba(255,255,255,.12);font-weight:800;font-size:18px}
+#pad button:active{background:rgba(255,255,255,.32)}
+.ovl{position:absolute;inset:0;background:rgba(6,10,25,.8);display:grid;place-content:center;gap:10px;text-align:center;z-index:10}
+.ovl[hidden]{display:none}.ovl h2{margin:0;font-size:34px}
+</style>
+</head>
+<body>
+<div id="lobby" class="scr on">
+  <h1>🧱 方塊對戰</h1><p class="mu">Tetris Battle · MQTT 連線對戰</p>
+  <input id="name" maxlength="8" placeholder="你的暱稱">
+  <input id="room" inputmode="numeric" maxlength="4" placeholder="房間號碼（4 位數）">
+  <button class="btn" id="bJoin">加入房間</button>
+  <button class="btn alt" id="bRand">建立隨機房間</button>
+  <details><summary>進階設定</summary><input id="url" placeholder="wss://broker.mqttgo.io:8084/mqtt"></details>
+  <div id="lmsg" class="mu"></div>
+</div>
+<div id="wait" class="scr">
+  <p class="mu">房間號碼（把它告訴朋友）</p><div id="code"></div>
+  <button class="btn alt" id="bShare" style="min-width:0;padding:8px 16px;font-size:14px">複製邀請連結</button>
+  <div class="pl"><span id="p1"></span><i id="r1"></i></div>
+  <div class="pl"><span id="p2"></span><i id="r2"></i></div>
+  <button class="btn" id="bReady">我準備好了</button>
+  <button class="btn alt" id="bLeave">離開房間</button>
+  <div id="wst" class="mu"></div>
+</div>
+<div id="game" class="scr">
+  <div id="hud"></div>
+  <div id="field">
+    <div class="side"><div>HOLD</div><canvas id="cHold"></canvas><div>NEXT</div><canvas id="cNext"></canvas><div id="stat"></div></div>
+    <div id="meBox"><canvas id="cMe"></canvas><div id="garb"></div><div id="cd"></div></div>
+    <div class="side"><div id="oppName"></div><canvas id="cOpp"></canvas></div>
+  </div>
+  <div id="pad"></div>
+  <div class="ovl" id="over" hidden><h2 id="rt"></h2><p class="mu" id="rs"></p>
+    <button class="btn" id="bAgain">再來一局</button><button class="btn alt" id="bLeave2">離開房間</button></div>
+</div>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const W=10,H=20,COLS=['','#2ec4f1','#ffd23f','#b86bff','#3ddc84','#ff5a5f','#4d7cfe','#ff9f1c','#7a869e'];
+const DEF_URL='wss://broker.mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+
+// ===== 迷你 MQTT 3.1.1 over WebSocket 客戶端（QoS0，不需外部函式庫） =====
+const enc=s=>new TextEncoder().encode(s),dec=b=>new TextDecoder().decode(b);
+const sb=s=>{const b=enc(s);return[b.length>>8,b.length&255,...b]};
+const lb=n=>{const a=[];do{let b=n%128;n=Math.floor(n/128);if(n>0)b|=128;a.push(b)}while(n>0);return a};
+function parseBuf(buf){const out=[];let i=0;
+  while(buf.length-i>=2){let mul=1,len=0,j=i+1,b;
+    do{if(j>=buf.length)return{out,rest:buf.slice(i)};b=buf[j++];len+=(b&127)*mul;mul*=128}while(b&128);
+    if(buf.length-j<len)return{out,rest:buf.slice(i)};
+    out.push({t:buf[i]>>4,f:buf[i]&15,b:buf.slice(j,j+len)});i=j+len}
+  return{out,rest:buf.slice(i)}}
+class MQ{
+  constructor(url,id,wt,wm,on){Object.assign(this,{url,id,wt,wm,on,buf:new Uint8Array(0),pid:1,closed:false});this.open()}
+  open(){let ws;try{ws=new WebSocket(this.url,'mqtt')}catch(e){this.on.err('網址格式錯誤');return}
+    this.ws=ws;ws.binaryType='arraybuffer';
+    ws.onopen=()=>{const body=[...sb('MQTT'),4,6,0,30,...sb(this.id),...sb(this.wt),...sb(this.wm)];this.raw([0x10,...lb(body.length),...body])};
+    ws.onmessage=e=>{const a=new Uint8Array(e.data),c=new Uint8Array(this.buf.length+a.length);c.set(this.buf);c.set(a,this.buf.length);const r=parseBuf(c);this.buf=r.rest;r.out.forEach(p=>this.pkt(p))};
+    ws.onclose=()=>{clearInterval(this.hb);this.on.state(false);if(!this.closed)this.rt=setTimeout(()=>this.open(),1500)};
+    ws.onerror=()=>{}}
+  pkt(p){if(p.t===2){if(p.b[1]===0){this.hb=setInterval(()=>this.raw([0xC0,0]),15000);this.on.state(true)}else this.on.err('Broker 拒絕連線（代碼 '+p.b[1]+'）')}
+    else if(p.t===3){const q=(p.f>>1)&3,tl=(p.b[0]<<8)|p.b[1];let o=2+tl;const topic=dec(p.b.slice(2,o));if(q>0)o+=2;this.on.msg(topic,dec(p.b.slice(o)))}}
+  raw(a){if(this.ws&&this.ws.readyState===1)this.ws.send(new Uint8Array(a))}
+  sub(t){const x=sb(t),id=this.pid++;this.raw([0x82,...lb(x.length+3),(id>>8)&255,id&255,...x,0])}
+  pub(t,s){const body=[...sb(t),...enc(s)];this.raw([0x30,...lb(body.length),...body])}
+  close(){this.closed=true;clearTimeout(this.rt);clearInterval(this.hb);this.raw([0xE0,0]);try{this.ws.close()}catch(e){}}
+}
+
+// ===== 俄羅斯方塊核心 =====
+const P=[['....','IIII','....','....'],['OO','OO'],['.T.','TTT','...'],['.SS','SS.','...'],['ZZ.','.ZZ','...'],['J..','JJJ','...'],['..L','LLL','...']];
+const SZ=P.map(r=>r.length);
+const SH=P.map(rows=>{let m=rows.map(r=>[...r].map(c=>c!=='.'?1:0));const n=m.length,out=[];
+  for(let r=0;r<4;r++){const cs=[];m.forEach((row,y)=>row.forEach((v,x)=>{if(v)cs.push([x,y])}));out.push(cs);m=Array.from({length:n},(_,y)=>Array.from({length:n},(_,x)=>m[n-1-x][y]))}
+  return out});
+const KICK=[[0,0],[-1,0],[1,0],[0,-1],[-2,0],[2,0],[-1,-1],[1,-1]];
+const ATK=[0,0,1,2,4];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const emptyRow=()=>Array(W).fill(0);
+let me={id:'p'+Math.random().toString(36).slice(2,8),name:''},opp=null,room='',myReady=false,phase='lobby',mq=null,G=null,oppG,cdT=0,CELL=24,MINI=13,OC=10;
+oppG={s:'0'.repeat(W*H),dead:false};
+
+function bag(){const a=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){const j=Math.floor(G.rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}G.queue.push(...a)}
+function coll(k,r,x,y){for(const[cx,cy]of SH[k][r]){const X=x+cx,Y=y+cy;if(X<0||X>=W||Y>=H||(Y>=0&&G.board[Y][X]))return true}return false}
+function gr(){const c=G.cur;return coll(c.k,c.r,c.x,c.y+1)}
+function spawn(){while(G.queue.length<7)bag();const k=G.queue.shift();G.cur={k,r:0,x:(W-SZ[k])>>1,y:k===0?-1:0};G.canHold=true;G.lT=0;G.mv=0;G.gT=0;G.dirty=1;if(coll(k,0,G.cur.x,G.cur.y))die()}
+function touch(){if(gr()&&G.mv<15){G.lT=0;G.mv++}G.dirty=1}
+function mv(d){const c=G.cur;if(!coll(c.k,c.r,c.x+d,c.y)){c.x+=d;touch()}}
+function soft(){const c=G.cur;if(!gr()){c.y++;G.dirty=1;G.gT=0}}
+function rot(d){const c=G.cur,nr=(c.r+d+4)%4;for(const[kx,ky]of KICK)if(!coll(c.k,nr,c.x+kx,c.y+ky)){c.r=nr;c.x+=kx;c.y+=ky;touch();return}}
+function hard(){const c=G.cur;while(!gr())c.y++;lock()}
+function doHold(){if(!G.canHold)return;const k=G.cur.k;if(G.hold==null){G.hold=k;spawn()}else{G.queue.unshift(G.hold);G.hold=k;spawn()}G.canHold=false}
+function lock(){const c=G.cur;
+  for(const[cx,cy]of SH[c.k][c.r]){const Y=c.y+cy;if(Y<0)return die();G.board[Y][c.x+cx]=c.k+1}
+  const rows=[];for(let y=0;y<H;y++)if(G.board[y].every(v=>v))rows.push(y);
+  if(rows.length){rows.forEach(flash);G.board=G.board.filter((_,y)=>!rows.includes(y));while(G.board.length<H)G.board.unshift(emptyRow());
+    G.combo++;G.lines+=rows.length;let a=ATK[rows.length]+Math.min(4,Math.floor((G.combo+1)/2));
+    if(G.board.every(r=>r.every(v=>!v)))a+=6;
+    const cut=Math.min(G.pending,a);G.pending-=cut;a-=cut;
+    if(a>0){G.sent+=a;send({t:'atk',n:a})}
+    pop((rows.length===4?'TETRIS! ':'')+(G.combo>=1?'COMBO×'+(G.combo+1)+' ':'')+(a>0?'+'+a:''))}
+  else{G.combo=-1;if(G.pending>0)garbage()}
+  if(!G.dead)spawn();G.dirty=1}
+function garbage(){const n=Math.min(G.pending,8);G.pending-=n;let hole=Math.floor(Math.random()*W);
+  const lost=G.board.splice(0,n);for(let i=0;i<n;i++){if(Math.random()<.3)hole=Math.floor(Math.random()*W);const r=Array(W).fill(8);r[hole]=0;G.board.push(r)}
+  shake();if(lost.some(r=>r.some(v=>v)))die()}
+function die(){if(phase==='over')return;send({t:'dead'});endGame(false,'')}
+function endGame(win,why){if(phase==='over')return;phase='over';if(G)G.dead=true;myReady=false;if(opp)opp.ready=false;
+  $('rt').textContent=win?'🏆 你贏了！':'💥 你輸了';$('rs').textContent=why+'消 '+G.lines+' 行 · 送出攻擊 '+G.sent;$('over').hidden=false}
+
+// ===== 連線與房間 =====
+const send=o=>{if(mq)mq.pub(PFX+room,JSON.stringify({...o,f:me.id}))};
+function show(id){['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id))}
+const lmsg=t=>{$('lmsg').textContent=t};
+function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('請輸入 4 位數房間號碼');
+  me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=$('url').value.trim()||DEF_URL;SS('tb-name',me.name);SS('tb-url',url);
+  room=r;opp=null;myReady=false;lmsg('連線中…');if(mq)mq.close();
+  mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
+    state:ok=>{if(ok){mq.sub(PFX+room);send({t:'join',n:me.name});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
+      else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
+    msg:onMsg,err:lmsg})}
+function leave(){if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);phase='lobby';opp=null;$('over').hidden=true;show('lobby');lmsg('')}
+function updateWait(){$('code').textContent=room;$('p1').textContent='你：'+me.name;$('r1').textContent=myReady?'✔ 已準備':'';
+  $('p2').textContent=opp?'對手：'+opp.name:'等待對手加入…';$('r2').textContent=opp&&opp.ready?'✔ 已準備':'';
+  $('bReady').textContent=myReady?'取消準備':'我準備好了';$('bReady').classList.toggle('off',!opp)}
+function setReady(v){myReady=v;send({t:'ready',v});updateWait();tryStart()}
+function tryStart(){if(phase==='wait'&&myReady&&opp&&opp.ready&&me.id<opp.id){const seed=Math.floor(Math.random()*2e9);send({t:'start',seed});begin(seed)}}
+function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||m.f===me.id)return;
+  switch(m.t){
+    case'join':if(opp&&opp.id!==m.f){send({t:'full',to:m.f});break}
+      opp={id:m.f,name:m.n||'對手',ready:false};if(!m.r)send({t:'join',n:me.name,r:1});updateWait();break;
+    case'full':if(m.to===me.id){leave();lmsg('房間已滿，請換一個號碼')}break;
+    case'ready':if(opp&&m.f===opp.id){opp.ready=!!m.v;updateWait();tryStart()}break;
+    case'start':if(phase==='wait'&&opp&&m.f===opp.id)begin(m.seed);break;
+    case'b':if(opp&&m.f===opp.id&&typeof m.s==='string'&&m.s.length===W*H)oppG.s=m.s;break;
+    case'atk':if(phase==='play'&&opp&&m.f===opp.id)G.pending=Math.min(20,G.pending+(m.n|0));break;
+    case'dead':if((phase==='play'||phase==='count')&&opp&&m.f===opp.id){oppG.dead=true;endGame(true,'對手落敗 · ')}break;
+    case'bye':if(opp&&m.f===opp.id){opp=null;if(phase==='play'||phase==='count')endGame(true,'對手離線 · ');else if(phase==='wait'||phase==='over')updateWait()}break}}
+function begin(seed){phase='count';$('over').hidden=true;show('game');
+  G={board:Array.from({length:H},emptyRow),cur:null,hold:null,canHold:true,queue:[],rand:rng(seed),pending:0,lines:0,sent:0,combo:-1,gT:0,lT:0,mv:0,el:0,dirty:1,ls:0,dead:false};
+  oppG={s:'0'.repeat(W*H),dead:false};$('oppName').textContent=opp?opp.name:'';
+  $('hud').innerHTML='<b>'+me.name+'</b> vs <b>'+(opp?opp.name:'')+'</b> · 房 '+room;layout();
+  let n=3;const cd=$('cd');cd.textContent=n;clearInterval(cdT);
+  cdT=setInterval(()=>{n--;if(n>0)cd.textContent=n;else{clearInterval(cdT);cd.textContent='';if(phase==='count'){phase='play';spawn()}}},800)}
+
+// ===== 輸入 =====
+const HLD={l:{on:0,n:0},r:{on:0,n:0},d:{on:0,n:0}};
+function act(k){if(k==='l')mv(-1);else if(k==='r')mv(1);else soft()}
+function press(k){if(phase!=='play'||!G||G.dead)return;
+  if(HLD[k]){HLD[k].on=1;HLD[k].n=performance.now()+(k==='d'?70:150);act(k)}
+  else if(k==='cw')rot(1);else if(k==='ccw')rot(-1);else if(k==='drop')hard();else if(k==='hold')doHold()}
+function release(k){if(HLD[k])HLD[k].on=0}
+const KM={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d',ArrowUp:'cw',x:'cw',X:'cw',z:'ccw',Z:'ccw',' ':'drop',c:'hold',C:'hold',Shift:'hold'};
+window.addEventListener('keydown',e=>{const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat)return;press(k)});
+window.addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
+[['←','l'],['↓','d'],['→','r'],['HOLD','hold'],['↺','ccw'],['↻','cw'],['⤓ 直落','drop']].forEach(([t,k],i)=>{
+  const b=document.createElement('button');b.textContent=t;if(k==='drop')b.style.gridColumn='span 2';
+  b.addEventListener('pointerdown',e=>{e.preventDefault();press(k)});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>release(k)));$('pad').appendChild(b)});
+
+// ===== 繪製 =====
+const cMe=$('cMe'),cHold=$('cHold'),cNext=$('cNext'),cOpp=$('cOpp'),box=$('meBox');
+function size(cv,w,h){const d=Math.min(2,window.devicePixelRatio||1);cv.width=w*d;cv.height=h*d;cv.style.width=w+'px';cv.style.height=h+'px';cv._d=d}
+function layout(){const w=window.innerWidth,h=window.innerHeight;let c=Math.floor(Math.min((w-56)/16.4,(h-190)/20));c=Math.max(14,Math.min(34,c));
+  CELL=c;MINI=Math.floor(c*.55);OC=Math.floor(c*.42);
+  size(cMe,W*c,H*c);size(cHold,4*MINI,3*MINI);size(cNext,4*MINI,9*MINI);size(cOpp,W*OC,H*OC)}
+function cell(g,x,y,s,col,a){g.globalAlpha=a||1;g.fillStyle=col;g.fillRect(x+1,y+1,s-2,s-2);const t=Math.max(2,s*.14);
+  g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+1,y+1,s-2,t);g.fillStyle='rgba(0,0,0,.22)';g.fillRect(x+1,y+s-1-t,s-2,t);g.globalAlpha=1}
+function ctx(cv){const g=cv.getContext('2d');g.setTransform(cv._d||1,0,0,cv._d||1,0,0);g.clearRect(0,0,cv.width,cv.height);return g}
+function mini(g,k,ox,oy,s,a){const cs=SH[k][0],mx=Math.min(...cs.map(c=>c[0])),my=Math.min(...cs.map(c=>c[1])),w=Math.max(...cs.map(c=>c[0]))-mx+1,h=Math.max(...cs.map(c=>c[1]))-my+1;
+  for(const[cx,cy]of cs)cell(g,ox+(4*s-w*s)/2+(cx-mx)*s,oy+(3*s-h*s)/2+(cy-my)*s,s,COLS[k+1],a)}
+let lastStat='';
+function draw(){
+  let g=ctx(cMe),s=CELL;
+  g.fillStyle='rgba(255,255,255,.04)';for(let x=0;x<W;x++)for(let y=0;y<H;y++)if((x+y)%2)g.fillRect(x*s,y*s,s,s);
+  if(G){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=G.board[y][x];if(v)cell(g,x*s,y*s,s,COLS[v])}
+    if(G.cur&&phase==='play'&&!G.dead){const c=G.cur;let gy=c.y;while(!coll(c.k,c.r,c.x,gy+1))gy++;
+      for(const[cx,cy]of SH[c.k][c.r]){if(gy+cy>=0)cell(g,(c.x+cx)*s,(gy+cy)*s,s,COLS[c.k+1],.25)}
+      for(const[cx,cy]of SH[c.k][c.r]){if(c.y+cy>=0)cell(g,(c.x+cx)*s,(c.y+cy)*s,s,COLS[c.k+1])}}
+    $('garb').style.height=Math.min(G.pending,H)*s+'px';
+    g=ctx(cHold);if(G.hold!=null)mini(g,G.hold,0,0,MINI,G.canHold?1:.35);
+    g=ctx(cNext);for(let i=0;i<3&&i<G.queue.length;i++)mini(g,G.queue[i],0,i*3*MINI,MINI);
+    const st='行 '+G.lines+'<br>攻擊 '+G.sent;if(st!==lastStat){lastStat=st;$('stat').innerHTML=st}}
+  g=ctx(cOpp);const o=OC;g.fillStyle='rgba(255,255,255,.04)';
+  for(let i=0;i<W*H;i++){const v=+oppG.s[i];if(v)cell(g,(i%W)*o,Math.floor(i/W)*o,o,COLS[v],oppG.dead?.35:1)}}
+function flash(y){const d=document.createElement('div');d.className='fl';d.style.top=y*CELL+'px';d.style.height=CELL+'px';box.appendChild(d);setTimeout(()=>d.remove(),320)}
+function pop(t){if(!t.trim())return;const d=document.createElement('div');d.className='pop';d.textContent=t;box.appendChild(d);setTimeout(()=>d.remove(),950)}
+function shake(){box.classList.remove('shk');void box.offsetWidth;box.classList.add('shk')}
+
+// ===== 主迴圈 =====
+let lastT=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));lastT=t;
+  if(phase==='play'&&G&&!G.dead){
+    for(const k of['l','r','d']){const h=HLD[k];if(h.on&&t>=h.n){act(k);h.n+=k==='d'?35:50;if(h.n<t)h.n=t+50}}
+    if(G.dead)return draw();
+    G.el+=dt;G.gT+=dt;const iv=Math.max(70,700*Math.pow(.9,Math.floor(G.el/20000)));
+    if(G.gT>=iv){G.gT=0;if(!gr()){G.cur.y++;G.dirty=1}}
+    if(G.cur&&gr()){G.lT+=dt;if(G.lT>=500)lock()}else G.lT=0;
+    if(G.dirty&&t-G.ls>110&&G.cur){G.ls=t;G.dirty=0;const a=G.board.map(r=>r.slice());
+      for(const[cx,cy]of SH[G.cur.k][G.cur.r]){const Y=G.cur.y+cy;if(Y>=0&&Y<H)a[Y][G.cur.x+cx]=G.cur.k+1}
+      send({t:'b',s:a.map(r=>r.join('')).join('')})}}
+  draw()}
+
+// ===== 介面事件 =====
+$('name').value=LS('tb-name')||'';$('url').value=LS('tb-url')||'';
+const h0=(location.hash||'').replace('#','');if(/^\d{4}$/.test(h0))$('room').value=h0;
+$('bJoin').onclick=()=>join($('room').value);
+$('bRand').onclick=()=>{const r=String(1000+Math.floor(Math.random()*9000));$('room').value=r;join(r)};
+$('bReady').onclick=()=>{if(opp)setReady(!myReady)};
+$('bLeave').onclick=leave;$('bLeave2').onclick=leave;
+$('bAgain').onclick=()=>{$('over').hidden=true;phase='wait';show('wait');updateWait();setReady(true)};
+$('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='已複製邀請連結'})}catch(e){$('wst').textContent=u}};
+window.addEventListener('resize',layout);layout();requestAnimationFrame(loop);
+window.__tb={parseBuf,MQ,lb,sb};
+})();
+</script>
+</body>
+</html>
