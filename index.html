@@ -5,11 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>方塊對戰 Tetris Battle</title>
 <meta name="theme-color" content="#3f9a22">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 :root{--tx:#fff;--mu:#efffe0;--ac:#ffd21f;--ok:#7dff6a;--bad:#ff3b3b}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;color:var(--tx);
-  font-family:"Arial Rounded MT Bold","Arial Black",-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
+  font-synthesis:none;
+  font-family:"Lilita One","Arial Rounded MT Bold","Arial Black",-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
   background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 24px,transparent 24px 48px),radial-gradient(130% 90% at 50% 0%,#c8f76e 0%,#62c12f 45%,#2c8419 100%);background-color:#4fae29}
 button{font-family:inherit;color:inherit;border:0;cursor:pointer}
 .toon{font-weight:900;color:#fff;-webkit-text-stroke:2px #17200d;paint-order:stroke fill;text-shadow:0 3px 0 #17200d}
@@ -37,9 +40,16 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
 
 /* ===== 遊戲畫面 ===== */
 #game{justify-content:flex-start;gap:6px;padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}
-#hud{display:flex;align-items:center;justify-content:space-between;width:100%;max-width:960px;height:30px;font-size:14px;gap:8px}
-#hudTxt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;-webkit-text-stroke:1.5px #17200d}
-#hud .tg{display:flex;gap:6px;flex:none}
+#hud{display:flex;align-items:flex-start;width:100%;max-width:960px;height:44px;gap:6px}
+.plate{flex:1;min-width:0;height:30px;margin-top:4px;display:flex;align-items:center;padding:0 10px;border-radius:10px;font-size:15px;white-space:nowrap;
+  -webkit-text-stroke:1.5px #111;paint-order:stroke fill;text-shadow:0 2px 0 #111;box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -3px 0 rgba(0,0,0,.25),0 3px 0 #17200d}
+.plate span{overflow:hidden;text-overflow:ellipsis}
+.plate.me{background:linear-gradient(#6fcbff,#1e6fd8)}
+.plate.op{background:linear-gradient(#ff9a9a,#d42f3a);justify-content:flex-end}
+.timer{flex:none;display:flex;flex-direction:column;align-items:center;min-width:76px;padding:3px 10px 4px;border-radius:0 0 14px 14px;background:linear-gradient(#ffffff,#c9ced8);box-shadow:inset 0 -3px 0 #9aa1ab,0 3px 0 #17200d;line-height:1}
+.timer small{font-size:10px;color:#5a616d;letter-spacing:1px}
+.timer b{font-size:24px;font-weight:400;color:#ffb01f;-webkit-text-stroke:2px #3a1d00;paint-order:stroke fill;text-shadow:0 2px 0 #3a1d00}
+#hud .tg{display:flex;gap:6px;flex:none;margin-top:4px}
 #hud .tg button{width:36px;height:30px;border-radius:10px;background:rgba(0,0,0,.28);font-size:16px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
 #hud .tg button.no{opacity:.45}
 #arena{display:flex;gap:12px;align-items:flex-start;justify-content:center}
@@ -72,12 +82,13 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
 #arena.tall .ox{display:none}
 #arena:not(.tall) .osent{display:none}
 #arena:not(.tall) .ocore{position:relative}
-#arena:not(.tall) .oname{position:absolute;top:-34px;left:0;right:0;font-size:14px}
+#arena:not(.tall) .oname{display:none}
 #arena.tall .frame.opp{padding:0;margin:10px 0 0;background:none;box-shadow:none}
 #arena.tall .frame.opp::before{display:none}
 #ko{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.45);font-size:calc(var(--oc,10)*2.6px);font-weight:900;color:#ff3b4e;-webkit-text-stroke:2px #2a0006;paint-order:stroke fill}
 #ko.on{display:grid;animation:kin .4s ease-out}@keyframes kin{from{transform:scale(1.8);opacity:0}}
 #cd{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4}
+#cd span.s{font-size:calc(var(--cs,24)*1.8px)!important}
 #cd span{font-size:calc(var(--cs,24)*3.4px);font-weight:900;color:#ffd21f;-webkit-text-stroke:3px #3a1d00;paint-order:stroke fill;text-shadow:0 6px 0 #3a1d00;animation:cdn .8s ease-out forwards}
 @keyframes cdn{0%{transform:scale(2.4);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.85);opacity:0}}
 .pop{position:absolute;left:50%;top:62%;display:flex;flex-direction:column;align-items:center;pointer-events:none;white-space:nowrap;z-index:3;font-size:calc(var(--cs,24)*1px);animation:pp 1.35s forwards}
@@ -101,6 +112,11 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
 .ovl .card{animation:oin .45s cubic-bezier(.2,1.6,.4,1)}@keyframes oin{from{transform:scale(.5);opacity:0}}
 #rt{margin:0;font-size:36px;font-weight:900;-webkit-text-stroke:2.5px #17200d;paint-order:stroke fill;text-shadow:0 4px 0 #17200d}
 #rt.win{color:#ffd21f}#rt.lose{color:#ff5a5f}
+#rt small{display:block;font-size:17px;color:#fff;-webkit-text-stroke:1.5px #17200d;text-shadow:0 2px 0 #17200d;margin-top:6px}
+#rs .why{font-size:15px;margin-bottom:10px;color:#fff;text-shadow:0 2px 0 #17200d}
+#rs .chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#rs .chips span{background:#15161a;border-radius:10px;padding:7px 10px;font-size:14px;box-shadow:0 0 0 2px #59606b}
+#rs b{color:#ffb01f;font-weight:400}
 #stars{font-size:30px;letter-spacing:6px;min-height:36px}
 #stars span{display:inline-block;animation:st .5s backwards}@keyframes st{from{transform:scale(0) rotate(-90deg)}}
 </style>
@@ -108,29 +124,29 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
 <body>
 <div id="lobby" class="scr on">
   <h1 class="logo toon"><span style="--c:#22c7f0;--r:-6deg">方</span><span style="--c:#ffd21f;--r:4deg">塊</span><span style="--c:#d23fd6;--r:-3deg">對</span><span style="--c:#ff3b4e;--r:5deg">戰</span></h1>
-  <p class="sub toon">TETRIS BATTLE · 連線對戰</p>
+  <p class="sub toon">⚔ 1 VS 1 線上方塊大亂鬥 ⚔</p>
   <div class="card">
-    <input id="name" maxlength="8" placeholder="你的暱稱">
-    <input id="room" inputmode="numeric" maxlength="4" placeholder="房間號碼（4 位數）">
-    <button class="btn" id="bJoin">加入房間</button>
-    <button class="btn alt" id="bRand">建立隨機房間</button>
-    <details><summary>進階設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
+    <input id="name" maxlength="8" placeholder="輸入玩家名稱">
+    <input id="room" inputmode="numeric" maxlength="4" placeholder="房間代碼（4 位數）">
+    <button class="btn" id="bJoin">▶ 進入戰場</button>
+    <button class="btn alt" id="bRand">⚡ 開新房間</button>
+    <details><summary>⚙ 伺服器設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
     <div id="lmsg" class="mu"></div>
   </div>
 </div>
 <div id="wait" class="scr">
   <div class="card">
-    <p class="mu">房間號碼（把它告訴朋友）</p><div id="code"></div>
-    <button class="btn alt" id="bShare" style="min-width:0;padding:8px 16px;font-size:14px">複製邀請連結</button>
+    <p class="mu">ROOM CODE · 把代碼分享給對手</p><div id="code"></div>
+    <button class="btn alt" id="bShare" style="min-width:0;padding:8px 16px;font-size:14px">📨 邀請好友</button>
     <div class="pl"><span id="p1"></span><i id="r1"></i></div>
     <div class="pl"><span id="p2"></span><i id="r2"></i></div>
-    <button class="btn" id="bReady">我準備好了</button>
-    <button class="btn alt" id="bLeave">離開房間</button>
+    <button class="btn" id="bReady">✋ 準備！</button>
+    <button class="btn alt" id="bLeave">🚪 離開房間</button>
     <div id="wst" class="mu"></div>
   </div>
 </div>
 <div id="game" class="scr">
-  <div id="hud"><span id="hudTxt" class="toon"></span><div class="tg"><button id="bBgm" title="背景音樂">🎵</button><button id="bSnd" title="音效">🔊</button></div></div>
+  <div id="hud"><div class="plate me"><span id="hMe"></span></div><div class="timer"><small>TIME</small><b id="tm">00:00</b></div><div class="plate op"><span id="hOp"></span></div><div class="tg"><button id="bBgm" title="背景音樂">🎵</button><button id="bSnd" title="音效">🔊</button></div></div>
   <div id="arena">
     <div class="frame me" id="fMe">
       <div class="col"><div class="lab">HOLD</div><canvas id="cHold"></canvas>
@@ -150,8 +166,8 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
   </div>
   <div id="keys" class="mu">← → 移動　↓ 軟降　↑ / X 右轉　Z 左轉　空白 直落　C 保留</div>
   <div id="pad"></div>
-  <div class="ovl" id="over" hidden><div class="card"><div id="stars"></div><h2 id="rt"></h2><p class="mu" id="rs"></p>
-    <button class="btn" id="bAgain">再來一局</button><button class="btn alt" id="bLeave2">離開房間</button></div></div>
+  <div class="ovl" id="over" hidden><div class="card"><div id="stars"></div><h2 id="rt"></h2><div id="rs"></div>
+    <button class="btn" id="bAgain">🔄 再戰一場</button><button class="btn alt" id="bLeave2">🏠 回大廳</button></div></div>
 </div>
 <div id="fx"></div>
 <script>
@@ -159,7 +175,7 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
 const $=id=>document.getElementById(id);
 const W=10,H=20;
 // 1~7 方塊顏色，8 垃圾行，9 影子
-const BASE=['','#22c7f0','#ffd21f','#d23fd6','#4ed43c','#ff3b4e','#3a5bff','#ff9a1a','#8b909a'];
+const BASE=['','#22c7f0','#ffd21f','#d23fd6','#4ed43c','#ff3b4e','#3a5bff','#ff9a1a','#c3c8d0','','#f4f6fa'];
 function mix(hex,t,white){const n=parseInt(hex.slice(1),16),T=white?255:0;let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r+(T-r)*t);g=Math.round(g+(T-g)*t);b=Math.round(b+(T-b)*t);return'rgb('+r+','+g+','+b+')'}
 const PAL=BASE.map(c=>c?[c,mix(c,.55,1),mix(c,.45,0)]:null);
 const DEF_URL='wss://mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
@@ -193,9 +209,14 @@ class MQ{
 }
 
 // ===== 音效（Web Audio 即時合成，不需音檔） =====
-let AC=null,MG=null,NOISE=null;const AU={mute:LS('tb-mute')==='1',bgm:LS('tb-bgm')!=='0'};
+let AC=null,MG=null,MUS=null,DLY=null,REV=null,NOISE=null;const AU={mute:LS('tb-mute')==='1',bgm:LS('tb-bgm')!=='0'};
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
-    try{AC=new C();MG=AC.createGain();MG.gain.value=AU.mute?0:.6;MG.connect(AC.destination);
+    try{AC=new C();const CP=AC.createDynamicsCompressor();CP.threshold.value=-14;CP.ratio.value=4;CP.connect(AC.destination);
+      MG=AC.createGain();MG.gain.value=AU.mute?0:.7;MG.connect(CP);MUS=AC.createGain();MUS.gain.value=.55;MUS.connect(MG);
+      DLY=AC.createDelay(1);DLY.delayTime.value=.33;const fb=AC.createGain(),dw=AC.createGain();fb.gain.value=.3;dw.gain.value=.26;DLY.connect(fb);fb.connect(DLY);DLY.connect(dw);dw.connect(MUS);
+      REV=AC.createConvolver();const n=Math.floor(AC.sampleRate*1.6),ir=AC.createBuffer(2,n,AC.sampleRate);
+      for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}
+      REV.buffer=ir;const rw=AC.createGain();rw.gain.value=.2;REV.connect(rw);rw.connect(MUS);
       NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
   if(AC.state==='suspended')AC.resume();return AC}
 ['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>ac(),{passive:true}));
@@ -231,20 +252,50 @@ const SFX={
   win(){[[72,0],[76,.12],[79,.24],[84,.36],[79,.54],[84,.66]].forEach(([m,t])=>tone(mtof(m),.24,'square',.09,t));tone(mtof(48),.9,'triangle',.16,.36)},
   lose(){[67,63,60,55].forEach((m,i)=>tone(mtof(m),.32,'triangle',.13,i*.22,mtof(m)*.96));noise(.6,.15,.85,800,100)}
 };
-// 原創背景音樂（A 小調 8 小節循環）
-const MEL=[69,72,76,72,74,72,71,69, 65,69,72,69,77,76,74,72, 72,76,79,76,74,72,74,76, 74,71,67,71,74,0,71,0,
-           69,76,81,76,79,77,76,74, 72,77,81,77,79,77,76,72, 67,72,76,79,77,76,74,72, 71,74,79,74,76,0,0,0];
-const BAS=[45,41,48,43,45,41,48,43];
+// ===== 背景音樂（原創曲 A–B 段 16 小節循環：鼓組、合成貝斯、和弦鋪底、雙振盪器主旋律＋延遲與殘響） =====
+const SONG={
+  A:{mel:[69,72,76,72,74,72,71,69, 65,69,72,69,77,76,74,72, 72,76,79,76,74,72,74,76, 74,71,67,71,74,0,71,0,
+          69,76,81,76,79,77,76,74, 72,77,81,77,79,77,76,72, 67,72,76,79,77,76,74,72, 71,74,79,74,76,0,0,0],
+     ch:['Am','F','C','G','Am','F','C','G']},
+  B:{mel:[77,76,77,79,81,0,77,0, 79,77,79,81,83,0,79,0, 76,79,83,79,81,79,76,74, 76,0,72,0,69,72,76,81,
+          77,76,74,72,74,76,77,79, 81,79,77,79,83,81,79,83, 80,0,83,0,80,76,71,74, 76,0,0,0,80,0,83,0],
+     ch:['F','G','Em','Am','F','G','E','E']}};
+const CH={Am:[45,57,60,64],F:[41,57,60,65],C:[48,55,60,64],G:[43,55,59,62],Em:[40,55,59,64],E:[40,56,59,64]};
+function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);
+  g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(MUS);o.start(t);o.stop(t+.34)}
+function nz(t,d,v,type,f,q){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(MUS);s.start(t,Math.random()*.5);s.stop(t+d+.02);return g}
+function snare(t,v){nz(t,.18,.34*(v||1),'bandpass',1900,.8).connect(REV);const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';
+  o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);g.gain.setValueAtTime(.28*(v||1),t);g.gain.exponentialRampToValueAtTime(.001,t+.1);
+  o.connect(g);g.connect(MUS);o.start(t);o.stop(t+.12)}
+function hat(t,open){nz(t,open?.22:.045,open?.08:.06,'highpass',8500)}
+function bass(t,m,d){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);
+  f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(260,t+d*.9);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.24,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.02)}
+function lead(t,m,d){const f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain(),fr=mtof(m);
+  f.type='lowpass';f.frequency.value=3400;lfo.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(fr*.007,t+Math.min(d,.3));lfo.connect(lg);
+  [['square',0,.5],['sawtooth',9,.32]].forEach(([ty,det,v])=>{const o=AC.createOscillator(),og=AC.createGain();o.type=ty;o.frequency.value=fr;o.detune.value=det;
+    lg.connect(o.frequency);og.gain.value=v;o.connect(og);og.connect(f);o.start(t);o.stop(t+d+.15)});
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.015);g.gain.linearRampToValueAtTime(.05,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d+.12);
+  f.connect(g);g.connect(MUS);g.connect(DLY);lfo.start(t);lfo.stop(t+d+.15)}
+function pad(t,ns,d){const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(650,t);f.frequency.linearRampToValueAtTime(1400,t+d*.5);f.frequency.linearRampToValueAtTime(650,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.15);g.gain.setValueAtTime(.045,t+d-.12);g.gain.linearRampToValueAtTime(.0001,t+d+.05);
+  ns.forEach(m=>[-8,8].forEach(det=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=det;o.connect(f);o.start(t);o.stop(t+d+.1)}));
+  f.connect(g);g.connect(MUS);g.connect(REV)}
+function playStep(s,t,sx){const bar=Math.floor(s/16)%16,pos=s%16,hi=bar>=8,sec=SONG[hi?'B':'A'],b=bar%8,ch=CH[sec.ch[b]];
+  if(pos===0||pos===6||pos===8||(hi&&pos===10))kick(t);
+  if(pos===4||pos===12)snare(t);else if(b===7&&pos>=13)snare(t,.6);
+  if(hi||pos%2===0)hat(t,pos===14);
+  if(pos===0)pad(t,ch.slice(1),sx*16);
+  if(pos%2===0){const i=b*8+pos/2,m=sec.mel[i];bass(t,ch[0]+(pos/2%2?12:0),sx*1.8);
+    if(m){let L=1;while(L<4&&!sec.mel[i+L]&&(i+L)%8!==0)L++;lead(t,m,sx*2*L*.92)}}}
 const BG={tm:null,step:0,t:0};
-function bgmStart(){if(!AU.bgm||BG.tm||!ac())return;BG.step=0;BG.t=AC.currentTime+.08;BG.tm=setInterval(bgmTick,25)}
+function bgmStart(){if(!AU.bgm||BG.tm||!ac())return;BG.step=0;BG.t=AC.currentTime+.1;BG.tm=setInterval(bgmTick,25)}
 function bgmStop(){clearInterval(BG.tm);BG.tm=null}
-function bgmTick(){if(!AC)return;const now=AC.currentTime,sp=60/Math.min(176,126+((G&&G.lv)||1)*6)/2;
+function bgmTick(){if(!AC)return;const now=AC.currentTime,sx=60/Math.min(160,132+(((G&&G.lv)||1)-1)*4)/4;
   if(BG.t<now-.2)BG.t=now+.05;
-  while(BG.t<now+.15){const i=BG.step%MEL.length,o=BG.t-now,m=MEL[i],b=BAS[Math.floor(i/8)];
-    if(m)tone(mtof(m),sp*.9,'square',.032,o);
-    tone(mtof(b+(i%2?12:0)),sp*.85,'triangle',.08,o);
-    if(i%2)noise(.04,.025,o,7000,0,'highpass');
-    BG.step++;BG.t+=sp}}
+  while(BG.t<now+.2){if(!AU.mute)playStep(BG.step,BG.t,sx);BG.step++;BG.t+=sx}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // ===== 俄羅斯方塊核心 =====
@@ -258,7 +309,7 @@ const ATK=[0,0,1,2,4],TSA=[0,2,4,6],LNAME=['','SINGLE','DOUBLE','TRIPLE','TETRIS
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const emptyRow=()=>Array(W).fill(0);
 let me={id:'p'+Math.random().toString(36).slice(2,8),name:''},opp=null,room='',myReady=false,phase='lobby',mq=null,G=null,oppG,cdT=0,CELL=24,MINI=12,OC=10,NN=3,WIDE=false;
-const newOpp=()=>({s:'0'.repeat(W*H),h:-1,q:'',a:0,p:0,dead:false});
+const newOpp=()=>({s:'0'.repeat(W*H),h:-1,q:'',a:0,p:0,g:'',dead:false});
 oppG=newOpp();
 
 function bag(){const a=[0,1,2,3,4,5,6];for(let i=6;i>0;i--){const j=Math.floor(G.rand()*(i+1));[a[i],a[j]]=[a[j],a[i]]}G.queue.push(...a)}
@@ -286,63 +337,65 @@ function lock(fromHard){const c=G.cur,ts=isTspin(),cells=[];
     const hardClear=ts||n===4,b2b=hardClear&&G.b2b;G.b2b=hardClear;
     let a=(ts?TSA[n]:ATK[n])+Math.min(4,Math.floor((G.combo+1)/2))+(b2b?1:0);
     const pc=G.board.every(r=>r.every(v=>!v));if(pc)a+=6;
-    const cut=Math.min(G.pending,a);G.pending-=cut;a-=cut;
+    const cut=Math.min(G.pq.length,a);G.pq.splice(0,cut);a-=cut;
     const L=[];if(b2b)L.push(['b2b','BACK-TO-BACK']);
     if(ts)L.push(['tsp','T-SPIN '+LNAME[n]]);else if(n===4)L.push(['tet','TETRIS!']);
     if(pc)L.push(['pc','PERFECT CLEAR']);if(G.combo>=1)L.push(['cmb',G.combo+' COMBO']);if(a>0)L.push(['atk','+'+a+' ATTACK']);
     pop(L);SFX.clear(n,ts,G.combo);if(pc)SFX.pc();vib(n===4||ts?[20,30,20]:18);
-    if(a>0){G.sent+=a;send({t:'atk',n:a});SFX.send();shoot($('meBox'),$('oppBox'),a,'#3fe0ff',()=>{SFX.hit();hitFx($('oppBox'),'#3fe0ff')})}
+    if(a>0){G.sent+=a;send({t:'atk',n:a});oppG.g=(oppG.g+'x'.repeat(a)).slice(0,20);SFX.send();shoot($('meBox'),$('oppBox'),a,'#3fe0ff',()=>{SFX.hit();hitFx($('oppBox'),'#3fe0ff')})}
     else if(cut>0)hitFx($('mMeter'),'#3fe0ff')}
-  else{G.combo=-1;if(ts){pop([['tsp','T-SPIN']]);SFX.tspin0()}if(G.pending>0)garbage()}
+  else{G.combo=-1;if(ts){pop([['tsp','T-SPIN']]);SFX.tspin0()}if(G.pq.length)garbage()}
   if(!G.dead)spawn();G.dirty=1}
-function garbage(){const n=Math.min(G.pending,8);G.pending-=n;let hole=Math.floor(Math.random()*W);
-  const lost=G.board.splice(0,n);for(let i=0;i<n;i++){if(Math.random()<.3)hole=Math.floor(Math.random()*W);const r=Array(W).fill(8);r[hole]=0;G.board.push(r)}
-  shake();SFX.garbage();vib(40);if(lost.some(r=>r.some(v=>v)))die()}
-function die(){if(phase==='over')return;send({t:'dead'});endGame(false,'')}
+function garbage(){const holes=G.pq.splice(0,20),n=holes.length;
+  const lost=G.board.splice(0,n);for(const h of holes){const r=Array(W).fill(8);r[h]=0;G.board.push(r)}
+  for(let i=0;i<n;i++)FX.rows.push({y:H-1-i,life:.7});
+  const c=G.cur;if(c&&phase==='play'){let k=0;while(coll(c.k,c.r,c.x,c.y)&&k<n+4){c.y--;k++}G.lT=0}
+  shake();SFX.garbage();vib(40);G.dirty=1;if(lost.some(r=>r.some(v=>v)))die()}
+function die(){if(phase==='over')return;send({t:'dead'});endGame(false,'方塊堆到頂了！')}
 function endGame(win,why){if(phase==='over')return;phase='over';if(G)G.dead=true;myReady=false;if(opp)opp.ready=false;
   bgmStop();$('fMe').classList.remove('danger');if(win){SFX.win();$('ko').classList.add('on')}else SFX.lose();
-  const rt=$('rt');rt.className=win?'win':'lose';rt.textContent=win?'🏆 你贏了！':'💥 K.O. 你輸了';
+  const rt=$('rt');rt.className=win?'win':'lose';rt.innerHTML=win?'VICTORY!<small>🏆 你贏了！</small>':'K.O.<small>💥 你輸了…</small>';
   $('stars').innerHTML=win?[0,1,2].map(i=>'<span style="animation-delay:'+(.3+i*.15)+'s">⭐</span>').join(''):'';
-  $('rs').textContent=why+'消 '+G.lines+' 行 · 送出攻擊 '+G.sent;setTimeout(()=>{if(phase==='over')$('over').hidden=false},win?500:900)}
+  $('rs').innerHTML='<div class="why">'+why+'</div><div class="chips"><span>🧱 消行 <b>'+G.lines+'</b></span><span>💥 攻擊 <b>'+G.sent+'</b></span><span>⏱ <b>'+clock(G.el)+'</b></span></div>';setTimeout(()=>{if(phase==='over')$('over').hidden=false},win?500:900)}
 
 // ===== 連線與房間 =====
 const send=o=>{if(mq)mq.pub(PFX+room,JSON.stringify({...o,f:me.id}))};
 function show(id){['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id))}
 const lmsg=t=>{$('lmsg').textContent=t};
-function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('請輸入 4 位數房間號碼');
+function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('⚠ 房間代碼要 4 位數字喔！');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
-  room=r;opp=null;myReady=false;lmsg('連線中…');if(mq)mq.close();
+  room=r;opp=null;myReady=false;lmsg('⚡ 連線至對戰伺服器…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
     state:ok=>{if(ok){mq.sub(PFX+room);send({t:'join',n:me.name});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
-      else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
+      else if(phase==='lobby')lmsg('📡 連線失敗，重試中…');else $('wst').textContent='📡 斷線了！重新連線中…'},
     msg:onMsg,err:lmsg})}
 function leave(){if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);bgmStop();phase='lobby';opp=null;$('over').hidden=true;show('lobby');lmsg('')}
-function updateWait(){$('code').textContent=room;$('p1').textContent='你：'+me.name;$('r1').textContent=myReady?'✔ 已準備':'';
-  $('p2').textContent=opp?'對手：'+opp.name:'等待對手加入…';$('r2').textContent=opp&&opp.ready?'✔ 已準備':'';
-  $('bReady').textContent=myReady?'取消準備':'我準備好了';$('bReady').classList.toggle('off',!opp)}
+function updateWait(){$('code').textContent=room;$('p1').textContent='🟦 '+me.name;$('r1').textContent=myReady?'READY!':'';
+  $('p2').textContent=opp?'🟥 '+opp.name:'⏳ 等待挑戰者…';$('r2').textContent=opp&&opp.ready?'READY!':'';
+  $('bReady').textContent=myReady?'✖ 取消準備':'✋ 準備！';$('bReady').classList.toggle('off',!opp)}
 function setReady(v){myReady=v;send({t:'ready',v});updateWait();tryStart()}
 function tryStart(){if(phase==='wait'&&myReady&&opp&&opp.ready&&me.id<opp.id){const seed=Math.floor(Math.random()*2e9);send({t:'start',seed});begin(seed)}}
 function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||m.f===me.id)return;
   switch(m.t){
     case'join':if(opp&&opp.id!==m.f){send({t:'full',to:m.f});break}
       opp={id:m.f,name:String(m.n||'對手').slice(0,8),ready:false};if(!m.r)send({t:'join',n:me.name,r:1});updateWait();break;
-    case'full':if(m.to===me.id){leave();lmsg('房間已滿，請換一個號碼')}break;
+    case'full':if(m.to===me.id){leave();lmsg('🚫 這個房間滿員了，換個代碼吧！')}break;
     case'ready':if(opp&&m.f===opp.id){opp.ready=!!m.v;updateWait();tryStart()}break;
     case'start':if(phase==='wait'&&opp&&m.f===opp.id)begin(m.seed);break;
     case'b':if(opp&&m.f===opp.id&&typeof m.s==='string'&&m.s.length===W*H&&/^[0-8]+$/.test(m.s)){oppG.s=m.s;
         oppG.h=(m.h>=0&&m.h<7)?m.h|0:-1;oppG.q=typeof m.q==='string'&&/^[0-6]{0,5}$/.test(m.q)?m.q:'';
-        oppG.a=Math.max(0,m.a|0);oppG.p=Math.max(0,Math.min(20,m.p|0))}break;
-    case'atk':if(phase==='play'&&opp&&m.f===opp.id){const n=Math.max(0,m.n|0);G.pending=Math.min(20,G.pending+n);G.dirty=1;
-        shoot($('oppBox'),$('mMeter'),n,'#ff6a3c',()=>{SFX.incoming();hitFx($('mMeter'),'#ff6a3c');vib(25)})}break;
-    case'dead':if((phase==='play'||phase==='count')&&opp&&m.f===opp.id){oppG.dead=true;endGame(true,'對手落敗 · ')}break;
-    case'bye':if(opp&&m.f===opp.id){opp=null;if(phase==='play'||phase==='count')endGame(true,'對手離線 · ');else if(phase==='wait'||phase==='over')updateWait()}break}}
+        oppG.a=Math.max(0,m.a|0);oppG.p=Math.max(0,Math.min(20,m.p|0));oppG.g=typeof m.g==='string'&&/^[0-9x]{0,20}$/.test(m.g)?m.g:'x'.repeat(oppG.p)}break;
+    case'atk':if(phase==='play'&&opp&&m.f===opp.id){const n=Math.max(0,m.n|0);let hl=Math.floor(Math.random()*W);for(let i=0;i<n&&G.pq.length<20;i++){if(i&&Math.random()<.3)hl=Math.floor(Math.random()*W);G.pq.push(hl)}G.dirty=1;
+        shoot($('oppBox'),$('meBox'),n,'#ff6a3c',()=>{SFX.incoming();hitFx($('mMeter'),'#ff6a3c');vib(25);if(phase==='play'&&G&&!G.dead&&G.pq.length)garbage()})}break;
+    case'dead':if((phase==='play'||phase==='count')&&opp&&m.f===opp.id){oppG.dead=true;endGame(true,'對手被你擊倒了！')}break;
+    case'bye':if(opp&&m.f===opp.id){opp=null;if(phase==='play'||phase==='count')endGame(true,'對手逃離戰場！');else if(phase==='wait'||phase==='over')updateWait()}break}}
 function begin(seed){phase='count';$('over').hidden=true;show('game');
-  G={board:Array.from({length:H},emptyRow),cur:null,hold:null,canHold:true,queue:[],rand:rng(seed),pending:0,lines:0,sent:0,combo:-1,b2b:false,lv:1,dz:false,
+  G={board:Array.from({length:H},emptyRow),cur:null,hold:null,canHold:true,queue:[],rand:rng(seed),pq:[],lines:0,sent:0,combo:-1,b2b:false,lv:1,dz:false,
      gT:0,lT:0,mv:0,el:0,dirty:1,ls:0,dead:false,lastRot:false};
   oppG=newOpp();FX.p=[];FX.rows=[];FX.trails=[];FX.locks=[];$('ko').classList.remove('on');$('fMe').classList.remove('danger');
   $('oppName').textContent=opp?opp.name:'';
-  $('hudTxt').textContent=me.name+' VS '+(opp?opp.name:'')+' · 房 '+room;layout();
-  let n=3;const cd=$('cd'),showCd=t=>{cd.innerHTML='<span>'+t+'</span>'};showCd(n);ac();SFX.count();clearInterval(cdT);
+  $('hMe').textContent=me.name;$('hOp').textContent=opp?opp.name:'';setT('tm','00:00');layout();
+  let n=4;const cd=$('cd'),showCd=(t,c)=>{cd.innerHTML='<span'+(c?' class="s"':'')+'>'+t+'</span>'};showCd('READY?',1);ac();SFX.count();clearInterval(cdT);
   cdT=setInterval(()=>{n--;if(n>0){showCd(n);SFX.count()}
     else{clearInterval(cdT);showCd('GO!');SFX.go();setTimeout(()=>{if(cd.textContent==='GO!')cd.innerHTML=''},700);
       if(phase==='count'){phase='play';spawn();bgmStart()}}},800)}
@@ -413,8 +466,13 @@ function slots(cv,list,alpha){const g=ctx(cv),w=parseFloat(cv.style.width),h=slo
     for(const[cx,cy]of cs)blk(g,k+1,ox+(cx-mx)*MINI,oy+(cy-my)*MINI,MINI,alpha)})}
 const memo={};function setT(id,v){if(memo[id]!==v){memo[id]=v;$(id).textContent=v}}
 function setH(id,v){if(memo['h'+id]!==v){memo['h'+id]=v;$(id).style.height=v+'px'}}
+// 待收垃圾行預告：被攻擊瞬間就在底部顯示閃爍的白色格子（空洞位置就是之後實際的空洞）
+function gPrev(g,holes,s){const n=Math.min(holes.length,H);if(!n)return;const a=.38+.2*Math.sin(performance.now()/110);
+  for(let i=0;i<n;i++){const y=H-n+i;for(let x=0;x<W;x++)if(String(x)!==holes[i])blk(g,10,x*s,y*s,s,a)}}
+const clock=ms=>{const t=Math.floor(ms/1000);return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')};
 function draw(){const s=CELL;let g=ctx(cMe);grid(g,s);
   if(G){for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=G.board[y][x];if(v)blk(g,v,x*s,y*s,s)}
+    if(!G.dead)gPrev(g,G.pq.map(String),s);
     for(const t of FX.trails){const gd=g.createLinearGradient(0,t.y0*s,0,(t.y1+1)*s);gd.addColorStop(0,'rgba(255,255,255,0)');gd.addColorStop(1,PAL[t.k][1]);
       g.globalAlpha=t.life*.55;g.fillStyle=gd;g.fillRect(t.x*s+s*.15,t.y0*s,s*.7,(t.y1-t.y0+1)*s);g.globalAlpha=1}
     if(G.cur&&phase==='play'&&!G.dead){const c=G.cur;let gy=c.y;while(!coll(c.k,c.r,c.x,gy+1))gy++;
@@ -425,11 +483,12 @@ function draw(){const s=CELL;let g=ctx(cMe);grid(g,s);
     for(const p of FX.p){const z=s*p.s;g.globalAlpha=Math.max(0,p.life);g.fillStyle=PAL[p.k][1];g.fillRect(p.x*s-z/2,p.y*s-z/2,z,z)}g.globalAlpha=1;
     slots(cHold,[G.hold==null?-1:G.hold],G.canHold?1:.35);slots(cNext,G.queue.slice(0,NN));
     setT('nSent',String(G.sent));setT('nLv',String(G.lv));setT('nCombo',G.combo>=1?G.combo+' COMBO':'');
-    setH('garb',Math.min(G.pending,H)*s);$('mMeter').classList.toggle('hot',G.pending>=4)}
+    setH('garb',Math.min(G.pq.length,H)*s);$('mMeter').classList.toggle('hot',G.pq.length>=4);setT('tm',clock(G.el))}
   const o=OC;g=ctx(cOpp);grid(g,o);
   for(let i=0;i<W*H;i++){const v=+oppG.s[i];if(v)blk(g,v,(i%W)*o,Math.floor(i/W)*o,o,oppG.dead?.35:1)}
+  if(!oppG.dead)gPrev(g,[...oppG.g],o);
   setT('oSent',String(oppG.a));setT('oSent2',String(oppG.a));
-  if(WIDE){slots(oHold,[oppG.h]);slots(oNext,[...oppG.q].map(Number).concat([-1,-1,-1,-1,-1]).slice(0,5));setH('oGarb',Math.min(oppG.p,H)*o)}}
+  if(WIDE){slots(oHold,[oppG.h]);slots(oNext,[...oppG.q].map(Number).concat([-1,-1,-1,-1,-1]).slice(0,5));setH('oGarb',Math.min(oppG.g.length,H)*o)}}
 function layout(){DPR=Math.min(2,window.devicePixelRatio||1);const w=window.innerWidth,h=window.innerHeight,coarse=matchMedia('(pointer:coarse)').matches,ar=$('arena');
   WIDE=w>=640&&w>h*1.05;ar.classList.toggle('tall',!WIDE);
   const avH=h-(coarse?240:140);
@@ -455,7 +514,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
     if(!G.dead){const dz=G.board.slice(0,5).some(r=>r.some(v=>v));if(dz!==G.dz){G.dz=dz;$('fMe').classList.toggle('danger',dz);if(dz)SFX.warn()}}
     if(G.dirty&&t-G.ls>110&&G.cur&&!G.dead){G.ls=t;G.dirty=0;const a=G.board.map(r=>r.slice());
       for(const[cx,cy]of SH[G.cur.k][G.cur.r]){const Y=G.cur.y+cy;if(Y>=0&&Y<H)a[Y][G.cur.x+cx]=G.cur.k+1}
-      send({t:'b',s:a.map(r=>r.join('')).join(''),h:G.hold==null?-1:G.hold,q:G.queue.slice(0,5).join(''),a:G.sent,p:G.pending})}}
+      send({t:'b',s:a.map(r=>r.join('')).join(''),h:G.hold==null?-1:G.hold,q:G.queue.slice(0,5).join(''),a:G.sent,p:G.pq.length,g:G.pq.join('')})}}
   fxUpdate(dt/1000);draw()}
 
 // ===== 介面事件 =====
@@ -466,9 +525,9 @@ $('bRand').onclick=()=>{const r=String(1000+Math.floor(Math.random()*9000));$('r
 $('bReady').onclick=()=>{if(opp)setReady(!myReady)};
 $('bLeave').onclick=leave;$('bLeave2').onclick=leave;
 $('bAgain').onclick=()=>{$('over').hidden=true;phase='wait';show('wait');updateWait();setReady(true)};
-$('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='已複製邀請連結'})}catch(e){$('wst').textContent=u}};
+$('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='✅ 邀請連結已複製！'})}catch(e){$('wst').textContent=u}};
 const sndUI=()=>{$('bSnd').textContent=AU.mute?'🔇':'🔊';$('bBgm').classList.toggle('no',!AU.bgm)};
-$('bSnd').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.6;sndUI()};
+$('bSnd').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.7;sndUI()};
 $('bBgm').onclick=()=>{AU.bgm=!AU.bgm;SS('tb-bgm',AU.bgm?'1':'0');if(AU.bgm&&phase==='play')bgmStart();else bgmStop();sndUI()};
 sndUI();
 window.addEventListener('resize',layout);layout();requestAnimationFrame(loop);
