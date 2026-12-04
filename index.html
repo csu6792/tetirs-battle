@@ -163,6 +163,7 @@ const BASE=['','#22c7f0','#ffd21f','#d23fd6','#4ed43c','#ff3b4e','#3a5bff','#ff9
 function mix(hex,t,white){const n=parseInt(hex.slice(1),16),T=white?255:0;let r=n>>16,g=n>>8&255,b=n&255;r=Math.round(r+(T-r)*t);g=Math.round(g+(T-g)*t);b=Math.round(b+(T-b)*t);return'rgb('+r+','+g+','+b+')'}
 const PAL=BASE.map(c=>c?[c,mix(c,.55,1),mix(c,.45,0)]:null);
 const DEF_URL='wss://mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
+const fixUrl=u=>(u||'').trim().replace(/:\/\/broker\.mqttgo\.io/i,'://mqttgo.io');
 const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 
 // ===== 迷你 MQTT 3.1.1 over WebSocket 客戶端（QoS0，不需外部函式庫） =====
@@ -309,7 +310,7 @@ const send=o=>{if(mq)mq.pub(PFX+room,JSON.stringify({...o,f:me.id}))};
 function show(id){['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id))}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('請輸入 4 位數房間號碼');
-  me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=$('url').value.trim()||DEF_URL;SS('tb-name',me.name);SS('tb-url',url);
+  me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
   room=r;opp=null;myReady=false;lmsg('連線中…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
     state:ok=>{if(ok){mq.sub(PFX+room);send({t:'join',n:me.name});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
@@ -458,7 +459,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
   fxUpdate(dt/1000);draw()}
 
 // ===== 介面事件 =====
-$('name').value=LS('tb-name')||'';$('url').value=LS('tb-url')||'';
+$('name').value=LS('tb-name')||'';{const u=fixUrl(LS('tb-url'));$('url').value=u===DEF_URL?'':u;SS('tb-url',u)}
 const h0=(location.hash||'').replace('#','');if(/^\d{4}$/.test(h0))$('room').value=h0;
 $('bJoin').onclick=()=>join($('room').value);
 $('bRand').onclick=()=>{const r=String(1000+Math.floor(Math.random()*9000));$('room').value=r;join(r)};
