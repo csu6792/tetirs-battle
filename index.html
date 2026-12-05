@@ -188,9 +188,8 @@ details input{font-size:13px;margin-top:8px;padding:9px}
 #pad{display:grid;grid-template-columns:5fr 6fr;gap:14px;width:min(100%,440px);margin-top:6px;flex:none}
 .pgl{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:50px 50px;gap:8px}
 .pgl .k-hold{grid-column:span 2}
-.pgr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;height:108px}
-#pad .pgr button{height:108px;border-radius:18px}
-#pad .pgr svg{width:32px;height:32px}
+.pgr{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:50px 50px;gap:8px}
+.pgr .k-rot{grid-column:span 2}
 #pad .k-rot{background:linear-gradient(#6fc8ff,#2a7fd6);box-shadow:inset 0 2px 0 #c4e8ff,0 4px 0 #14467f}
 #pad button{height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:6px;background:linear-gradient(#8f97a3,#4b525d);box-shadow:inset 0 2px 0 #c9d0da,0 4px 0 #262a31;font-size:16px;color:#fff;text-shadow:0 2px 0 #222}
 #pad button svg{width:24px;height:24px;fill:#fff;filter:drop-shadow(0 2px 0 #222)}
@@ -971,8 +970,8 @@ function release(k){if(HLD[k])HLD[k].on=0}
 const KM={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d',ArrowUp:'cw',x:'cw',X:'cw',z:'ccw',Z:'ccw',' ':'drop',c:'hold',C:'hold',Shift:'hold'};
 window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=KM[e.key];if(!k)return;e.preventDefault();if(e.repeat)return;press(k)});
 window.addEventListener('keyup',e=>{const k=KM[e.key];if(k)release(k)});
-// 搖桿式配置：左手＝HOLD／軟降／直落，右手＝左 · 順時針旋轉 · 右
-[[[['HOLD','hold'],['down','d'],['drop','drop']],'pgl'],[[['left','l'],['cw','cw'],['right','r']],'pgr']].forEach(([L,c])=>{
+// 搖桿式配置：左手＝HOLD／軟降／直落，右手＝左 · 右（上排），順時針旋轉（下排，整排寬）
+[[[['HOLD','hold'],['down','d'],['drop','drop']],'pgl'],[[['left','l'],['right','r'],['cw','cw']],'pgr']].forEach(([L,c])=>{
   const g=document.createElement('div');g.className=c;$('pad').appendChild(g);
   L.forEach(([t,k])=>{const b=document.createElement('button');b.innerHTML=IC[t]?svg(t)+(k==='drop'?'直落':''):t;
     if(k==='drop')b.className='k-drop';if(k==='hold')b.className='k-hold';if(k==='cw')b.className='k-rot';
