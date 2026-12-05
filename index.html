@@ -254,10 +254,6 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#aeb6c2;transition:.2s}
 .sw.on{background:var(--ok)}.sw.on i{left:25px;background:#fff}
 .oname i.cam{width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--pc),0 0 0 3.5px #111}
-#bBgm{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.3);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
-#bBgm svg{width:22px;height:22px;fill:#fff}
-body.ingame #bBgm{display:none}
-#bBgm.bad{opacity:.5}
 
 /* ===== 大廳／房間：明亮橘米色卡通風 ===== */
 #lobby,#wait,#shop{--ink:#7a3410;--blue1:#6fd0ff;--blue2:#1c86ea;--blue3:#0f5fc4;
@@ -353,13 +349,12 @@ button.mcard{padding:0;font-family:inherit}
 .mpill{flex:1;padding:8px 6px;border-radius:12px;font-size:17px;letter-spacing:1px;color:#fff;text-align:center;background:var(--mc,#f0601a);
   text-shadow:0 2px 0 rgba(0,0,0,.25);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 3px 0 rgba(0,0,0,.18)}
 /* ===== 金幣與商店 ===== */
-#coinbar{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);left:calc(env(safe-area-inset-left) + 10px);display:none;align-items:center;gap:6px;height:40px;padding:0 6px 0 5px;border-radius:20px;
+#coinbar{flex:none;display:flex;align-items:center;gap:5px;height:36px;padding:0 4px 0 4px;border-radius:18px;
   background:linear-gradient(#fff,#fff1df);box-shadow:0 0 0 3px #ffb27d,0 4px 0 3px #d9743a;color:#7a3410;font-size:17px}
-body[data-scr=lobby] #coinbar,body[data-scr=shop] #coinbar{display:flex}
 #coinbar .cn{min-width:30px;text-align:left}
 #coinbar em{font-style:normal;display:flex;align-items:center;gap:4px;height:30px;padding:0 11px;border-radius:15px;font-size:15px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);
   background:linear-gradient(#ffd070,#ff9a24 50%,#f27a0a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
-body[data-scr=shop] #coinbar em{display:none}
+body[data-scr=shop] #coinbar em,body[data-scr=wait] #coinbar em{display:none}
 #coinbar em svg{width:16px;height:16px;fill:#fff}
 svg.coin{width:24px;height:24px;flex:none}
 #coinbar.bump .cn{animation:kb .45s}
@@ -420,8 +415,6 @@ details{color:#b87a52}
 .playrow .btn.sq em{font-style:normal;font-size:12px;letter-spacing:1px}
 
 /* 右上音樂鈕 */
-#bBgm{background:linear-gradient(#7fd6ff,#1c86ea);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 3px 0 #0c4a9e;border-radius:50%}
-#bBgm.bad{opacity:.55;filter:grayscale(.6)}
 
 /* 房間 */
 .banner{position:relative;padding:8px 34px;font-size:22px;letter-spacing:3px;color:#fff;border-radius:14px;flex:none;
@@ -488,6 +481,52 @@ details{color:#b87a52}
 .cpv{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;padding:8px 8px 6px;border-radius:14px;background:#2a2d34;box-shadow:0 0 0 3px #ffd3ae}
 .cpv canvas{display:block}
 .cph{font-size:11px;color:#cfd5de;margin-top:5px;letter-spacing:1px}
+/* ===== 玩家等級 ===== */
+.lvrow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:14px;background:#fff0e0;box-shadow:inset 0 0 0 2px #ffd3ae}
+.lvb{flex:none;width:48px;height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-radius:14px;color:#fff;
+  background:linear-gradient(#c7a6ff,#7d57ea 55%,#6a3fe0);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.15),0 3px 0 #3d1f99;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.lvb small{font-size:10px;letter-spacing:1px}.lvb b{font-size:22px;font-weight:400}
+.lvm{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.lvt{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:15px;color:#5a2a0c;white-space:nowrap}.lvt span+span{font-size:12px;color:#b87a52}
+.lvbar{height:12px;border-radius:7px;background:#e9d4c2;box-shadow:inset 0 2px 0 rgba(0,0,0,.12);overflow:hidden}
+.lvbar i{display:block;height:100%;width:0;border-radius:7px;background:linear-gradient(#ffe066,#ff9a24);box-shadow:inset 0 2px 0 rgba(255,255,255,.5);transition:width .6s ease-out}
+.xpbox{width:100%;display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:7px 10px;border-radius:12px;background:#15161a;box-shadow:0 0 0 2px var(--rim)}
+.xpbox .lvb{width:40px;height:40px;-webkit-text-stroke:0}.xpbox .lvb b{font-size:19px}
+.xpbox .lvt{color:#fff;font-size:15px}.xpbox .lvt span+span{color:#8fdcff;font-size:12px}
+.xpbox .lvbar{background:#2a2d34;box-shadow:inset 0 2px 0 rgba(0,0,0,.4)}
+.xpbox.up{animation:xup .7s}.xpbox.up .lvb{animation:kb .45s}.xpbox.up .lvt span:first-child{color:#ffd21f}
+@keyframes xup{30%{box-shadow:0 0 0 2px #ffd21f,0 0 20px 4px rgba(255,210,31,.6)}}
+.slot .slv{position:absolute;top:6px;left:6px;font-size:11px;line-height:1;padding:3px 6px;border-radius:7px;color:#fff;
+  background:linear-gradient(#c7a6ff,#6a3fe0);box-shadow:0 2px 0 #3d1f99;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+/* ===== 大廳頂部狀態列：金幣／商店、經驗值＋等級星、音效、音樂 ===== */
+#sbar{position:fixed;z-index:6;top:0;left:0;right:0;display:none;align-items:center;justify-content:center;gap:8px;
+  padding:calc(env(safe-area-inset-top) + 7px) calc(env(safe-area-inset-right) + 10px) 9px calc(env(safe-area-inset-left) + 10px);
+  background:linear-gradient(rgba(255,255,255,.88),rgba(255,241,228,.8));box-shadow:0 3px 0 rgba(217,116,58,.45),0 8px 16px rgba(150,70,20,.16);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body[data-scr=lobby] #sbar,body[data-scr=wait] #sbar,body[data-scr=shop] #sbar{display:flex}
+body.ingame #sbar{display:none!important}
+#lobby,#wait,#shop{padding-top:calc(env(safe-area-inset-top) + 70px)}
+#xpbar{position:relative;flex:1;min-width:0;max-width:320px;height:36px;display:flex;align-items:center;padding-right:20px}
+#xpbar .xpf{position:relative;flex:1;min-width:0;height:24px;border-radius:12px;background:#fff;box-shadow:0 0 0 3px #ffb27d,0 3px 0 3px #d9743a;overflow:hidden}
+#xpbar .xpf i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:12px;background:linear-gradient(#ffe98a,#ffc21f 55%,#f0a000);box-shadow:inset 0 2px 0 rgba(255,255,255,.6);transition:width .6s ease-out}
+#xpbar .xpf span{position:relative;display:block;text-align:center;line-height:24px;font-size:14px;color:#7a3410;padding:0 22px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#xpbar .xpf u{text-decoration:none;margin:0 2px;opacity:.6}#xpbar .xpf em{font-style:normal;font-size:11px}
+@media (max-width:430px){#xpbar .xpf em{display:none}#xpbar .xpf span{padding-right:20px}}
+.lvstar{position:absolute;right:-6px;top:50%;width:48px;height:48px;margin-top:-25px;display:grid;place-items:center}
+.lvstar svg{position:absolute;inset:0;width:100%;height:100%;fill:#ffd21f;stroke:#c2561a;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #a8480a)}
+.lvstar b{position:relative;margin-top:3px;font-size:17px;font-weight:400;color:#fff;-webkit-text-stroke:3px #a8480a;paint-order:stroke fill}
+#xpbar.bump .lvstar{animation:kb .45s}
+.sbtn{flex:none;display:flex;gap:6px}
+#bSndL,#bBgm{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#7fd6ff,#1c86ea);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 3px 0 #0c4a9e}
+#bSndL svg,#bBgm svg{width:20px;height:20px;fill:#fff}
+#bSndL:active,#bBgm:active{transform:translateY(2px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 1px 0 #0c4a9e}
+#bSndL.off,#bBgm.bad{opacity:.6;filter:grayscale(.6)}
+@media (max-width:360px){#coinbar em{padding:0 8px;font-size:13px}#xpbar .xpf span{font-size:12px}}
+/* 商店等級鎖 */
+.sitem .lk{position:absolute;top:5px;right:5px;z-index:2;display:flex;align-items:center;gap:2px;padding:1px 7px;border-radius:7px;background:#6a3fe0;color:#fff;font-size:11px;box-shadow:0 2px 0 #3d1f99}
+.sitem .lk svg{width:11px;height:11px}
+.sitem.locked .pv canvas,.sitem.locked .pv .pav,.sitem.locked .pv .mini{filter:grayscale(.55) brightness(.9)}
+.sitem .bb.lock{background:linear-gradient(#c7a6ff,#7d57ea 50%,#6a3fe0);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 3px 0 #3d1f99}
+.sitem .bb.lock svg{width:16px;height:16px}
 </style>
 </head>
 <body>
@@ -534,7 +573,7 @@ details{color:#b87a52}
   <div class="panel wide">
     <div class="seg" id="segShop"><button data-t="skin" class="on">方塊造型</button><button data-t="bg">大廳背景</button><button data-t="deco">頭像裝飾</button><button data-t="ctl">控制調整</button></div>
     <div class="sgrid" id="sgrid"></div>
-    <div class="shint">每場對戰與單人馬拉松結束時都會獲得金幣<br>名次越好、攻擊／消行越多，拿得越多</div>
+    <div class="shint">每場對戰與單人馬拉松結束時都會獲得金幣與經驗值<br>部分商品要達到指定等級才能購買</div>
     <button class="btn ghost" id="bShopBack" data-ic="home">回大廳</button>
   </div>
 </div>
@@ -563,8 +602,11 @@ details{color:#b87a52}
 </div>
 <div id="fx"></div>
 <div id="toast"></div>
-<button id="bBgm" title="背景音樂"></button>
-<button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
+<div id="sbar">
+  <button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
+  <div id="xpbar"><div class="xpf"><i id="lvF"></i><span id="lvX"></span></div><div class="lvstar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b id="lvN">1</b></div></div>
+  <div class="sbtn"><button id="bSndL" title="音效"></button><button id="bBgm" title="背景音樂"></button></div>
+</div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -853,7 +895,16 @@ function showResult(o){const rt=$('rt');rt.className=o.cls;rt.textContent=o.titl
   {const e=payout(o);if(e){const d=document.createElement('div');d.className='earn';d.innerHTML='<b>'+coinSvg()+'<span>+0</span></b><small></small>';
     d.lastChild.textContent=e.parts.map(p=>p[0]+' '+p[1]).join(' · ')+'　持有 '+COIN.n;rs.insertBefore(d,rs.querySelector('.chips'));
     const sp=d.querySelector('span'),t0=performance.now();if(e.tot>0)setTimeout(()=>SFX.coin(),500);
-    (function up(){const k=Math.min(1,(performance.now()-t0-350)/700);sp.textContent='+'+Math.max(0,Math.round(e.tot*k));if(k<1)requestAnimationFrame(up)})()}}
+    (function up(){const k=Math.min(1,(performance.now()-t0-350)/700);sp.textContent='+'+Math.max(0,Math.round(e.tot*k));if(k<1)requestAnimationFrame(up)})()}
+    if(e&&e.xp){const x=e.xp,d=document.createElement('div');d.className='xpbox';
+      d.innerHTML='<div class="lvb"><small>LV</small><b></b></div><div class="lvm"><div class="lvt"><span>+'+x.g+' XP</span><span></span></div><div class="lvbar"><i></i></div></div>';
+      rs.insertBefore(d,rs.querySelector('.chips'));
+      const nb=d.querySelector('.lvb b'),hd=d.querySelector('.lvt span'),tx=hd.nextSibling,bar=d.querySelector('.lvbar i'),
+        fr=i=>(i.n?i.c/i.n*100:100)+'%',set=i=>{nb.textContent=i.l;tx.textContent=i.n?i.c+' / '+i.n:'MAX'},jump=w=>{bar.style.transition='none';bar.style.width=w;void bar.offsetWidth;bar.style.transition=''};
+      set(x.b0);jump(fr(x.b0));
+      setTimeout(()=>{if(x.b1.l>x.b0.l){bar.style.width='100%';
+          setTimeout(()=>{set(x.b1);jump('0%');bar.style.width=fr(x.b1);hd.textContent='LEVEL UP!　'+lvTitle(x.b1.l);reflow(d,'up');SFX.lvl();vib([20,30,20]);{const nu=[...SKINS,...BGS,...DECOS].filter(it=>it.lv>x.b0.l&&it.lv<=x.b1.l).map(it=>it.n);if(nu.length)setTimeout(()=>toast('商店解鎖：'+nu.join('、'),3200),500)}},650)}
+        else{bar.style.width=fr(x.b1);set(x.b1)}},900)}}
   if(o.rank&&o.rank.length>2||o.ko||o.spr)(o.rank||[]).forEach((id,i)=>{const d=document.createElement('div');d.className='rk'+(id===me.id?' me':'');d.style.setProperty('--pc',PCOL[roster.indexOf(id)]);
     d.innerHTML='<b>#'+(i+1)+'</b><i></i><span></span>'+(o.ko?'<em>KO<u>'+(KOS[id]||0)+'</u></em>':'')+(o.spr?'<em>LINES<u>'+Math.min(SPR_N,linesOf(id))+'</u></em>':'<em>SENT<u>'+sentOf(id)+'</u></em>');d.querySelector('span').textContent=nameOf(id);rs.querySelector('.rank').appendChild(d)});
   const g=G||{lines:0,sent:0,el:0,score:0,lv:1},lpm=g.el>0?Math.round(g.lines/(g.el/60000)):0;
@@ -870,14 +921,15 @@ const send=o=>{if(mq)mq.pub(PFX+room,JSON.stringify({...o,f:me.id}))};
 const jtOf=id=>id===me.id?myJT:(players[id]&&players[id].jt)||0;
 const allIds=()=>[me.id,...Object.keys(players)].sort((a,b)=>jtOf(a)-jtOf(b)||(a<b?-1:a>b?1:0));
 const hostId=()=>allIds()[0];
+const lvOf=id=>id===me.id?myLv():(players[id]&&players[id].lv)||(OP[id]&&OP[id].lv)||1;
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');document.body.dataset.scr=id;if(id==='lobby'||id==='shop')coinUI();if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
+function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');document.body.dataset.scr=id;if(id==='lobby'||id==='shop'){coinUI();lvUI()}if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
   room=r;players={};myReady=false;myJT=Date.now();CFG={...CFG,mode:MODES[LMI].k==='mara'?'surv':MODES[LMI].k};lmsg('正在連線至對戰伺服器…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
-    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:EQ.deco,n:me.name,jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
+    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:EQ.deco,n:me.name,lv:myLv(),jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
       else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
     msg:(t,s,raw)=>t===PFX+room+'/v'?onCam(raw):onMsg(t,s),err:lmsg})}
 function clearMatch(){OPS.forEach(o=>o.el.f.remove());OP={};OPS=[];roster=[];alive=new Set();lastAtkBy=null;target=null;myPlace=0}
@@ -888,7 +940,8 @@ function updateWait(){const ids=allIds(),box=$('slots');$('code').innerHTML=[...
     const p=id===me.id?{name:me.name,ready:myReady}:players[id];d.className='slot'+(p.ready?' rdy':'');d.style.setProperty('--pc',PCOL[i]);
     d.innerHTML='<div class="av"></div><div class="nm"></div><div class="tags"></div>';setAv(d.children[0],id,[...p.name][0]||'?');d.children[1].textContent=p.name;
     let t='';if(i===0)t+='<span class="tag host">'+svg('crown')+'HOST</span>';if(id===me.id)t+='<span class="tag you">YOU</span>';
-    t+=p.ready?'<span class="tag rd">'+svg('check')+'READY</span>':'<span class="tag">WAITING</span>';d.children[2].innerHTML=t;box.appendChild(d)}
+    t+=p.ready?'<span class="tag rd">'+svg('check')+'READY</span>':'<span class="tag">WAITING</span>';d.children[2].innerHTML=t;
+    d.insertAdjacentHTML('beforeend','<span class="slv">LV '+lvOf(id)+'</span>');box.appendChild(d)}
   const n=ids.length,rd=ids.filter(id=>id===me.id?myReady:players[id].ready).length;
   $('wst2').innerHTML='玩家 <b>'+n+'</b> / '+MAXP+' · 已準備 <b>'+rd+'</b>'+(n<2?' · 至少需要 2 人':rd===n?' · 即將開戰！':' · 全員準備後自動開始');
   const host=ids[0]===me.id;[['segDur','dur']].forEach(([id,k])=>{const sg=$(id);sg.classList.toggle('ro',!host);[...sg.children].forEach(x=>x.classList.toggle('on',String(CFG[k])===x.dataset.v))});
@@ -903,9 +956,9 @@ function tryStart(){const ids=allIds();if(phase==='wait'&&ids.length>=2&&ids[0]=
 function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof m.f!=='string'||m.f===me.id)return;const f=m.f,o=OP[f];
   switch(m.t){
     case'join':if(!players[f]){if(Object.keys(players).length+1>=MAXP){send({t:'full',to:f});break}}
-      camKick();players[f]={deco:DECOS.some(d=>d.k===m.dc)?m.dc:'',name:String(m.n||'玩家').slice(0,8),ready:!!m.rd,jt:Number.isFinite(+m.jt)&&+m.jt>0?+m.jt:Date.now()};
+      camKick();players[f]={deco:DECOS.some(d=>d.k===m.dc)?m.dc:'',name:String(m.n||'玩家').slice(0,8),lv:Math.max(1,Math.min(LV_MAX,m.lv|0)),ready:!!m.rd,jt:Number.isFinite(+m.jt)&&+m.jt>0?+m.jt:Date.now()};
       if(m.cfg&&hostId()===f){const old=CFG.mode;CFG=okCfg(m.cfg);if(CFG.mode==='mara')CFG.mode='surv';if(old!==CFG.mode&&phase==='wait')toast('這個房間是「'+MN[CFG.mode]+'」模式',2600)}
-      if(!m.r)send({t:'join',dc:EQ.deco,n:me.name,r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,jt:myJT,cfg:CFG});
+      if(!m.r)send({t:'join',dc:EQ.deco,n:me.name,lv:myLv(),r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,jt:myJT,cfg:CFG});
       else if(m.ing&&phase==='wait')$('wst').textContent='房間正在對戰中，下一局就能加入';
       if(phase==='wait')updateWait();break;
     case'full':if(m.to===me.id){leave();lmsg('這個房間已滿 4 人，換個代碼吧')}break;
@@ -936,8 +989,8 @@ function mkOpp(id,i){const f=document.createElement('div');f.className='frame op
   f.innerHTML='<div class="col ox"><div class="lab">HOLD</div><canvas class="oh"></canvas><div class="kob"><div class="lab">KO</div><b class="ok1">0</b></div><div class="lab sm">'+(spr?'LINES':'LINES<br>SENT')+'</div><div class="num os1">0</div><div class="qs"><i>?</i><i>?</i><i>?</i></div></div>'+
     '<div class="ocore"><div class="oname"><i></i><span></span></div><div class="well ob"><canvas class="oc"></canvas><div class="ko"><b>K.O.</b><small></small></div><div class="tgt"></div></div><div class="osent">'+(spr?'LINES':'SENT')+' <b class="os2">0</b><span class="oko"> · KO <b class="ok2">0</b></span></div></div>'+
     '<div class="meter ox"><div class="og"></div></div><div class="col ox"><div class="lab">NEXT</div><canvas class="on"></canvas></div>';
-  const q=c=>f.querySelector(c),name=nameOf(id);q('.oname span').textContent=name;if(roster.length>2)setAv(q('.oname i'),id,'');
-  return{id,name,s:'0'.repeat(W*H),h:-1,q:'',a:0,p:0,g:'',l:0,dead:false,place:0,m:{},
+  const q=c=>f.querySelector(c),name=nameOf(id),lv=lvOf(id);q('.oname span').textContent='Lv.'+lv+' '+name;if(roster.length>2)setAv(q('.oname i'),id,'');
+  return{id,name,lv,s:'0'.repeat(W*H),h:-1,q:'',a:0,p:0,g:'',l:0,dead:false,place:0,m:{},
     el:{f,ok1:q('.ok1'),ok2:q('.ok2'),cv:q('.oc'),box:q('.ob'),hold:q('.oh'),next:q('.on'),s1:q('.os1'),s2:q('.os2'),garb:q('.og'),meter:q('.meter'),ko:q('.ko')}}}
 function begin(seed,ids,cfg){clearMatch();MC=okCfg(cfg);KOS={};clearTimeout(endT);$('game').classList.toggle('mko',MC.mode==='ko');document.body.classList.toggle('mko',MC.mode==='ko');
   $('game').classList.toggle('mspr',MC.mode==='spr');$('game').classList.toggle('mmara',MC.mode==='mara');
@@ -950,7 +1003,7 @@ function begin(seed,ids,cfg){clearMatch();MC=okCfg(cfg);KOS={};clearTimeout(endT
      gT:0,lT:0,mv:0,el:0,dirty:1,ls:0,dead:false,lastRot:false,deaths:0,rsp:0,score:0};
   FX.p=[];FX.rows=[];FX.trails=[];FX.locks=[];$('fMe').classList.remove('danger');
   const mi=roster.indexOf(me.id);$('fMe').style.setProperty('--pc',PCOL[mi]);document.querySelector('.plate.me').style.setProperty('--pc',PCOL[mi]);
-  $('hMe').textContent=me.name;setAv($('hAv'),me.id,[...me.name][0]||'?');camKick();$('hAv').style.setProperty('--pc',PCOL[mi]);
+  $('hMe').textContent='Lv.'+myLv()+' '+me.name;setAv($('hAv'),me.id,[...me.name][0]||'?');camKick();$('hAv').style.setProperty('--pc',PCOL[mi]);
   {const one=OPS.length===1,oa=$('oAv');oa.hidden=!one;if(one){setAv(oa,OPS[0].id,[...OPS[0].name][0]||'?');oa.style.setProperty('--pc',PCOL[roster.indexOf(OPS[0].id)])}}setT('tm',clock(MC.mode==='ko'?MC.dur*1000:0));layout();
   let n=4;const cd=$('cd'),showCd=(t,c)=>{cd.innerHTML='<span'+(c?' class="s"':'')+'>'+t+'</span>'};showCd('READY?',1);ac();SFX.count();clearInterval(cdT);
   cdT=setInterval(()=>{n--;if(n>0){showCd(n);SFX.count()}
@@ -1124,7 +1177,7 @@ function draw(){const s=CELL;let g=ctx(cMe);grid(g,s);
     setH('garb',Math.min(G.pq.length,H)*s);$('mMeter').classList.toggle('hot',G.pq.length>=4)}
   const md=MC.mode;
   if(md==='mara'){const lv=G?G.lv:1,ln=G?G.lines:0;setT('hOp','MARATHON');setT('hOpS','LV '+lv+' / '+MARA_LV+' · 再 '+Math.max(0,Math.min(MARA_LV*10,lv*10)-ln)+' 行升級')}
-  else{setT('hOp',OPS.length===1?OPS[0].name:md==='ko'?'KO BATTLE':md==='spr'?'SPRINT 40L':'ALIVE '+alive.size+' / '+roster.length);
+  else{setT('hOp',OPS.length===1?'Lv.'+OPS[0].lv+' '+OPS[0].name:md==='ko'?'KO BATTLE':md==='spr'?'SPRINT 40L':'ALIVE '+alive.size+' / '+roster.length);
     setT('hOpS',OPS.length===1?(md==='spr'?'LINES '+Math.min(SPR_N,OPS[0].l)+' / '+SPR_N:'KO '+(KOS[OPS[0].id]||0)+' · SENT '+OPS[0].a):md==='ko'?'限時 KO 戰':md==='spr'?'衝刺 40 行':'生存戰')}
   const tg=phase==='play'&&isBat()?pickTarget():null,o2=OC;
   for(const o of OPS){g=ctx(o.el.cv);grid(g,o2);
@@ -1327,8 +1380,25 @@ setAv($('camPrev'),me.id,'','cam');camUI();
 // ===== 金幣與商店（資料存在本機 localStorage） =====
 const COIN={n:Math.max(0,+LS('tb-coins')||0)};
 const coinSvg=()=>'<svg class="coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5" fill="#b86a00"/><circle cx="12" cy="11" r="10" fill="#ffd21f"/><circle cx="12" cy="11" r="7.2" fill="#ffb800" stroke="#fff1a0" stroke-width="1.4"/><path d="M10.2 6.8h3.6v8.4h-3.6z" fill="#fff4b0"/><path d="M5.5 7.5a7.5 7.5 0 0 1 4-3.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>';
+IC.lock='<path d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm3 0h4V7a2 2 0 0 0-4 0z"/>';
 IC.bag='<path d="M7 7a5 5 0 0 1 10 0h3l-1.2 13.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 7zm3 0h4a2 2 0 0 0-4 0z"/>';
 function coinUI(){$('coinN').textContent=COIN.n}
+// ===== 玩家等級（經驗值存在本機 localStorage） =====
+// 升到下一級需要 60＋等級×40 XP（Lv1→2 要 100，Lv10→11 要 460），最高 99 級；每升一級送金幣
+const XP={t:Math.max(0,+LS('tb-xp')||0)},LV_MAX=99;
+const xpNeed=l=>60+l*40;
+function lvInfo(t){let l=1;while(l<LV_MAX&&t>=xpNeed(l)){t-=xpNeed(l);l++}return{l,c:t,n:l<LV_MAX?xpNeed(l):0}}
+const myLv=()=>lvInfo(XP.t).l;
+const LVT=[[99,'方塊之神'],[70,'傳奇'],[50,'大師'],[30,'達人'],[20,'高手'],[10,'熟手'],[5,'見習生'],[1,'新手']];
+const lvTitle=l=>(LVT.find(x=>l>=x[0])||LVT[LVT.length-1])[1];
+const lvBonus=l=>20+l*5;
+function lvUI(){const i=lvInfo(XP.t);$('lvN').textContent=i.l;$('xpbar').title='Lv.'+i.l+' '+lvTitle(i.l)+(i.n?'　還差 '+(i.n-i.c)+' XP 升級':'');
+  $('lvX').innerHTML=i.n?i.c+'<u>/</u>'+i.n+'<em> XP</em>':'MAX';$('lvF').style.width=(i.n?i.c/i.n*100:100)+'%'}
+function xpGain(o){const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
+  if(md==='mara'){P.push(['參加',5],['消行',G.lines],['關卡',(G.lv-1)*5]);if(o.cls==='win')P.push(['破關',100])}
+  else{P.push(['參加',20],['名次',pl===1?50:pl===2&&n>2?25:pl===3&&n>3?12:0],['消行',Math.min(40,G.lines)]);
+    if(md==='ko')P.push(['KO',(KOS[me.id]||0)*10]);if(md!=='spr')P.push(['攻擊',Math.min(40,G.sent)])}
+  return P.reduce((a,p)=>a+p[1],0)}
 function addCoins(n){COIN.n=Math.max(0,COIN.n+n);SS('tb-coins',String(COIN.n));coinUI()}
 // 結算發金幣：每局只發一次
 function payout(o){if(!G)return null;if(G.paid)return G.earn;G.paid=1;const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
@@ -1336,7 +1406,9 @@ function payout(o){if(!G)return null;if(G.paid)return G.earn;G.paid=1;const md=M
   else{P.push(['參加',10]);const pb=pl===1?40:pl===2&&n>2?20:pl===3&&n>3?10:0;P.push(['名次',pb]);
     if(md==='ko')P.push(['KO',(KOS[me.id]||0)*8]);
     if(md==='spr')P.push(['消行',Math.floor(Math.min(SPR_N,G.lines)/2)]);else P.push(['攻擊',Math.min(30,G.sent)])}
-  const parts=P.filter(p=>p[1]>0),tot=parts.reduce((a,p)=>a+p[1],0);addCoins(tot);return G.earn={tot,parts}}
+  const xg=xpGain(o),b0=lvInfo(XP.t);XP.t+=xg;SS('tb-xp',String(XP.t));const b1=lvInfo(XP.t);
+  {let bn=0;for(let l=b0.l+1;l<=b1.l;l++)bn+=lvBonus(l);if(bn)P.push(['升級',bn])}
+  const parts=P.filter(p=>p[1]>0),tot=parts.reduce((a,p)=>a+p[1],0);addCoins(tot);return G.earn={tot,parts,xp:{g:xg,b0,b1}}}
 
 // 季節：聖誕＝12 月；過年＝農曆臘月十六～正月十五；中秋＝農曆八月初一～二十。網址加 ?season=xmas,cny,moon 可強制預覽
 const SEASON=(()=>{const S=new Set,d=new Date();if(d.getMonth()===11)S.add('xmas');
@@ -1345,12 +1417,12 @@ const SEASON=(()=>{const S=new Set,d=new Date();if(d.getMonth()===11)S.add('xmas
       if((m===12&&dd>=16)||(m===1&&dd<=15))S.add('cny');if(m===8&&dd<=20)S.add('moon')}}catch(e){}
   try{(new URLSearchParams(location.search).get('season')||'').split(',').forEach(x=>x&&S.add(x))}catch(e){}
   return S})();
-const BGS_ALL=[{k:'xmas',n:'聖誕節',p:0,s:'xmas'},{k:'cny',n:'過年',p:0,s:'cny'},{k:'moon',n:'中秋',p:0,s:'moon'},{k:'sunny',n:'暖陽',p:0},{k:'ocean',n:'海洋',p:120},{k:'forest',n:'森林',p:180},{k:'sakura',n:'櫻花',p:250},{k:'candy',n:'糖果條紋',p:320},{k:'night',n:'星空',p:400}];
+const BGS_ALL=[{k:'xmas',n:'聖誕節',p:0,s:'xmas'},{k:'cny',n:'過年',p:0,s:'cny'},{k:'moon',n:'中秋',p:0,s:'moon'},{k:'sunny',n:'暖陽',p:0},{k:'ocean',n:'海洋',p:120},{k:'forest',n:'森林',p:180},{k:'sakura',n:'櫻花',p:250,lv:5},{k:'candy',n:'糖果條紋',p:320,lv:8},{k:'night',n:'星空',p:400,lv:12}];
 const BGS=BGS_ALL.filter(b=>!b.s||SEASON.has(b.s));
-const SKINS_ALL=[{k:'xmas',n:'聖誕禮盒',p:0,s:'xmas'},{k:'cny',n:'紅包',p:0,s:'cny'},{k:'moon',n:'月餅',p:0,s:'moon'},{k:'classic',n:'經典',p:0},{k:'jelly',n:'果凍',p:150},{k:'pixel',n:'像素',p:200},{k:'candy',n:'糖果',p:280},{k:'neon',n:'霓虹',p:350},{k:'gem',n:'寶石',p:450}];
+const SKINS_ALL=[{k:'xmas',n:'聖誕禮盒',p:0,s:'xmas'},{k:'cny',n:'紅包',p:0,s:'cny'},{k:'moon',n:'月餅',p:0,s:'moon'},{k:'classic',n:'經典',p:0},{k:'jelly',n:'果凍',p:150},{k:'pixel',n:'像素',p:200,lv:3},{k:'candy',n:'糖果',p:280,lv:6},{k:'neon',n:'霓虹',p:350,lv:10},{k:'gem',n:'寶石',p:450,lv:15}];
 const SKINS=SKINS_ALL.filter(b=>!b.s||SEASON.has(b.s));
 /* ===== 頭像裝飾：只傳代號，各端自己疊圖。座標系：頭像左上=(20,45)，頭像 100×100 ===== */
-const DECOS=[{k:'none',n:'無裝飾',p:0},{k:'tpiece',n:'T 型方塊帽',p:80},{k:'horns',n:'小惡魔角',p:120},{k:'bunny',n:'方塊兔耳',p:120},{k:'shades',n:'像素墨鏡',p:150},{k:'mustache',n:'大鬍子',p:150},{k:'sprout',n:'頭頂小芽',p:150},{k:'tower',n:'疊疊樂',p:180},{k:'halo',n:'天使光環',p:200}];
+const DECOS=[{k:'none',n:'無裝飾',p:0},{k:'tpiece',n:'T 型方塊帽',p:80},{k:'horns',n:'小惡魔角',p:120},{k:'bunny',n:'方塊兔耳',p:120},{k:'shades',n:'像素墨鏡',p:150,lv:4},{k:'mustache',n:'大鬍子',p:150,lv:4},{k:'sprout',n:'頭頂小芽',p:150,lv:6},{k:'tower',n:'疊疊樂',p:180,lv:9},{k:'halo',n:'天使光環',p:200,lv:14}];
 (function(){
   const bl=(x,y,c,z)=>{z=z||14;return '<rect x="'+x+'" y="'+y+'" width="'+z+'" height="'+z+'" rx="3" fill="'+c+'" stroke="#3a1d00" stroke-width="2.5"/><rect x="'+(x+3)+'" y="'+(y+3)+'" width="'+(z-9)+'" height="3" rx="1.5" fill="#fff" opacity=".65"/>'};
   const mir=(x,z)=>140-x-z;
@@ -1462,15 +1534,18 @@ function renderShop(){const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$
     pv.insertAdjacentHTML('beforeend','<div class="cph">點下方圖片即可預覽造型</div>');box.appendChild(pv);skinAnim(topCv)}
   let bigAv=null;if(SHT==='deco'){const pv=document.createElement('div');pv.className='dpv';pv.innerHTML='<div class="pav big"></div><div class="cph">點下方圖片即可預覽，開啟鏡頭頭像可看到自己戴上的樣子</div>';
     bigAv=pv.firstChild;setAv(bigAv,me.id,[...me.name][0]||'?');bigAv.style.setProperty('--pc',PCOL[0]);bigAv.dataset.dcf=PVS||EQ.deco;paintAv(bigAv,me.id);box.appendChild(pv)}
-  list.forEach(it=>{const own=owns(SHT,it.k),eq=EQ[SHT]===it.k,d=document.createElement('div');d.className='sitem'+(eq?' eq':'');
+  list.forEach(it=>{const own=owns(SHT,it.k),eq=EQ[SHT]===it.k,lk=!own&&it.lv&&myLv()<it.lv,d=document.createElement('div');d.className='sitem'+(eq?' eq':'')+(lk?' locked':'');
     d.innerHTML='<div class="pv"></div><div class="nm"></div><button class="bb"></button>';d.children[1].textContent=it.n;
     const pv=d.children[0];if(SHT==='skin'){const cv=document.createElement('canvas');pv.appendChild(cv);skinPreview(cv,it.k);pv.onclick=()=>{PVS=it.k};if(it.s)pv.insertAdjacentHTML('beforeend','<div class="tag">限時</div>')}else if(SHT==='deco'){pv.classList.add('dcp');pv.innerHTML='<div class="pav"></div>';const a=pv.firstChild;setAv(a,me.id,[...me.name][0]||'?');a.style.setProperty('--pc',PCOL[0]);a.dataset.dcf=it.k;paintAv(a,me.id);
       pv.onclick=()=>{PVS=it.k;if(bigAv){bigAv.dataset.dcf=it.k;paintAv(bigAv,me.id)}}}else{pv.className='pv bgp bg-'+it.k;pv.innerHTML='<div class="mini"></div>'+(it.s?'<div class="tag">限時</div>':'')}
+    if(lk)pv.insertAdjacentHTML('beforeend','<div class="lk">'+svg('lock')+'Lv.'+it.lv+'</div>');
     const bb=d.children[2];
     if(eq){bb.className='bb on';bb.innerHTML=svg('check')+'使用中'}
     else if(own){bb.className='bb use';bb.textContent='使用'}
+    else if(lk){bb.className='bb lock';bb.innerHTML=svg('lock')+'Lv.'+it.lv+' 解鎖'}
     else{bb.className='bb'+(COIN.n<it.p?' poor':'');bb.innerHTML=coinSvg()+it.p}
     bb.onclick=()=>{if(eq)return;
+      if(lk){SFX.rotFail();toast('需要 Lv.'+it.lv+' 才能購買（目前 Lv.'+myLv()+'）',2200);return}
       if(!own){if(COIN.n<it.p){SFX.rotFail();toast('金幣不足，還差 '+(it.p-COIN.n)+' 枚',2000);return}
         addCoins(-it.p);OWN.add(SHT+':'+it.k);SS('tb-own',JSON.stringify([...OWN]));SFX.buy();toast('購買成功：'+it.n,1600)}
       else SFX.hold();
@@ -1480,7 +1555,7 @@ $('coinIc').innerHTML=coinSvg();$('coinShop').innerHTML=svg('bag')+'商店';
 $('coinbar').onclick=()=>{if(phase!=='lobby')return;SFX.hold();renderShop();show('shop');$('sgrid').scrollTop=0};
 $('bShopBack').onclick=()=>show('lobby');
 [...$('segShop').children].forEach(b=>b.onclick=()=>{SHT=b.dataset.t;PVS=null;renderShop();$('sgrid').scrollTop=0});
-applyLook();coinUI();document.body.dataset.scr='lobby';
+applyLook();coinUI();lvUI();document.body.dataset.scr='lobby';
 
 // ===== 介面事件 =====
 $('name').value=LS('tb-name')||'';{const u=fixUrl(LS('tb-url'));$('url').value=u===DEF_URL?'':u;SS('tb-url',u)}
@@ -1525,8 +1600,8 @@ $('bLeave').onclick=leave;$('bLeave2').onclick=leave;
 $('bWatch').onclick=()=>{$('over').hidden=true};
 $('bAgain').onclick=()=>{$('over').hidden=true;if(MC.mode==='mara')return startSolo();clearMatch();phase='wait';show('wait');updateWait();setReady(true)};
 $('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='邀請連結已複製！'},()=>{$('wst').textContent=u})}catch(e){$('wst').textContent=u}};
-const sndUI=()=>{$('bSnd').innerHTML='<svg viewBox="0 0 24 24">'+IC[AU.mute?'mute':'snd']+'</svg>'};
-$('bSnd').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.7;sndUI()};
+const sndUI=()=>{const h='<svg viewBox="0 0 24 24">'+IC[AU.mute?'mute':'snd']+'</svg>';$('bSnd').innerHTML=h;$('bSndL').innerHTML=h;$('bSndL').classList.toggle('off',AU.mute)};
+$('bSnd').onclick=$('bSndL').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.7;sndUI()};
 sndUI();
 window.addEventListener('resize',()=>{if(phase!=='lobby'&&phase!=='wait')layout()});layout();requestAnimationFrame(loop);
 // ===== PWA：自動更新 =====
