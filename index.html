@@ -243,6 +243,9 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#aeb6c2;transition:.2s}
 .sw.on{background:var(--ok)}.sw.on i{left:25px;background:#fff}
 .oname i.cam{width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--pc),0 0 0 3.5px #111}
+#bBgm{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.3);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+#bBgm svg{width:22px;height:22px;fill:#fff}
+body.ingame #bBgm,#bBgm[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -305,6 +308,7 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
 </div>
 <div id="fx"></div>
 <div id="toast"></div>
+<button id="bBgm" title="背景音樂"></button>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -404,6 +408,7 @@ const IC={
   star:'<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/>',
   snd:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   mute:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+  music:'<path d="M10 3v10.3a3.5 3.5 0 1 0 2 3.2V7h6V3z"/>',musicoff:'<path d="M10 3v10.3a3.5 3.5 0 1 0 2 3.2V7h6V3z"/><path d="M4 3.5l16 17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
   cam:'<path fill-rule="evenodd" d="M9 3L7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/>',camoff:'<path fill-rule="evenodd" d="M9 3L7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/><path d="M4 3.5l16 17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
   left:'<path d="M14 5l-7 7 7 7 2-2-5-5 5-5z"/>',right:'<path d="M10 5l7 7-7 7-2-2 5-5-5-5z"/>',down:'<path d="M5 9l7 7 7-7-2-2-5 5-5-5z"/>',
   ccw:'<path d="M12 5a7 7 0 1 1-6.6 9.3l2.8-1A4 4 0 1 0 12 8v3L6.5 6.5 12 2z"/>',
@@ -515,7 +520,7 @@ const MAXP=4;
 const send=o=>{if(mq)mq.pub(PFX+room,JSON.stringify({...o,f:me.id}))};
 const allIds=()=>[me.id,...Object.keys(players)].sort();
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');if(id!=='game')document.body.classList.remove('mko')}
+function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
@@ -738,6 +743,23 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
     t.style.cssText='left:'+((i*10+Math.random()*7)%96)+'%;--s:'+(16+Math.random()*14)+'px;--d:'+(16+Math.random()*12)+'s;--dl:'+(-Math.random()*26)+'s;--rot:'+(Math.random()<.5?-1:1);
     t.style.gridTemplateColumns='repeat('+sh[0].length+',var(--s))';
     sh.flat().forEach(v=>{const c=document.createElement('i');if(v)c.style.background=BASE[k+1];else c.style.visibility='hidden';t.appendChild(c)});d.appendChild(t)}})();
+
+// ===== 背景音樂：大廳／等待房間循環播放，開始對戰時淡出關閉，回到房間再繼續 =====
+const BGM={src:'bgm.mp3',vol:.35,on:LS('tb-bgm')!=='0',a:null,bad:0,f:0};
+function bgmEl(){if(!BGM.a){const a=new Audio(BGM.src);a.loop=true;a.preload='auto';a.volume=0;
+  a.addEventListener('error',()=>{BGM.bad=1;bgmUI()});BGM.a=a}return BGM.a}
+function bgmFade(to,ms,done){clearInterval(BGM.f);const a=bgmEl(),from=a.volume,t0=performance.now();
+  BGM.f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(BGM.f);done&&done()}},40)}
+function bgmPlay(){if(!BGM.on||BGM.bad||document.hidden||document.body.classList.contains('ingame'))return;
+  const a=bgmEl(),p=a.play();if(p&&p.catch)p.catch(()=>{});bgmFade(BGM.vol,700)}
+function bgmStop(ms){if(!BGM.a)return;bgmFade(0,ms||500,()=>BGM.a.pause())}
+const bgmSync=id=>{id==='game'?bgmStop(400):bgmPlay()};
+function bgmUI(){const b=$('bBgm');b.hidden=!!BGM.bad;b.innerHTML='<svg viewBox="0 0 24 24">'+IC[BGM.on?'music':'musicoff']+'</svg>'}
+$('bBgm').onclick=()=>{BGM.on=!BGM.on;SS('tb-bgm',BGM.on?'1':'0');bgmUI();BGM.on?bgmPlay():bgmStop(250)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BGM.a)BGM.a.pause()}else bgmPlay()});
+bgmUI();
+// 瀏覽器禁止自動播放：等第一次點擊／按鍵才開始
+{const evs=['pointerdown','keydown'],go=()=>{evs.forEach(t=>window.removeEventListener(t,go,true));bgmPlay()};evs.forEach(t=>window.addEventListener(t,go,true))}
 
 // ===== 鏡頭頭像：MediaPipe 人臉偵測 → 自動置中裁切 → 40px JPEG 二進位傳送 =====
 // 流量控制：獨立 topic「<房間>/v」、二進位 payload（不用 base64）、40×40 JPEG、品質階梯讓單張 ≤ 約 1.3KB、
