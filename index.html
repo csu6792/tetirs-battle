@@ -304,7 +304,7 @@ body.ingame #fall{display:none}
 @keyframes met{0%{opacity:0;transform:translate(0,0) rotate(-34deg)}2%{opacity:1}13%{opacity:0;transform:translate(-62vw,42vw) rotate(-34deg)}100%{opacity:0;transform:translate(-62vw,42vw) rotate(-34deg)}}
 /* ===== 頭像裝飾 ===== */
 [data-dc]{position:relative}
-[data-dc]::after{content:"";position:absolute;left:-20%;right:-20%;top:-70%;bottom:-10%;background:center/100% 100% no-repeat;pointer-events:none;z-index:3;transform-origin:50% 52%}
+[data-dc]::after{content:"";position:absolute;left:-20%;right:-20%;top:-70%;bottom:-10%;background:center/100% 100% no-repeat;pointer-events:none;z-index:3;transform-origin:50% 68%;translate:var(--tx,0%) var(--ty,0%);scale:var(--ds,1);transition:translate .25s ease-out,scale .25s ease-out}
 [data-dc="halo"]::after{animation:dcb 2.2s ease-in-out infinite}
 [data-dc="sprout"]::after,[data-dc="bunny"]::after,[data-dc="tower"]::after{animation:dcw 2.6s ease-in-out infinite}
 [data-dc="tpiece"]::after,[data-dc="horns"]::after{animation:dcw 3.4s ease-in-out infinite}
@@ -1225,7 +1225,10 @@ const mkCv=n=>{const c=document.createElement('canvas');c.width=c.height=n;retur
 const cvLoc=mkCv(CAM_LOC),cvSnd=mkCv(CAM_PX),cvSig=mkCv(8),gSig=cvSig.getContext('2d',{willReadFrequently:true});
 const camTopic=()=>PFX+room+'/v';
 function camLive(id){if(id===me.id)return CAMS.on&&CAMS.ok&&CAM[me.id];const c=CAM[id];return c&&performance.now()-c.t<CAM_STALE?c:null}
-function paintAv(el,id){const dk=el.dataset.dcf||decoOf(id);if(dk)el.dataset.dc=dk;else delete el.dataset.dc;const c=camLive(id);
+function foSet(el,c){const f=c&&c.fo,st=el.style;
+  if(f){st.setProperty('--tx',((f.x-.5)/1.4*100).toFixed(1)+'%');st.setProperty('--ty',((f.y-.526)/1.8*100).toFixed(1)+'%');st.setProperty('--ds',Math.min(1.6,Math.max(.7,f.r/.526)).toFixed(2))}
+  else{st.removeProperty('--tx');st.removeProperty('--ty');st.removeProperty('--ds')}}
+function paintAv(el,id){const dk=el.dataset.dcf||decoOf(id);if(dk)el.dataset.dc=dk;else delete el.dataset.dc;const c=camLive(id);foSet(el,c);
   if(c){
     if(el._src===c.src)return;
     el._src=c.src;
@@ -1280,16 +1283,19 @@ function camTick(){
   const vw=v.videoWidth,vh=v.videoHeight,full=Math.min(vw,vh);let tg=null;
   if(CAMS.det&&v.currentTime!==CAMS.ct){CAMS.ct=v.currentTime;
     try{let best=null;for(const d of CAMS.det.detectForVideo(v,now).detections){const b=d.boundingBox;if(b&&(!best||b.width*b.height>best.width*best.height))best=b}
-      if(best){tg={x:best.originX+best.width/2,y:best.originY+best.height*.45,s:Math.max(best.width,best.height)*1.9};CAMS.seen=now}CAMS.err=0}
+      if(best){tg={x:best.originX+best.width/2,y:best.originY+best.height*.45,s:Math.max(best.width,best.height)*1.9};CAMS.seen=now;CAMS.fb={cx:best.originX+best.width/2,cy:best.originY+best.height/2,w:best.width,h:best.height}}CAMS.err=0}
     catch(e){if(++CAMS.err>3){CAMS.det=null;CAMS.msg='臉部偵測失敗，改用畫面中央裁切';camUI()}}}
   const B=CAMS.box||(CAMS.box={x:vw/2,y:vh/2,s:full}),face=!!CAMS.det&&now-CAMS.seen<1500;
   if(tg){if(Math.hypot(tg.x-B.x,tg.y-B.y)>B.s*.08){B.x+=(tg.x-B.x)*.4;B.y+=(tg.y-B.y)*.4}if(Math.abs(tg.s-B.s)>B.s*.1)B.s+=(tg.s-B.s)*.3}
   else if(!face){B.x+=(vw/2-B.x)*.1;B.y+=(vh/2-B.y)*.1;B.s+=(full-B.s)*.1}
   if(face!==CAMS.face){CAMS.face=face;camUI()}
   const s=Math.max(Math.min(40,full),Math.min(full,B.s)),sx=Math.max(0,Math.min(vw-s,B.x-s/2)),sy=Math.max(0,Math.min(vh-s,B.y-s/2));
+  // 臉在裁切框裡的位置與大小（0~1）：裝飾靠它對準臉，而不是假設臉永遠在正中間
+  {const fb=CAMS.fb;if(face&&fb){const o={x:(fb.cx-sx)/s,y:(fb.cy-sy)/s,r:Math.max(fb.w,fb.h)/s},f=CAMS.fs;
+    CAMS.fs=f?{x:f.x+(o.x-f.x)*.6,y:f.y+(o.y-f.y)*.6,r:f.r+(o.r-f.r)*.5}:o}else CAMS.fs=null}
   // 自己的預覽：64px、鏡像（像照鏡子）
   const g=cvLoc.getContext('2d');g.save();g.translate(CAM_LOC,0);g.scale(-1,1);g.drawImage(v,sx,sy,s,s,0,0,CAM_LOC,CAM_LOC);g.restore();
-  CAM[me.id]={src:cvLoc.toDataURL('image/jpeg',.7),t:now};refreshAv(me.id);
+  CAM[me.id]={src:cvLoc.toDataURL('image/jpeg',.7),t:now,fo:CAMS.fs?{x:1-CAMS.fs.x,y:CAMS.fs.y,r:CAMS.fs.r}:null};refreshAv(me.id);
   camSend(now,v,sx,sy,s)}
 function camSend(now,v,sx,sy,s){
   if(!mq||phase==='lobby'||!Object.keys(players).length||now-CAMS.sendT<(phase==='play'?CAM_IV_PLAY:CAM_IV_IDLE))return;
@@ -1297,8 +1303,10 @@ function camSend(now,v,sx,sy,s){
   gSig.drawImage(cvSnd,0,0,8,8);const d=gSig.getImageData(0,0,8,8).data;
   if(CAMS.sig&&now-CAMS.sendT<CAM_KEEP){let df=0;for(let i=0;i<d.length;i+=4)df+=Math.abs(d[i]-CAMS.sig[i])+Math.abs(d[i+1]-CAMS.sig[i+1])+Math.abs(d[i+2]-CAMS.sig[i+2]);if(df/192<CAM_DIFF)return}
   let u;for(const q of CAM_Q){u=cvSnd.toDataURL('image/jpeg',q);if((u.length-23)*.75<=CAM_MAXB)break}
-  const bin=atob(u.slice(u.indexOf(',')+1)),idb=enc(me.id),out=new Uint8Array(2+idb.length+bin.length);
+  const bin=atob(u.slice(u.indexOf(',')+1)),idb=enc(me.id),fo=CAMS.fs,out=new Uint8Array(2+idb.length+bin.length+(fo?4:0));
   out[0]=1;out[1]=idb.length;out.set(idb,2);for(let i=0;i<bin.length;i++)out[2+idb.length+i]=bin.charCodeAt(i);
+  if(fo){const o2=2+idb.length+bin.length,q=v=>Math.round(Math.max(0,Math.min(1,v))*255);out[o2]=0xA5;out[o2+1]=q(fo.x);out[o2+2]=q(fo.y);out[o2+3]=Math.max(1,q(fo.r))}   // JPEG 結尾後附 4 byte：臉的位置／大小（舊版會忽略）
+ 
   CAMS.sig=d;CAMS.sendT=now;mq.pubb(camTopic(),out)}
 function onCam(u){if(!u||u.length<3||u.length>4200)return;const ty=u[0],il=u[1];if(il<1||il>16||u.length<2+il)return;
   const id=dec(u.slice(2,2+il));if(id===me.id||!(players[id]||OP[id]))return;
@@ -1306,7 +1314,8 @@ function onCam(u){if(!u||u.length<3||u.length>4200)return;const ty=u[0],il=u[1];
   const j=u.slice(2+il);if(ty!==1||j.length<100||j[0]!==0xFF||j[1]!==0xD8)return;   // 只收 JPEG
   const c=CAM[id],now=performance.now();if(c&&now-c.t<120)return;
   if(c&&c.rev)setTimeout(()=>URL.revokeObjectURL(c.src),2000);
-  CAM[id]={src:URL.createObjectURL(new Blob([j],{type:'image/jpeg'})),t:now,rev:1};refreshAv(id)}
+  const L=j.length;let fo=null;if(L>=104&&j[L-4]===0xA5&&j[L-5]===0xD9&&j[L-6]===0xFF&&j[L-1]>0)fo={x:j[L-3]/255,y:j[L-2]/255,r:j[L-1]/255};
+  CAM[id]={src:URL.createObjectURL(new Blob([j],{type:'image/jpeg'})),t:now,rev:1,fo};refreshAv(id)}
 setInterval(camTick,100);
 setInterval(()=>{const n=performance.now();for(const id in CAM)if(id!==me.id&&n-CAM[id].t>=CAM_STALE)camDrop(id)},2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CAMS.on&&CAMS.ok&&CAMS.stream){const t=CAMS.stream.getVideoTracks()[0];if(!t||t.readyState==='ended'){camStop();camStart()}}});
