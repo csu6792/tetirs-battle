@@ -1138,9 +1138,18 @@ const cvLoc=mkCv(CAM_LOC),cvSnd=mkCv(CAM_PX),cvSig=mkCv(8),gSig=cvSig.getContext
 const camTopic=()=>PFX+room+'/v';
 function camLive(id){if(id===me.id)return CAMS.on&&CAMS.ok&&CAM[me.id];const c=CAM[id];return c&&performance.now()-c.t<CAM_STALE?c:null}
 function paintAv(el,id){const c=camLive(id);
-  if(c){if(!el.classList.contains('cam')){el.classList.add('cam');el.textContent=''}el.style.backgroundImage='url("'+c.src+'")'}
-  else if(el.classList.contains('cam')){el.classList.remove('cam');el.style.backgroundImage='';if(el.dataset.ic)el.innerHTML=svg(el.dataset.ic);else el.textContent=el.dataset.l||''}}
-function setAv(el,id,l,ic){el.dataset.av=id;el.dataset.l=l||'';el.dataset.ic=ic||'';el.classList.remove('cam');el.style.backgroundImage='';
+  if(c){
+    if(el._src===c.src)return;
+    el._src=c.src;
+    // 先預載並解碼，完成後才換背景，避免換圖瞬間露出底色造成閃爍
+    const im=new Image();im.src=c.src;
+    (im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{
+      if(el._src!==c.src)return;
+      el.classList.add('cam');el.textContent='';
+      el.style.backgroundImage='url("'+c.src+'")'})}
+  else{el._src=null;
+    if(el.classList.contains('cam')){el.classList.remove('cam');el.style.backgroundImage='';if(el.dataset.ic)el.innerHTML=svg(el.dataset.ic);else el.textContent=el.dataset.l||''}}}
+function setAv(el,id,l,ic){el._src=null;el.dataset.av=id;el.dataset.l=l||'';el.dataset.ic=ic||'';el.classList.remove('cam');el.style.backgroundImage='';
   if(ic)el.innerHTML=svg(ic);else el.textContent=l||'';paintAv(el,id)}
 function refreshAv(id){document.querySelectorAll('[data-av="'+id+'"]').forEach(el=>paintAv(el,id))}
 function camStat(){if(CAMS.msg)return CAMS.msg;if(!CAMS.on)return '關閉：只顯示名字縮寫。開啟後，同房玩家會看到你的臉部小圖（40px）';
@@ -1186,7 +1195,7 @@ function camTick(){
       if(best){tg={x:best.originX+best.width/2,y:best.originY+best.height*.45,s:Math.max(best.width,best.height)*1.9};CAMS.seen=now}CAMS.err=0}
     catch(e){if(++CAMS.err>3){CAMS.det=null;CAMS.msg='臉部偵測失敗，改用畫面中央裁切';camUI()}}}
   const B=CAMS.box||(CAMS.box={x:vw/2,y:vh/2,s:full}),face=!!CAMS.det&&now-CAMS.seen<1500;
-  if(tg){B.x+=(tg.x-B.x)*.4;B.y+=(tg.y-B.y)*.4;B.s+=(tg.s-B.s)*.3}
+  if(tg){if(Math.hypot(tg.x-B.x,tg.y-B.y)>B.s*.08){B.x+=(tg.x-B.x)*.4;B.y+=(tg.y-B.y)*.4}if(Math.abs(tg.s-B.s)>B.s*.1)B.s+=(tg.s-B.s)*.3}
   else if(!face){B.x+=(vw/2-B.x)*.1;B.y+=(vh/2-B.y)*.1;B.s+=(full-B.s)*.1}
   if(face!==CAMS.face){CAMS.face=face;camUI()}
   const s=Math.max(Math.min(40,full),Math.min(full,B.s)),sx=Math.max(0,Math.min(vw-s,B.x-s/2)),sy=Math.max(0,Math.min(vh-s,B.y-s/2));
