@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>方塊對戰 Tetris Battle</title>
 <meta name="theme-color" content="#3f9a22">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="方塊對戰">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap" rel="stylesheet">
 <style>
@@ -65,6 +72,9 @@ summary::after{content:'';width:7px;height:7px;border-right:2px solid currentCol
 details[open] summary::after{transform:rotate(225deg)}
 details input{font-size:13px;margin-top:8px;padding:9px}
 .msg{min-height:18px;font-size:14px;color:#ffe58a;text-shadow:0 1px 0 #000}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:50;transform:translate(-50%,30px);opacity:0;pointer-events:none;
+  padding:10px 18px;border-radius:14px;background:rgba(20,22,27,.92);color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 0 0 2px #59606b,0 6px 18px rgba(0,0,0,.4);transition:.3s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
 .foot{font-size:12px;color:var(--mu);text-shadow:0 1px 0 rgba(0,0,0,.4);opacity:.9}
 
 /* ===== 等待房間 ===== */
@@ -237,7 +247,7 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
     <details><summary>伺服器設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
     <div id="lmsg" class="msg"></div>
   </div>
-  <div class="foot">2–4 人同房 · 生存戰 ／ 限時 KO 戰</div>
+  <div class="foot">2–4 人同房 · 生存戰 ／ 限時 KO 戰 <span id="ver"></span></div>
 </div>
 <div id="wait" class="scr">
   <div class="ribbon">BATTLE ROOM</div>
@@ -280,6 +290,7 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
     <button class="btn ghost" id="bLeave2" data-ic="home">回大廳</button></div></div>
 </div>
 <div id="fx"></div>
+<div id="toast"></div>
 <script>
 (()=>{'use strict';
 const $=id=>document.getElementById(id);
@@ -396,6 +407,7 @@ const ATK=[0,0,1,2,4],TSA=[0,2,4,6],LNAME=['','SINGLE','DOUBLE','TRIPLE','TETRIS
 const PCOL=['#2d8ef0','#e8414f','#2fb34a','#f0a000'];
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const emptyRow=()=>Array(W).fill(0);
+const UPD={pending:false};
 let me={id:'p'+Math.random().toString(36).slice(2,8),name:''},players={},room='',myReady=false,phase='lobby',mq=null,G=null,cdT=0,ingame=false,
     roster=[],OP={},OPS=[],alive=new Set(),myPlace=0,lastAtkBy=null,target=null,
     CELL=24,MINI=12,OC=10,NN=3,MODE='t1',KOS={},endT=0;
@@ -486,7 +498,7 @@ const MAXP=4;
 const send=o=>{if(mq)mq.pub(PFX+room,JSON.stringify({...o,f:me.id}))};
 const allIds=()=>[me.id,...Object.keys(players)].sort();
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');if(id!=='game')document.body.classList.remove('mko')}
+function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');if(id!=='game')document.body.classList.remove('mko')}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
@@ -727,6 +739,29 @@ const sndUI=()=>{$('bSnd').innerHTML='<svg viewBox="0 0 24 24">'+IC[AU.mute?'mut
 $('bSnd').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.7;sndUI()};
 sndUI();
 window.addEventListener('resize',()=>{if(phase!=='lobby'&&phase!=='wait')layout()});layout();requestAnimationFrame(loop);
+// ===== PWA：自動更新 =====
+// 新版 sw.js 安裝完會立刻接管 → 觸發 controllerchange → 頁面自動重新整理。
+// 對戰中不打斷：先提示，等回到大廳或等待房間再更新；在等待房間更新會自動重新加入同一房。
+function toast(t,ms){const d=$('toast');d.textContent=t;d.classList.add('on');clearTimeout(d._t);if(ms)d._t=setTimeout(()=>d.classList.remove('on'),ms)}
+function applyUpdate(){if($('game').classList.contains('on')){UPD.pending=true;toast('新版本已下載，這局結束後自動更新',4000);return}
+  try{sessionStorage.setItem('tb-updated','1');if(phase==='wait'&&room)sessionStorage.setItem('tb-rejoin',room)}catch(e){}
+  if(mq){send({t:'bye'});mq.close();mq=null}
+  location.reload()}
+if('serviceWorker' in navigator&&location.protocol!=='file:'){
+  let hadCtrl=!!navigator.serviceWorker.controller;
+  const askVer=()=>{const c=navigator.serviceWorker.controller;if(c)c.postMessage('GET_VERSION')};
+  navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.version)$('ver').textContent='· '+String(e.data.version).replace(/^.*-v/,'v')});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl){hadCtrl=true;askVer();return}applyUpdate()});
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+      const chk=()=>reg.update().catch(()=>{});
+      setInterval(chk,60000);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+      window.addEventListener('online',chk);
+    }).catch(e=>console.log('SW 註冊失敗',e));
+    askVer()})}
+try{if(sessionStorage.getItem('tb-updated')){sessionStorage.removeItem('tb-updated');setTimeout(()=>toast('已更新到最新版本',2500),400)}
+  const rj=sessionStorage.getItem('tb-rejoin');if(rj){sessionStorage.removeItem('tb-rejoin');$('room').value=rj;setTimeout(()=>join(rj),300)}}catch(e){}
 window.__tb={parseBuf,MQ,lb,sb};
 })();
 </script>
