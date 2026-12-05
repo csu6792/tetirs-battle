@@ -259,28 +259,138 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
 #bBgm svg{width:22px;height:22px;fill:#fff}
 body.ingame #bBgm{display:none}
 #bBgm.bad{opacity:.5}
+
+/* ===== 大廳／房間：明亮橘米色卡通風 ===== */
+#lobby,#wait{--ink:#7a3410;--blue1:#6fd0ff;--blue2:#1c86ea;--blue3:#0f5fc4;
+  background:
+    repeating-conic-gradient(from 0deg at 50% 22%,rgba(255,255,255,.34) 0 7deg,rgba(255,255,255,0) 7deg 15deg),
+    linear-gradient(#ffb78f 0%,#ffd6bb 38%,#fff1e4 70%,#fffaf4 100%);
+  color:var(--ink);gap:12px}
+#lobby *,#wait *{-webkit-text-stroke:0}
+#lobby::after,#wait::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),rgba(255,214,180,.55));z-index:-1}
+body.lobbyOn #deco,body.waitOn #deco{display:none}
+
+/* 模式卡輪播 */
+.stage{width:min(96vw,430px);flex:none}
+.rail{display:flex;align-items:center;justify-content:center;gap:8px;perspective:600px}
+.mcard{position:relative;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
+.mcard.side{width:25%;aspect-ratio:1;flex:none;opacity:.92;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 -6px 0 rgba(0,0,0,.14),0 5px 0 rgba(160,80,20,.28),0 10px 14px rgba(160,80,20,.2)}
+.mcard.side b{font-size:19px;line-height:1.05;color:#fff;paint-order:stroke fill;-webkit-text-stroke:3px #7a3410!important;text-shadow:0 2px 0 #7a3410}
+.mcard.side small{font-size:9px;letter-spacing:1px;color:#fff;margin-top:3px;opacity:.95;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+.mcard.l{background:linear-gradient(#ffe46b,#f5b900);transform:rotateY(14deg) scale(.92)}
+.mcard.r{background:linear-gradient(#ff8fb5,#e8346f);transform:rotateY(-14deg) scale(.92)}
+.mcard.main{width:46%;aspect-ratio:1;flex:none;background:linear-gradient(#ff9a4a,#f0601a);
+  box-shadow:inset 0 0 0 4px #ffd3a8,inset 0 -9px 0 rgba(0,0,0,.14),0 0 0 3px #fff,0 8px 0 rgba(160,70,10,.35),0 16px 22px rgba(160,70,10,.3)}
+.mcard.main .burst{position:absolute;inset:-30%;background:repeating-conic-gradient(rgba(255,255,255,.28) 0 9deg,rgba(255,255,255,0) 9deg 20deg);animation:spin 24s linear infinite}
+.mcard.main::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,240,150,.85) 0,rgba(255,210,90,.0) 55%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.logo{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;font-size:40px;line-height:.95;margin:0;transform:rotate(-5deg)}
+.logo span{display:block;padding:0;margin:0;border-radius:0;background:none;box-shadow:none;transform:none;animation:none;color:#ffe83a;
+  -webkit-text-stroke:0;paint-order:stroke fill;-webkit-text-stroke:6px #3a2a8a!important;text-shadow:0 5px 0 #2a1d66}
+.logo .l1{font-size:1em}.logo .l2{font-size:1.08em;color:#fff}
+.mcard.main .mp{position:absolute;z-index:2;right:7px;bottom:5px;font-size:15px;color:#fff;-webkit-text-stroke:3px #7a3410!important;paint-order:stroke fill}
+
+/* 面板 */
+.panel{position:relative;display:flex;flex-direction:column;align-items:center;gap:11px;padding:16px 16px 18px;border-radius:20px;
+  background:linear-gradient(#ffffff,#fff4ea);box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb27d,0 8px 0 6px #d9743a,0 18px 24px rgba(150,70,20,.3)}
+.panel.wide{width:min(94vw,390px)}
+#lobby .fld>span,#wait .lab2{color:#c2561a;letter-spacing:2px}
+#lobby input{background:#fff;color:#2a5da8;border:3px solid #4aa8f5;box-shadow:inset 0 3px 0 rgba(30,90,170,.12),0 0 0 2px #fff;font-size:19px}
+#lobby input::placeholder{color:#9dbbe0}
+#lobby input:focus{border-color:#1c86ea;box-shadow:inset 0 3px 0 rgba(30,90,170,.12),0 0 0 3px #bfe3ff}
+#lobby #room{color:#ee6a14;letter-spacing:12px}
+.camrow{background:#fff0e0;color:var(--ink);box-shadow:inset 0 0 0 2px #ffd3ae}
+.camtx small{color:#b87a52}.camprev{background:#ffe3cc;color:#d9a37a;box-shadow:0 0 0 2px #ffb27d}
+.sw{background:#e9d4c2;box-shadow:inset 0 2px 0 rgba(0,0,0,.15)}.sw i{background:#fff;box-shadow:0 2px 0 rgba(0,0,0,.2)}.sw.on{background:#2fbf6e}
+details{color:#b87a52}
+#lobby details input,#wait details input{font-size:13px}
+#lobby .msg,#wait .msg{color:#d4301f;text-shadow:none;min-height:18px}
+.hint{font-size:14px;color:#e8620d;letter-spacing:.5px;text-shadow:0 1px 0 #fff;max-width:92vw}
+
+/* 按鈕：亮面藍色膠囊 */
+#lobby .btn,#wait .btn{border-radius:13px;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.28);-webkit-text-stroke:0;
+  background:linear-gradient(#7fd6ff 0%,#2f95ee 48%,#1670d6 52%,#1a8bf0 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.14),0 5px 0 #0c4a9e,0 9px 12px rgba(10,60,140,.3)}
+#lobby .btn:active,#wait .btn:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 1px 0 #0c4a9e}
+#lobby .btn.go,#wait .btn.go{background:linear-gradient(#7fd6ff 0%,#2f95ee 48%,#1670d6 52%,#1a8bf0 100%)}
+#lobby .btn.alt,#wait .btn.alt{background:linear-gradient(#ffd070 0%,#ff9a24 48%,#f27a0a 52%,#ff9418 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.12),0 5px 0 #b44f00,0 9px 12px rgba(150,70,0,.3)}
+#lobby .btn.alt:active,#wait .btn.alt:active{box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 1px 0 #b44f00}
+#wait .btn.ghost{background:linear-gradient(#f4f8fc,#c9d6e6);color:#47658d;text-shadow:0 1px 0 #fff;font-size:17px;box-shadow:inset 0 0 0 2px #fff,inset 0 -3px 0 rgba(0,0,0,.08),0 4px 0 #8da3bf}
+#wait .btn.ghost:active{box-shadow:inset 0 0 0 2px #fff,0 1px 0 #8da3bf}
+#wait .btn.sm{font-size:14px}
+.playrow{display:flex;gap:10px;width:100%;align-items:stretch}
+.playrow .btn.go{flex:1;font-size:24px;padding:15px 12px}
+.playrow .btn.sq{width:auto;flex:none;padding:6px 14px;flex-direction:column;gap:2px;font-size:22px;border-radius:13px}
+.playrow .btn.sq em{font-style:normal;font-size:12px;letter-spacing:1px}
+
+/* 右上音樂鈕 */
+#bBgm{background:linear-gradient(#7fd6ff,#1c86ea);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 3px 0 #0c4a9e;border-radius:50%}
+#bBgm.bad{opacity:.55;filter:grayscale(.6)}
+
+/* 房間 */
+.banner{position:relative;padding:8px 34px;font-size:22px;letter-spacing:3px;color:#fff;border-radius:14px;flex:none;
+  background:linear-gradient(#ffb04d,#f0660f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 5px 0 #a8480a,0 10px 14px rgba(150,70,10,.3);
+  paint-order:stroke fill;-webkit-text-stroke:3px #8a3a08!important;text-shadow:0 2px 0 #8a3a08}
+#wait .codebox{background:#fff0e0;box-shadow:inset 0 0 0 2px #ffd3ae}
+#wait .digits b{background:linear-gradient(#fff,#ffeedd);color:#ee6a14;-webkit-text-stroke:0;font-size:40px;box-shadow:inset 0 -4px 0 #ffcfa6,0 0 0 3px #4aa8f5,0 4px 0 #1c6fc4}
+#wait .slot{background:#fff;box-shadow:0 0 0 3px var(--pc,#d8c2b0),0 4px 0 rgba(150,80,30,.25);color:var(--ink)}
+#wait .slot .nm{color:#5a2a0c}
+#wait .slot .av{-webkit-text-stroke:1.5px rgba(0,0,0,.55)!important;color:#fff}
+#wait .tag{background:#ecd8c6;color:#8a5a3a}#wait .tag.host{background:#ffd21f;color:#4a2600}#wait .tag.you{background:var(--pc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}#wait .tag.rd{background:#2fbf6e;color:#fff}
+#wait .slot.rdy{box-shadow:0 0 0 3px #2fbf6e,0 0 16px rgba(47,191,110,.5),0 4px 0 rgba(20,110,50,.3)}
+#wait .slot.empty{background:rgba(255,240,225,.7);box-shadow:none;outline:2px dashed #e5b894}
+#wait .slot.empty .av{background:#f3dcc6;color:#d2a47e}#wait .slot.empty .nm{color:#b88c68}
+#wait .dots i{background:#d2a47e}
+#wait .cfg{background:#fff0e0;box-shadow:inset 0 0 0 2px #ffd3ae}
+#wait .seg{background:#fff;box-shadow:inset 0 0 0 2px #ffd3ae}
+#wait .seg button{color:#b87a52}
+#wait .seg button.on{background:linear-gradient(#7fd6ff 0%,#2f95ee 50%,#1a8bf0 100%);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.3);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 2px 0 #0c4a9e}
+#wait .cfgdesc{color:#a8643a}
+.bubble{position:relative;width:100%;padding:9px 14px;border-radius:16px;background:#e8f5ff;box-shadow:inset 0 0 0 2px #9ed2fa;margin-bottom:6px}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;background:#e8f5ff;transform:translateX(-50%) rotate(45deg);box-shadow:3px 3px 0 #9ed2fa;border-radius:0 0 4px 0}
+#wait .status{color:#2a5da8;min-height:20px}#wait .status b{color:#ee6a14}
+
+/* ===== 原創吉祥物「方方」 ===== */
+.mrow{display:flex;align-items:center;gap:12px;width:min(94vw,390px);flex:none}
+.mascot{flex:none;width:96px;height:108px;filter:drop-shadow(0 6px 4px rgba(120,60,20,.25))}
+.mascot.sm{width:64px;height:72px}
+.mascot svg{width:100%;height:100%;overflow:visible}
+.mrow .bubble{flex:1;margin:0;text-align:left}
+.mrow .bubble::after{left:-7px;bottom:auto;top:50%;transform:translateY(-50%) rotate(45deg);box-shadow:-3px 3px 0 #9ed2fa}
+.mrow .hint{font-size:14px;line-height:1.35;color:#2a5da8;text-shadow:none}
+#lobby .mrow .hint #ver{color:#9dbbe0}
+.mfig{transform-origin:60px 118px;animation:mbob 2.4s ease-in-out infinite}
+@keyframes mbob{0%,100%{transform:scale(1,1)}50%{transform:scale(1.03,.96)}}
+.meyes{transform-origin:60px 60px;animation:mblink 4s infinite}
+@keyframes mblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.marm{transform-origin:97px 78px;animation:mwave 1.6s ease-in-out infinite}
+@keyframes mwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-28deg)}}
+.mant{transform-origin:60px 24px;animation:mant 2.4s ease-in-out infinite}
+@keyframes mant{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.mascot.hop .mfig{animation:mhop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mhop{0%{transform:translateY(0)}40%{transform:translateY(-14px) scale(.96,1.05)}100%{transform:translateY(0)}}
 </style>
 </head>
 <body>
 <div id="deco"></div>
 <div id="lobby" class="scr on">
-  <h1 class="logo"><span style="--c:#22c7f0;--r:-6deg;--dl:0s">方</span><span style="--c:#ffd21f;--r:4deg;--dl:.2s">塊</span><span style="--c:#d23fd6;--r:-3deg;--dl:.4s">對</span><span style="--c:#ff3b4e;--r:5deg;--dl:.6s">戰</span></h1>
-  <div class="ribbon">TETRIS BATTLE · 2–4 PLAYERS</div>
-  <div class="card wide">
+  <div class="stage">
+    <div class="rail"><div class="mcard side l"><b>生存戰</b><small>SURVIVAL</small></div>
+      <div class="mcard main"><div class="burst"></div><h1 class="logo"><span class="l1">方塊</span><span class="l2">對戰</span></h1><div class="mp">2–4P</div></div>
+      <div class="mcard side r"><b>KO 戰</b><small>TIME ATTACK</small></div></div>
+  </div>
+  <div class="panel wide">
     <label class="fld"><span>PLAYER NAME</span><input id="name" maxlength="8" placeholder="輸入你的名字"></label>
     <label class="fld"><span>ROOM CODE</span><input id="room" inputmode="numeric" maxlength="4" placeholder="4 位數代碼"></label>
     <div class="camrow"><div class="pav camprev" id="camPrev"></div><div class="camtx"><b>鏡頭頭像</b><small id="camSt"></small></div><button class="sw" id="bCamL" role="switch" aria-checked="false" aria-label="鏡頭頭像"><i></i></button></div>
-    <button class="btn go" id="bJoin" data-ic="play">加入房間</button>
-    <div class="or"><i></i>或<i></i></div>
-    <button class="btn alt" id="bRand" data-ic="plus">建立新房間</button>
+    <div class="playrow"><button class="btn go" id="bJoin" data-ic="play">加入房間</button><button class="btn alt sq" id="bRand" data-ic="plus" title="建立新房間" aria-label="建立新房間"><em>新房間</em></button></div>
     <details><summary>伺服器設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
     <div id="lmsg" class="msg"></div>
   </div>
-  <div class="foot">2–4 人同房 · 生存戰 ／ 限時 KO 戰 <span id="ver"></span></div>
+  <div class="mrow"><div class="mascot" data-mascot></div><div class="bubble"><div class="hint">2–4 人同房 · 生存戰 ／ 限時 KO 戰 <span id="ver"></span></div></div></div>
 </div>
 <div id="wait" class="scr">
-  <div class="ribbon">BATTLE ROOM</div>
-  <div class="card wide">
+  <div class="banner">BATTLE ROOM</div>
+  <div class="panel wide">
     <div class="codebox"><span class="lab2">ROOM CODE</span><div id="code" class="digits"></div>
       <button class="btn alt sm" id="bShare" data-ic="share">複製邀請連結</button></div>
     <div id="slots" class="slots"></div>
@@ -289,7 +399,7 @@ body.ingame #bBgm{display:none}
       <div class="cfgrow" id="rowDur"><span class="lab2">TIME</span><div class="seg" id="segDur"><button data-k="dur" data-v="120">2 分</button><button data-k="dur" data-v="180">3 分</button><button data-k="dur" data-v="300">5 分</button></div></div>
       <div class="cfgdesc" id="cfgDesc"></div>
     </div>
-    <div id="wst2" class="status"></div>
+    <div class="mrow"><div class="mascot sm" data-mascot></div><div class="bubble"><div id="wst2" class="status"></div></div></div>
     <button class="btn ghost sm" id="bCamW"></button>
     <button class="btn go" id="bReady"></button>
     <button class="btn ghost" id="bLeave" data-ic="exit">離開房間</button>
@@ -387,24 +497,40 @@ const SFX={
     tone(600,.014,'sine',.22*v,.06,200);tone(190,.05,'sine',.4*v,.062,115);tone(112,.13,'sine',.5*v,.074,98);tone(224,.06,'triangle',.08*v,.07,196)},
   lock(){SFX.place(.8)},
   drop(){SFX.place(1)},
-  clear(n,ts,cb){const base=[0,523,587,659,784][n]||523,tr=Math.min(Math.max(cb,0),10),
+  clear(n,ts,cb){if(cb>=1){SFX.combo(cb);noise(.12,.1,0,6000,800,'highpass');return}const base=[0,523,587,659,784][n]||523,tr=Math.min(Math.max(cb,0),10),
       seq=n===4?[0,4,7,12,16]:ts?[0,3,7,10,15]:[0,4,7,12].slice(0,n+1);
     seq.forEach((s,i)=>tone(base*Math.pow(2,(s+tr)/12),.15,ts?'sawtooth':'square',.08,i*.055));
     noise(.3,.12,0,6000,500,'highpass');
     if(n===4||ts)[72,76,79,84].forEach(m=>tone(mtof(m+tr),.5,'triangle',.07,.3))},
   tspin0(){tone(700,.14,'triangle',.1,0,1200)},
   pc(){[72,76,79,84,88,91].forEach((m,i)=>tone(mtof(m),.3,'square',.07,i*.07))},
-  // 發送攻擊：依參考影片（Tetrimino 段落的攻擊音）量測——與 combo 音效不同：
-  // 是低沉的「碰、碰、碰」重擊，不是旋律。1~4 下間隔約 0.125 秒，每下＝寬頻爆裂雜訊（上限約 4.2kHz）
-  // ＋高頻快速下滑音＋極低頻（約 55Hz）重低音；第一下起接一段持續的低頻轟鳴，
-  // 攻擊行數越多，重擊越多下、轟鳴越長
-  send(n){if(!AC||AU.mute)return;const N=Math.min(4,Math.max(1,n|0)),gap=.125,end=(N-1)*gap+.27+(n>4?.12:0);
-    for(let i=0;i<N;i++){const t=i*gap;noise(.14,.4,t,4200,700,'bandpass');tone(1500,.08,'sine',.2,t,220);tone(120,.22,'sine',.6,t,50);tone(60,.2,'triangle',.5,t,48)}
-    const t0=AC.currentTime,o=AC.createOscillator(),o2=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();
-    o.type='sawtooth';o.frequency.value=55;o2.type='sine';o2.frequency.value=55;fl.type='lowpass';fl.frequency.value=420;fl.Q.value=1.2;
-    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.2,t0+.015);g.gain.setValueAtTime(.2,t0+end-.04);g.gain.exponentialRampToValueAtTime(.0001,t0+end+.06);
-    o.connect(fl);o2.connect(fl);fl.connect(g);g.connect(MG);o.start(t0);o2.start(t0);o.stop(t0+end+.1);o2.stop(t0+end+.1);
-    noise(end,.1,0,3500,800,'bandpass')},
+  // 發送攻擊：依參考影片量測——不是旋律，是低沉的「碰、碰、碰」：
+  // 每下＝大鼓式下滑音（約 800→150Hz，60ms）＋ 約 92Hz／46Hz 的持續低頻；
+  // 一段寬頻雜訊（上限約 4.4kHz）從第一下持續到最後一下之後約 0.25 秒並逐漸變弱。
+  // 1~4 下間隔 0.125 秒，攻擊行數越多下數越多、持續越久
+  send(n){if(!AC||AU.mute)return;const N=Math.min(4,Math.max(1,n|0)),gap=.125,end=(N-1)*gap+.26+(n>4?.1:0),t0=AC.currentTime;
+    for(let i=0;i<N;i++){const t=t0+i*gap,o=AC.createOscillator(),g=AC.createGain();
+      o.type='sine';o.frequency.setValueAtTime(800,t);o.frequency.exponentialRampToValueAtTime(150,t+.06);
+      g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.004);g.gain.exponentialRampToValueAtTime(.07,t+.09);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
+      o.connect(g);g.connect(MG);o.start(t);o.stop(t+.18)}
+    [[92,.3],[46,.3],[140,.16]].forEach(([f,v])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(v,t0+.01);g.gain.setValueAtTime(v,t0+end-.04);g.gain.exponentialRampToValueAtTime(.0001,t0+end+.03);
+      o.connect(g);g.connect(MG);o.start(t0);o.stop(t0+end+.06)});
+    const sr=AC.createBufferSource(),fl=AC.createBiquadFilter(),ng=AC.createGain();sr.buffer=NOISE;sr.loop=true;fl.type='lowpass';fl.frequency.value=4400;
+    ng.gain.setValueAtTime(.0001,t0);ng.gain.exponentialRampToValueAtTime(.075,t0+.006);ng.gain.exponentialRampToValueAtTime(.02,t0+end);ng.gain.exponentialRampToValueAtTime(.0001,t0+end+.04);
+    sr.connect(fl);fl.connect(ng);ng.connect(MG);sr.start(t0,Math.random()*.5);sr.stop(t0+end+.06)},
+  // combo：依參考影片量測——四拍和弦，七階依序升高（A2→C3→D3→F3→G3→A3→C4）：
+  // 根音八度疊（1、2、4、8 倍音）×2 拍 → 下方五度（＋較輕的根音）×2 拍並延長，約 0.52 秒時收尾（高頻漸暗後乾脆截止）
+  combo(k){if(!AC||AU.mute)return;const L=Math.min(7,Math.max(1,k|0))-1,root=[110,130.81,146.83,174.61,196,220,261.63][L],t0=AC.currentTime,st=.095,fin=.515,
+      pw=SFX._pw||(SFX._pw=(()=>{const re=new Float32Array(17),im=new Float32Array(17);[[1,1],[2,.85],[4,.6],[6,.3],[8,.5],[12,.25]].forEach(([h,a])=>im[h]=a);return AC.createPeriodicWave(re,im)})());
+    const fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=.7;fl.frequency.setValueAtTime(4600,t0);fl.frequency.setValueAtTime(4600,t0+2*st);fl.frequency.exponentialRampToValueAtTime(1100,t0+fin);fl.connect(MG);
+    const stack=(f,a,b,v,last,saw)=>{const o=AC.createOscillator(),g=AC.createGain();if(saw)o.type='sawtooth';else o.setPeriodicWave(pw);o.frequency.value=f;const s=t0+a,e=t0+b;
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+.004);
+      if(last){g.gain.setValueAtTime(v,e-.01);g.gain.exponentialRampToValueAtTime(.0001,e+.03)}else{g.gain.setValueAtTime(v,e-.008);g.gain.exponentialRampToValueAtTime(.0001,e)}
+      o.connect(g);g.connect(fl);o.start(s);o.stop(e+.06)};
+    stack(root,0,st,.1);stack(root,st,2*st,.09);stack(root,0,st,.035,0,1);stack(root,st,2*st,.035,0,1);
+    stack(root*2/3,2*st,fin,.11,true);stack(root,2*st,fin,.05,true);stack(root*2/3,2*st,fin,.05,true,1);stack(root,2*st,fin,.025,true,1);
+    stack(root*2/3,3*st,fin,.06,true);noise(.02,.08,3*st,5000,1200,'highpass')},
   hit(){noise(.14,.22,0,2500,300)},
   incoming(){tone(110,.3,'sawtooth',.12,0,55);noise(.3,.25,0,600,80)},
   garbage(){tone(90,.25,'square',.12,0,50);noise(.22,.3,0,300,60)},
@@ -442,6 +568,24 @@ const IC={
   drop:'<path d="M4 18h16v3H4zM10.5 3h3v8h3.5L12 16.5 7 11h3.5z"/>'
 };
 const svg=k=>'<svg class="ic" viewBox="0 0 24 24">'+IC[k]+'</svg>';
+document.querySelectorAll('[data-mascot]').forEach(m=>{m.innerHTML=`<svg viewBox="0 0 120 130" aria-hidden="true"><defs>
+<linearGradient id="mg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7adff"/><stop offset="1" stop-color="#7d57ea"/></linearGradient>
+<linearGradient id="mg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe45c"/><stop offset="1" stop-color="#ffb11f"/></linearGradient></defs>
+<ellipse cx="60" cy="122" rx="38" ry="6" fill="rgba(90,40,10,.18)"/>
+<g class="mfig">
+<rect x="34" y="104" width="22" height="16" rx="6" fill="#5a3bb8"/><rect x="64" y="104" width="22" height="16" rx="6" fill="#5a3bb8"/>
+<g class="mant"><path d="M60 34 C60 24 62 18 66 12" stroke="#5a3bb8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<g transform="translate(66 10) rotate(14)"><rect x="-12" y="-14" width="8" height="8" rx="2" fill="url(#mg2)"/><rect x="-4" y="-14" width="8" height="8" rx="2" fill="url(#mg2)"/><rect x="4" y="-14" width="8" height="8" rx="2" fill="url(#mg2)"/><rect x="-4" y="-6" width="8" height="8" rx="2" fill="url(#mg2)"/></g></g>
+<path d="M60 32 C92 32 104 56 102 80 C100 100 86 108 60 108 C34 108 20 100 18 80 C16 56 28 32 60 32Z" fill="url(#mg1)" stroke="#5a3bb8" stroke-width="3"/>
+<path d="M34 50 C40 40 52 38 58 38" stroke="rgba(255,255,255,.65)" stroke-width="5" stroke-linecap="round" fill="none"/>
+<ellipse cx="60" cy="92" rx="22" ry="12" fill="rgba(255,255,255,.22)"/>
+<path d="M22 84 C14 86 10 94 14 99" stroke="#5a3bb8" stroke-width="3" fill="#a98bff" stroke-linecap="round"/>
+<g class="marm"><path d="M97 78 C108 76 114 66 108 58" stroke="#5a3bb8" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="108" cy="57" r="6.5" fill="#c7adff" stroke="#5a3bb8" stroke-width="3"/></g>
+<g class="meyes"><ellipse cx="44" cy="62" rx="11" ry="14" fill="#fff" stroke="#3a2478" stroke-width="2.5"/><ellipse cx="76" cy="62" rx="11" ry="14" fill="#fff" stroke="#3a2478" stroke-width="2.5"/>
+<ellipse cx="46" cy="65" rx="6" ry="8" fill="#2b1a66"/><ellipse cx="74" cy="65" rx="6" ry="8" fill="#2b1a66"/><circle cx="48.5" cy="61" r="2.6" fill="#fff"/><circle cx="76.5" cy="61" r="2.6" fill="#fff"/></g>
+<ellipse cx="29" cy="82" rx="7" ry="4.5" fill="#ff8fb3" opacity=".8"/><ellipse cx="91" cy="82" rx="7" ry="4.5" fill="#ff8fb3" opacity=".8"/>
+<path d="M48 84 C52 96 68 96 72 84 Z" fill="#7a1f3d" stroke="#3a2478" stroke-width="2.5" stroke-linejoin="round"/><path d="M54 92 C58 89 62 89 66 92 C62 95 58 95 54 92Z" fill="#ff7aa0"/>
+</g></svg>`});
 document.querySelectorAll('[data-ic]').forEach(b=>b.insertAdjacentHTML('afterbegin',svg(b.dataset.ic)));
 
 // ===== 俄羅斯方塊核心 =====
