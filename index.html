@@ -146,7 +146,7 @@ details{color:var(--mu);font-size:13px}details input{font-size:13px;width:min(80
   </div>
 </div>
 <div id="game" class="scr">
-  <div id="hud"><div class="plate me"><span id="hMe"></span></div><div class="timer"><small>TIME</small><b id="tm">00:00</b></div><div class="plate op"><span id="hOp"></span></div><div class="tg"><button id="bBgm" title="背景音樂">🎵</button><button id="bSnd" title="音效">🔊</button></div></div>
+  <div id="hud"><div class="plate me"><span id="hMe"></span></div><div class="timer"><small>TIME</small><b id="tm">00:00</b></div><div class="plate op"><span id="hOp"></span></div><div class="tg"><button id="bSnd" title="音效">🔊</button></div></div>
   <div id="arena">
     <div class="frame me" id="fMe">
       <div class="col"><div class="lab">HOLD</div><canvas id="cHold"></canvas>
@@ -209,14 +209,10 @@ class MQ{
 }
 
 // ===== 音效（Web Audio 即時合成，不需音檔） =====
-let AC=null,MG=null,MUS=null,DLY=null,REV=null,NOISE=null;const AU={mute:LS('tb-mute')==='1',bgm:LS('tb-bgm')!=='0'};
+let AC=null,MG=null,NOISE=null;const AU={mute:LS('tb-mute')==='1'};
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
     try{AC=new C();const CP=AC.createDynamicsCompressor();CP.threshold.value=-14;CP.ratio.value=4;CP.connect(AC.destination);
-      MG=AC.createGain();MG.gain.value=AU.mute?0:.7;MG.connect(CP);MUS=AC.createGain();MUS.gain.value=.55;MUS.connect(MG);
-      DLY=AC.createDelay(1);DLY.delayTime.value=.33;const fb=AC.createGain(),dw=AC.createGain();fb.gain.value=.3;dw.gain.value=.26;DLY.connect(fb);fb.connect(DLY);DLY.connect(dw);dw.connect(MUS);
-      REV=AC.createConvolver();const n=Math.floor(AC.sampleRate*1.6),ir=AC.createBuffer(2,n,AC.sampleRate);
-      for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.6)}
-      REV.buffer=ir;const rw=AC.createGain();rw.gain.value=.2;REV.connect(rw);rw.connect(MUS);
+      MG=AC.createGain();MG.gain.value=AU.mute?0:.7;MG.connect(CP);
       NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
   if(AC.state==='suspended')AC.resume();return AC}
 ['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>ac(),{passive:true}));
@@ -252,50 +248,6 @@ const SFX={
   win(){[[72,0],[76,.12],[79,.24],[84,.36],[79,.54],[84,.66]].forEach(([m,t])=>tone(mtof(m),.24,'square',.09,t));tone(mtof(48),.9,'triangle',.16,.36)},
   lose(){[67,63,60,55].forEach((m,i)=>tone(mtof(m),.32,'triangle',.13,i*.22,mtof(m)*.96));noise(.6,.15,.85,800,100)}
 };
-// ===== 背景音樂（原創曲 A–B 段 16 小節循環：鼓組、合成貝斯、和弦鋪底、雙振盪器主旋律＋延遲與殘響） =====
-const SONG={
-  A:{mel:[69,72,76,72,74,72,71,69, 65,69,72,69,77,76,74,72, 72,76,79,76,74,72,74,76, 74,71,67,71,74,0,71,0,
-          69,76,81,76,79,77,76,74, 72,77,81,77,79,77,76,72, 67,72,76,79,77,76,74,72, 71,74,79,74,76,0,0,0],
-     ch:['Am','F','C','G','Am','F','C','G']},
-  B:{mel:[77,76,77,79,81,0,77,0, 79,77,79,81,83,0,79,0, 76,79,83,79,81,79,76,74, 76,0,72,0,69,72,76,81,
-          77,76,74,72,74,76,77,79, 81,79,77,79,83,81,79,83, 80,0,83,0,80,76,71,74, 76,0,0,0,80,0,83,0],
-     ch:['F','G','Em','Am','F','G','E','E']}};
-const CH={Am:[45,57,60,64],F:[41,57,60,65],C:[48,55,60,64],G:[43,55,59,62],Em:[40,55,59,64],E:[40,56,59,64]};
-function kick(t){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);
-  g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(MUS);o.start(t);o.stop(t+.34)}
-function nz(t,d,v,type,f,q){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=NOISE;fl.type=type;fl.frequency.value=f;fl.Q.value=q||.7;
-  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(fl);fl.connect(g);g.connect(MUS);s.start(t,Math.random()*.5);s.stop(t+d+.02);return g}
-function snare(t,v){nz(t,.18,.34*(v||1),'bandpass',1900,.8).connect(REV);const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';
-  o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);g.gain.setValueAtTime(.28*(v||1),t);g.gain.exponentialRampToValueAtTime(.001,t+.1);
-  o.connect(g);g.connect(MUS);o.start(t);o.stop(t+.12)}
-function hat(t,open){nz(t,open?.22:.045,open?.08:.06,'highpass',8500)}
-function bass(t,m,d){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.value=mtof(m);
-  f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(260,t+d*.9);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.24,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  o.connect(f);f.connect(g);g.connect(MUS);o.start(t);o.stop(t+d+.02)}
-function lead(t,m,d){const f=AC.createBiquadFilter(),g=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain(),fr=mtof(m);
-  f.type='lowpass';f.frequency.value=3400;lfo.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(fr*.007,t+Math.min(d,.3));lfo.connect(lg);
-  [['square',0,.5],['sawtooth',9,.32]].forEach(([ty,det,v])=>{const o=AC.createOscillator(),og=AC.createGain();o.type=ty;o.frequency.value=fr;o.detune.value=det;
-    lg.connect(o.frequency);og.gain.value=v;o.connect(og);og.connect(f);o.start(t);o.stop(t+d+.15)});
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.015);g.gain.linearRampToValueAtTime(.05,t+d*.7);g.gain.exponentialRampToValueAtTime(.0001,t+d+.12);
-  f.connect(g);g.connect(MUS);g.connect(DLY);lfo.start(t);lfo.stop(t+d+.15)}
-function pad(t,ns,d){const f=AC.createBiquadFilter(),g=AC.createGain();f.type='lowpass';f.frequency.setValueAtTime(650,t);f.frequency.linearRampToValueAtTime(1400,t+d*.5);f.frequency.linearRampToValueAtTime(650,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.045,t+.15);g.gain.setValueAtTime(.045,t+d-.12);g.gain.linearRampToValueAtTime(.0001,t+d+.05);
-  ns.forEach(m=>[-8,8].forEach(det=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=mtof(m);o.detune.value=det;o.connect(f);o.start(t);o.stop(t+d+.1)}));
-  f.connect(g);g.connect(MUS);g.connect(REV)}
-function playStep(s,t,sx){const bar=Math.floor(s/16)%16,pos=s%16,hi=bar>=8,sec=SONG[hi?'B':'A'],b=bar%8,ch=CH[sec.ch[b]];
-  if(pos===0||pos===6||pos===8||(hi&&pos===10))kick(t);
-  if(pos===4||pos===12)snare(t);else if(b===7&&pos>=13)snare(t,.6);
-  if(hi||pos%2===0)hat(t,pos===14);
-  if(pos===0)pad(t,ch.slice(1),sx*16);
-  if(pos%2===0){const i=b*8+pos/2,m=sec.mel[i];bass(t,ch[0]+(pos/2%2?12:0),sx*1.8);
-    if(m){let L=1;while(L<4&&!sec.mel[i+L]&&(i+L)%8!==0)L++;lead(t,m,sx*2*L*.92)}}}
-const BG={tm:null,step:0,t:0};
-function bgmStart(){if(!AU.bgm||BG.tm||!ac())return;BG.step=0;BG.t=AC.currentTime+.1;BG.tm=setInterval(bgmTick,25)}
-function bgmStop(){clearInterval(BG.tm);BG.tm=null}
-function bgmTick(){if(!AC)return;const now=AC.currentTime,sx=60/Math.min(160,132+(((G&&G.lv)||1)-1)*4)/4;
-  if(BG.t<now-.2)BG.t=now+.05;
-  while(BG.t<now+.2){if(!AU.mute)playStep(BG.step,BG.t,sx);BG.step++;BG.t+=sx}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // ===== 俄羅斯方塊核心 =====
@@ -353,7 +305,7 @@ function garbage(){const holes=G.pq.splice(0,20),n=holes.length;
   shake();SFX.garbage();vib(40);G.dirty=1;if(lost.some(r=>r.some(v=>v)))die()}
 function die(){if(phase==='over')return;send({t:'dead'});endGame(false,'方塊堆到頂了！')}
 function endGame(win,why){if(phase==='over')return;phase='over';if(G)G.dead=true;myReady=false;if(opp)opp.ready=false;
-  bgmStop();$('fMe').classList.remove('danger');if(win){SFX.win();$('ko').classList.add('on')}else SFX.lose();
+  $('fMe').classList.remove('danger');if(win){SFX.win();$('ko').classList.add('on')}else SFX.lose();
   const rt=$('rt');rt.className=win?'win':'lose';rt.innerHTML=win?'VICTORY!<small>🏆 你贏了！</small>':'K.O.<small>💥 你輸了…</small>';
   $('stars').innerHTML=win?[0,1,2].map(i=>'<span style="animation-delay:'+(.3+i*.15)+'s">⭐</span>').join(''):'';
   $('rs').innerHTML='<div class="why">'+why+'</div><div class="chips"><span>🧱 消行 <b>'+G.lines+'</b></span><span>💥 攻擊 <b>'+G.sent+'</b></span><span>⏱ <b>'+clock(G.el)+'</b></span></div>';setTimeout(()=>{if(phase==='over')$('over').hidden=false},win?500:900)}
@@ -369,7 +321,7 @@ function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('⚠ 房間�
     state:ok=>{if(ok){mq.sub(PFX+room);send({t:'join',n:me.name});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
       else if(phase==='lobby')lmsg('📡 連線失敗，重試中…');else $('wst').textContent='📡 斷線了！重新連線中…'},
     msg:onMsg,err:lmsg})}
-function leave(){if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);bgmStop();phase='lobby';opp=null;$('over').hidden=true;show('lobby');lmsg('')}
+function leave(){if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);phase='lobby';opp=null;$('over').hidden=true;show('lobby');lmsg('')}
 function updateWait(){$('code').textContent=room;$('p1').textContent='🟦 '+me.name;$('r1').textContent=myReady?'READY!':'';
   $('p2').textContent=opp?'🟥 '+opp.name:'⏳ 等待挑戰者…';$('r2').textContent=opp&&opp.ready?'READY!':'';
   $('bReady').textContent=myReady?'✖ 取消準備':'✋ 準備！';$('bReady').classList.toggle('off',!opp)}
@@ -386,7 +338,7 @@ function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||m.f===m
         oppG.h=(m.h>=0&&m.h<7)?m.h|0:-1;oppG.q=typeof m.q==='string'&&/^[0-6]{0,5}$/.test(m.q)?m.q:'';
         oppG.a=Math.max(0,m.a|0);oppG.p=Math.max(0,Math.min(20,m.p|0));oppG.g=typeof m.g==='string'&&/^[0-9x]{0,20}$/.test(m.g)?m.g:'x'.repeat(oppG.p)}break;
     case'atk':if(phase==='play'&&opp&&m.f===opp.id){const n=Math.max(0,m.n|0);let hl=Math.floor(Math.random()*W);for(let i=0;i<n&&G.pq.length<20;i++){if(i&&Math.random()<.3)hl=Math.floor(Math.random()*W);G.pq.push(hl)}G.dirty=1;
-        shoot($('oppBox'),$('meBox'),n,'#ff6a3c',()=>{SFX.incoming();hitFx($('mMeter'),'#ff6a3c');vib(25);if(phase==='play'&&G&&!G.dead&&G.pq.length)garbage()})}break;
+        shoot($('oppBox'),$('meBox'),n,'#ff6a3c',()=>{SFX.incoming();hitFx($('mMeter'),'#ff6a3c');vib(25)});const myG=G;setTimeout(()=>{if(phase==='play'&&G===myG&&!G.dead&&G.pq.length)garbage()},650)}break;
     case'dead':if((phase==='play'||phase==='count')&&opp&&m.f===opp.id){oppG.dead=true;endGame(true,'對手被你擊倒了！')}break;
     case'bye':if(opp&&m.f===opp.id){opp=null;if(phase==='play'||phase==='count')endGame(true,'對手逃離戰場！');else if(phase==='wait'||phase==='over')updateWait()}break}}
 function begin(seed){phase='count';$('over').hidden=true;show('game');
@@ -398,7 +350,7 @@ function begin(seed){phase='count';$('over').hidden=true;show('game');
   let n=4;const cd=$('cd'),showCd=(t,c)=>{cd.innerHTML='<span'+(c?' class="s"':'')+'>'+t+'</span>'};showCd('READY?',1);ac();SFX.count();clearInterval(cdT);
   cdT=setInterval(()=>{n--;if(n>0){showCd(n);SFX.count()}
     else{clearInterval(cdT);showCd('GO!');SFX.go();setTimeout(()=>{if(cd.textContent==='GO!')cd.innerHTML=''},700);
-      if(phase==='count'){phase='play';spawn();bgmStart()}}},800)}
+      if(phase==='count'){phase='play';spawn()}}},800)}
 
 // ===== 輸入 =====
 const HLD={l:{on:0,n:0},r:{on:0,n:0},d:{on:0,n:0}};
@@ -526,9 +478,8 @@ $('bReady').onclick=()=>{if(opp)setReady(!myReady)};
 $('bLeave').onclick=leave;$('bLeave2').onclick=leave;
 $('bAgain').onclick=()=>{$('over').hidden=true;phase='wait';show('wait');updateWait();setReady(true)};
 $('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='✅ 邀請連結已複製！'})}catch(e){$('wst').textContent=u}};
-const sndUI=()=>{$('bSnd').textContent=AU.mute?'🔇':'🔊';$('bBgm').classList.toggle('no',!AU.bgm)};
+const sndUI=()=>{$('bSnd').textContent=AU.mute?'🔇':'🔊'};
 $('bSnd').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.7;sndUI()};
-$('bBgm').onclick=()=>{AU.bgm=!AU.bgm;SS('tb-bgm',AU.bgm?'1':'0');if(AU.bgm&&phase==='play')bgmStart();else bgmStop();sndUI()};
 sndUI();
 window.addEventListener('resize',layout);layout();requestAnimationFrame(loop);
 window.__tb={parseBuf,MQ,lb,sb};
