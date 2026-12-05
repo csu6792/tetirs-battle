@@ -515,6 +515,13 @@ body.ingame #sbar{display:none!important}
 .lvstar svg{position:absolute;inset:0;width:100%;height:100%;fill:#ffd21f;stroke:#c2561a;stroke-width:1.5;stroke-linejoin:round;filter:drop-shadow(0 2px 0 #a8480a)}
 .lvstar b{position:relative;margin-top:3px;font-size:17px;font-weight:400;color:#fff;-webkit-text-stroke:3px #a8480a;paint-order:stroke fill}
 #xpbar.bump .lvstar{animation:kb .45s}
+#xpbar{cursor:pointer}
+#lvtip{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%) scale(.85);transform-origin:50% 0;opacity:0;pointer-events:none;transition:.18s;z-index:7;
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 14px;border-radius:12px;white-space:nowrap;background:#fff;color:#7a3410;
+  box-shadow:0 0 0 3px #ffb27d,0 4px 0 3px #d9743a,0 10px 16px rgba(150,70,20,.25)}
+#lvtip::before{content:"";position:absolute;top:-8px;left:50%;width:12px;height:12px;margin-left:-6px;background:#fff;transform:rotate(45deg);box-shadow:-3px -3px 0 #ffb27d}
+#lvtip b{font-size:16px;font-weight:400}#lvtip small{font-size:12px;color:#b87a52}
+#xpbar.tip #lvtip{opacity:1;transform:translateX(-50%) scale(1)}
 .sbtn{flex:none;display:flex;gap:6px}
 #bSndL,#bBgm{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#7fd6ff,#1c86ea);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 3px 0 #0c4a9e}
 #bSndL svg,#bBgm svg{width:20px;height:20px;fill:#fff}
@@ -604,7 +611,7 @@ body.ingame #sbar{display:none!important}
 <div id="toast"></div>
 <div id="sbar">
   <button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
-  <div id="xpbar"><div class="xpf"><i id="lvF"></i><span id="lvX"></span></div><div class="lvstar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b id="lvN">1</b></div></div>
+  <div id="xpbar" role="button" aria-label="等級資訊"><div class="xpf"><i id="lvF"></i><span id="lvX"></span></div><div class="lvstar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b id="lvN">1</b></div><div id="lvtip"></div></div>
   <div class="sbtn"><button id="bSndL" title="音效"></button><button id="bBgm" title="背景音樂"></button></div>
 </div>
 <script>
@@ -923,7 +930,7 @@ const allIds=()=>[me.id,...Object.keys(players)].sort((a,b)=>jtOf(a)-jtOf(b)||(a
 const hostId=()=>allIds()[0];
 const lvOf=id=>id===me.id?myLv():(players[id]&&players[id].lv)||(OP[id]&&OP[id].lv)||1;
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');document.body.dataset.scr=id;if(id==='lobby'||id==='shop'){coinUI();lvUI()}if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
+function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');document.body.dataset.scr=id;if(id==='lobby'||id==='shop'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
@@ -1392,7 +1399,7 @@ const myLv=()=>lvInfo(XP.t).l;
 const LVT=[[99,'方塊之神'],[70,'傳奇'],[50,'大師'],[30,'達人'],[20,'高手'],[10,'熟手'],[5,'見習生'],[1,'新手']];
 const lvTitle=l=>(LVT.find(x=>l>=x[0])||LVT[LVT.length-1])[1];
 const lvBonus=l=>20+l*5;
-function lvUI(){const i=lvInfo(XP.t);$('lvN').textContent=i.l;$('xpbar').title='Lv.'+i.l+' '+lvTitle(i.l)+(i.n?'　還差 '+(i.n-i.c)+' XP 升級':'');
+function lvUI(){const i=lvInfo(XP.t);$('lvN').textContent=i.l;$('lvtip').innerHTML='<b>Lv.'+i.l+'　'+lvTitle(i.l)+'</b><small>'+(i.n?'還差 '+(i.n-i.c)+' XP 升級到 Lv.'+(i.l+1):'已達最高等級')+'</small>';
   $('lvX').innerHTML=i.n?i.c+'<u>/</u>'+i.n+'<em> XP</em>':'MAX';$('lvF').style.width=(i.n?i.c/i.n*100:100)+'%'}
 function xpGain(o){const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
   if(md==='mara'){P.push(['參加',5],['消行',G.lines],['關卡',(G.lv-1)*5]);if(o.cls==='win')P.push(['破關',100])}
@@ -1552,6 +1559,9 @@ function renderShop(){const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$
       EQ[SHT]=it.k;SS('tb-'+SHT,it.k);applyLook();PVS=null;renderShop();const nd=$('sgrid').children[list.indexOf(it)];if(nd&&!own)reflow(nd,'buy')};
     box.appendChild(d)})}
 $('coinIc').innerHTML=coinSvg();$('coinShop').innerHTML=svg('bag')+'商店';
+// 等級資訊：點一下打開、再點一下（或點其他地方、離開大廳）關閉
+$('xpbar').onclick=e=>{e.stopPropagation();const on=$('xpbar').classList.toggle('tip');if(on)lvUI();SFX.hold()};
+document.addEventListener('click',e=>{if(!e.target.closest('#xpbar'))$('xpbar').classList.remove('tip')});
 $('coinbar').onclick=()=>{if(phase!=='lobby')return;SFX.hold();renderShop();show('shop');$('sgrid').scrollTop=0};
 $('bShopBack').onclick=()=>show('lobby');
 [...$('segShop').children].forEach(b=>b.onclick=()=>{SHT=b.dataset.t;PVS=null;renderShop();$('sgrid').scrollTop=0});
