@@ -347,7 +347,8 @@ function noise(d,v,dl,f,f2,type){if(!AC||AU.mute)return;const t=AC.currentTime+M
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
 const SFX={
   move(){tone(330,.035,'square',.035)},
-  rot(){tone(520,.06,'triangle',.09,0,800)},
+  rot(d){const up=d<0?0:1;noise(.09,.32,0,up?900:1400,up?4200:2600,'bandpass');tone(up?620:560,.05,'square',.11,0,up?1250:1000);tone(up?1250:1000,.07,'triangle',.12,.035,up?1500:1300)},
+  rotFail(){tone(170,.06,'square',.07,0,130)},
   hold(){tone(440,.06,'sine',.12);tone(660,.08,'sine',.12,.05)},
   lock(){tone(150,.07,'triangle',.14,0,90);noise(.05,.06,0,900)},
   drop(){noise(.18,.35,0,1800,120);tone(190,.16,'sine',.4,0,45)},
@@ -421,7 +422,7 @@ function spawn(){if(G.rsp>0)return;while(G.queue.length<7)bag();const k=G.queue.
 function touch(){if(gr()&&G.mv<15){G.lT=0;G.mv++}G.dirty=1}
 function mv(d){const c=G.cur;if(!coll(c.k,c.r,c.x+d,c.y)){c.x+=d;G.lastRot=false;touch();SFX.move()}}
 function soft(){const c=G.cur;if(!gr()){c.y++;G.lastRot=false;G.dirty=1;G.gT=0}}
-function rot(d){const c=G.cur,nr=(c.r+d+4)%4;for(const[kx,ky]of KICK)if(!coll(c.k,nr,c.x+kx,c.y+ky)){c.r=nr;c.x+=kx;c.y+=ky;G.lastRot=true;touch();SFX.rot();return}}
+function rot(d){const c=G.cur,nr=(c.r+d+4)%4;for(const[kx,ky]of KICK)if(!coll(c.k,nr,c.x+kx,c.y+ky)){c.r=nr;c.x+=kx;c.y+=ky;G.lastRot=true;touch();SFX.rot(d);return}SFX.rotFail()}
 function hard(){const c=G.cur,y0=c.y;while(!gr())c.y++;
   if(c.y>y0){G.lastRot=false;const top={};for(const[cx,cy]of SH[c.k][c.r])if(top[cx]==null||cy<top[cx])top[cx]=cy;
     for(const cx in top)FX.trails.push({x:c.x+ +cx,y0:Math.max(0,y0+top[cx]),y1:c.y+top[cx],k:c.k+1,life:1})}
