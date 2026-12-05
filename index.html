@@ -245,7 +245,8 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
 .oname i.cam{width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--pc),0 0 0 3.5px #111}
 #bBgm{position:fixed;z-index:6;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 10px);width:40px;height:40px;border-radius:12px;background:rgba(0,0,0,.3);display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 #bBgm svg{width:22px;height:22px;fill:#fff}
-body.ingame #bBgm,#bBgm[hidden]{display:none}
+body.ingame #bBgm{display:none}
+#bBgm.bad{opacity:.5}
 </style>
 </head>
 <body>
@@ -745,21 +746,31 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
     sh.flat().forEach(v=>{const c=document.createElement('i');if(v)c.style.background=BASE[k+1];else c.style.visibility='hidden';t.appendChild(c)});d.appendChild(t)}})();
 
 // ===== 背景音樂：大廳／等待房間循環播放，開始對戰時淡出關閉，回到房間再繼續 =====
-const BGM={src:'bgm.mp3',vol:.35,on:LS('tb-bgm')!=='0',a:null,bad:0,f:0};
-function bgmEl(){if(!BGM.a){const a=new Audio(BGM.src);a.loop=true;a.preload='auto';a.volume=0;
-  a.addEventListener('error',()=>{BGM.bad=1;bgmUI()});BGM.a=a}return BGM.a}
+const BGM={src:'bgm.mp3',vol:.35,on:LS('tb-bgm')!=='0',a:null,bad:0,ok:0,f:0,tries:0};
+function bgmEl(bust){if(bust||!BGM.a){if(BGM.a){try{BGM.a.pause()}catch(e){}BGM.a.removeAttribute('src');BGM.a.load()}
+    const a=new Audio(BGM.src+(bust?'?r='+Date.now():''));a.loop=true;a.preload='auto';a.volume=0;
+    a.addEventListener('error',()=>{if(BGM.a!==a)return;BGM.ok=0;
+      if(BGM.tries++<1){setTimeout(()=>{bgmEl(1);bgmPlay()},1200)}   // 先自動重試一次（避開壞掉的快取）
+      else{BGM.bad=1;bgmUI();toast('背景音樂載入失敗，點右上角音符可重試',2800)}});
+    BGM.a=a}return BGM.a}
 function bgmFade(to,ms,done){clearInterval(BGM.f);const a=bgmEl(),from=a.volume,t0=performance.now();
   BGM.f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(BGM.f);done&&done()}},40)}
 function bgmPlay(){if(!BGM.on||BGM.bad||document.hidden||document.body.classList.contains('ingame'))return;
-  const a=bgmEl(),p=a.play();if(p&&p.catch)p.catch(()=>{});bgmFade(BGM.vol,700)}
+  const a=bgmEl(),p=a.play();
+  if(p&&p.then)p.then(()=>{BGM.ok=1;BGM.tries=0},()=>{BGM.ok=0});   // 被瀏覽器擋下（尚未有點擊）→ 之後的點擊會再試
+  else BGM.ok=1;
+  bgmFade(BGM.vol,700)}
 function bgmStop(ms){if(!BGM.a)return;bgmFade(0,ms||500,()=>BGM.a.pause())}
 const bgmSync=id=>{id==='game'?bgmStop(400):bgmPlay()};
-function bgmUI(){const b=$('bBgm');b.hidden=!!BGM.bad;b.innerHTML='<svg viewBox="0 0 24 24">'+IC[BGM.on?'music':'musicoff']+'</svg>'}
-$('bBgm').onclick=()=>{BGM.on=!BGM.on;SS('tb-bgm',BGM.on?'1':'0');bgmUI();BGM.on?bgmPlay():bgmStop(250)};
+function bgmUI(){const b=$('bBgm');b.classList.toggle('bad',!!BGM.bad);b.innerHTML='<svg viewBox="0 0 24 24">'+IC[BGM.on&&!BGM.bad?'music':'musicoff']+'</svg>'}
+$('bBgm').onclick=()=>{
+  if(BGM.bad){BGM.bad=0;BGM.on=true;BGM.tries=0;SS('tb-bgm','1');bgmEl(1);bgmUI();bgmPlay();return}   // 載入失敗後：點一下重新載入
+  BGM.on=!BGM.on;SS('tb-bgm',BGM.on?'1':'0');bgmUI();BGM.on?bgmPlay():bgmStop(250)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BGM.a)BGM.a.pause()}else bgmPlay()});
 bgmUI();
-// 瀏覽器禁止自動播放：等第一次點擊／按鍵才開始
-{const evs=['pointerdown','keydown'],go=()=>{evs.forEach(t=>window.removeEventListener(t,go,true));bgmPlay()};evs.forEach(t=>window.addEventListener(t,go,true))}
+// 瀏覽器禁止自動播放：iOS Safari 只認 click／touchend／keydown 為有效手勢，且要「真的播成功」才停止等待
+{const evs=['click','touchend','keydown'],go=()=>{if(BGM.ok){evs.forEach(t=>window.removeEventListener(t,go,true));return}bgmPlay()};
+  evs.forEach(t=>window.addEventListener(t,go,true))}
 
 // ===== 鏡頭頭像：MediaPipe 人臉偵測 → 自動置中裁切 → 40px JPEG 二進位傳送 =====
 // 流量控制：獨立 topic「<房間>/v」、二進位 payload（不用 base64）、40×40 JPEG、品質階梯讓單張 ≤ 約 1.3KB、
