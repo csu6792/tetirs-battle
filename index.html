@@ -385,7 +385,11 @@ const SFX={
     if(n===4||ts)[72,76,79,84].forEach(m=>tone(mtof(m+tr),.5,'triangle',.07,.3))},
   tspin0(){tone(700,.14,'triangle',.1,0,1200)},
   pc(){[72,76,79,84,88,91].forEach((m,i)=>tone(mtof(m),.3,'square',.07,i*.07))},
-  send(){noise(.35,.2,0,400,5000,'bandpass');tone(300,.3,'sawtooth',.05,0,1300)},
+  // 發送攻擊：「登、登、登」——音數隨攻擊行數增加（2~5 下），音高逐步升高，最後一下拉長
+  send(n){const k=Math.min(5,Math.max(2,(n|0)+1)),st=[0,2,4,7,9];
+    for(let i=0;i<k;i++){const f=mtof(72+st[i]),t=i*.075,last=i===k-1;
+      tone(f,last?.22:.1,'square',.085,t,f*.985);tone(f*2,last?.16:.07,'triangle',.05,t);noise(.03,.07,t,3000,800,'highpass')}
+    noise(.3,.07,0,500,4500,'bandpass')},
   hit(){noise(.14,.22,0,2500,300)},
   incoming(){tone(110,.3,'sawtooth',.12,0,55);noise(.3,.25,0,600,80)},
   garbage(){tone(90,.25,'square',.12,0,50);noise(.22,.3,0,300,60)},
@@ -477,7 +481,7 @@ function lock(fromHard){const c=G.cur,ts=isTspin(),cells=[];
     if(pc)L.push(['pc','PERFECT CLEAR']);if(G.combo>=1)L.push(['cmb',G.combo+' COMBO']);if(a>0)L.push(['atk','+'+a+' ATTACK']);
     pop(L);SFX.clear(n,ts,G.combo);if(pc)SFX.pc();vib(n===4||ts?[20,30,20]:18);
     const t=a>0?pickTarget():null;
-    if(t){G.sent+=a;send({t:'atk',n:a,to:t});const o=OP[t];o.g=(o.g+'x'.repeat(a)).slice(0,20);SFX.send();
+    if(t){G.sent+=a;send({t:'atk',n:a,to:t});const o=OP[t];o.g=(o.g+'x'.repeat(a)).slice(0,20);SFX.send(a);
       shoot($('meBox'),o.el.box,a,'#3fe0ff',()=>{SFX.hit();hitFx(o.el.box,'#3fe0ff')})}
     else if(cut>0)hitFx($('mMeter'),'#3fe0ff')}
   else{G.combo=-1;if(ts){pop([['tsp','T-SPIN']]);SFX.tspin0()}if(G.pq.length)garbage()}
