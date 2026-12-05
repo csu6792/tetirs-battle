@@ -747,12 +747,17 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
 
 // ===== 背景音樂：大廳／等待房間循環播放，開始對戰時淡出關閉，回到房間再繼續 =====
 const BGM={src:'bgm.mp3',vol:.35,on:LS('tb-bgm')!=='0',a:null,bad:0,ok:0,f:0,tries:0};
-function bgmEl(bust){if(bust||!BGM.a){if(BGM.a){try{BGM.a.pause()}catch(e){}BGM.a.removeAttribute('src');BGM.a.load()}
-    const a=new Audio(BGM.src+(bust?'?r='+Date.now():''));a.loop=true;a.preload='auto';a.volume=0;
-    a.addEventListener('error',()=>{if(BGM.a!==a)return;BGM.ok=0;
-      if(BGM.tries++<1){setTimeout(()=>{bgmEl(1);bgmPlay()},1200)}   // 先自動重試一次（避開壞掉的快取）
-      else{BGM.bad=1;bgmUI();toast('背景音樂載入失敗，點右上角音符可重試',2800)}});
-    BGM.a=a}return BGM.a}
+function bgmEl(src){if(src||!BGM.a){if(BGM.a){try{BGM.a.pause()}catch(e){}BGM.a.removeAttribute('src');BGM.a.load()}
+    const a=new Audio(src||BGM.src);a.loop=true;a.preload='auto';a.volume=0;
+    a.addEventListener('error',()=>{if(BGM.a!==a)return;BGM.ok=0;bgmFail()});BGM.a=a}return BGM.a}
+function bgmDead(m){BGM.bad=1;bgmUI();toast(m+'。點右上角音符可重試',4500)}
+async function bgmFail(){
+  if(BGM.tries++===0){   // 第一次失敗：改用 fetch 抓整個檔案再播（可繞過 service worker／Range 請求造成的問題），順便查出真正原因
+    try{const r=await fetch(BGM.src,{cache:'reload'});
+      if(!r.ok)return bgmDead('找不到 bgm.mp3（HTTP '+r.status+'），請確認檔案和 index.html 在同一個資料夾');
+      const b=await r.blob();BGM.blob=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));bgmEl(BGM.blob);bgmPlay();return}
+    catch(e){return bgmDead('無法下載 bgm.mp3（網路或 service worker 阻擋）')}}
+  bgmDead('bgm.mp3 無法解碼，請確認是有效的 mp3 檔')}
 function bgmFade(to,ms,done){clearInterval(BGM.f);const a=bgmEl(),from=a.volume,t0=performance.now();
   BGM.f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(BGM.f);done&&done()}},40)}
 function bgmPlay(){if(!BGM.on||BGM.bad||document.hidden||document.body.classList.contains('ingame'))return;
@@ -764,7 +769,7 @@ function bgmStop(ms){if(!BGM.a)return;bgmFade(0,ms||500,()=>BGM.a.pause())}
 const bgmSync=id=>{id==='game'?bgmStop(400):bgmPlay()};
 function bgmUI(){const b=$('bBgm');b.classList.toggle('bad',!!BGM.bad);b.innerHTML='<svg viewBox="0 0 24 24">'+IC[BGM.on&&!BGM.bad?'music':'musicoff']+'</svg>'}
 $('bBgm').onclick=()=>{
-  if(BGM.bad){BGM.bad=0;BGM.on=true;BGM.tries=0;SS('tb-bgm','1');bgmEl(1);bgmUI();bgmPlay();return}   // 載入失敗後：點一下重新載入
+  if(BGM.bad){BGM.bad=0;BGM.on=true;BGM.tries=0;SS('tb-bgm','1');bgmEl(BGM.src+'?r='+Date.now());bgmUI();bgmPlay();return}   // 載入失敗後：點一下重新載入
   BGM.on=!BGM.on;SS('tb-bgm',BGM.on?'1':'0');bgmUI();BGM.on?bgmPlay():bgmStop(250)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(BGM.a)BGM.a.pause()}else bgmPlay()});
 bgmUI();
