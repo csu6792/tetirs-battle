@@ -1,5 +1,5 @@
 // 版本號：每次部署新版前改這個字串，所有已安裝的玩家都會自動更新
-const CACHE_NAME = 'tetris-battle-v1.0.3';
+const CACHE_NAME = 'tetris-battle-v1.0.31';
 
 const ASSETS_TO_CACHE = [
   './',
