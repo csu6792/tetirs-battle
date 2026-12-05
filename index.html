@@ -302,6 +302,19 @@ body.ingame #fall{display:none}
 @keyframes twk2{0%,100%{opacity:.2;transform:scale(.55)}50%{opacity:1;transform:scale(1.1)}}
 @keyframes drift{to{translate:var(--dx) var(--dy)}}
 @keyframes met{0%{opacity:0;transform:translate(0,0) rotate(-34deg)}2%{opacity:1}13%{opacity:0;transform:translate(-62vw,42vw) rotate(-34deg)}100%{opacity:0;transform:translate(-62vw,42vw) rotate(-34deg)}}
+/* ===== 頭像裝飾 ===== */
+[data-dc]{position:relative}
+[data-dc]::after{content:"";position:absolute;left:-20%;right:-20%;top:-70%;bottom:-10%;background:center/100% 100% no-repeat;pointer-events:none;z-index:3;transform-origin:50% 52%}
+[data-dc="halo"]::after{animation:dcb 2.2s ease-in-out infinite}
+[data-dc="sprout"]::after,[data-dc="bunny"]::after,[data-dc="tower"]::after{animation:dcw 2.6s ease-in-out infinite}
+[data-dc="tpiece"]::after,[data-dc="horns"]::after{animation:dcw 3.4s ease-in-out infinite}
+@keyframes dcb{50%{transform:translateY(-7%)}}
+@keyframes dcw{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.oname i[data-dc]::after{display:none}
+.dpv{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:8px;padding:56px 0 10px;border-radius:14px;background:#fff0e0;box-shadow:inset 0 0 0 2px #ffd3ae}
+.pav.big{width:72px;height:72px;font-size:36px;border-radius:14px}
+.sitem .pv.dcp{overflow:hidden;background:#fff0e0;padding-top:34px}
+.sitem .pv.dcp .pav{width:44px;height:44px;font-size:22px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){#fall{display:none}}
 .sitem .tag{position:absolute;top:5px;left:5px;z-index:2;padding:1px 7px;border-radius:7px;background:#ff3f8e;color:#fff;font-size:11px;box-shadow:0 2px 0 #a3125a}
 #lobby *,#wait *,#shop *{-webkit-text-stroke:0}
@@ -520,7 +533,7 @@ details{color:#b87a52}
 <div id="shop" class="scr">
   <div class="banner">SHOP 商店</div>
   <div class="panel wide">
-    <div class="seg" id="segShop"><button data-t="skin" class="on">方塊造型</button><button data-t="bg">大廳背景</button><button data-t="ctl">控制調整</button></div>
+    <div class="seg" id="segShop"><button data-t="skin" class="on">方塊造型</button><button data-t="bg">大廳背景</button><button data-t="deco">頭像裝飾</button><button data-t="ctl">控制調整</button></div>
     <div class="sgrid" id="sgrid"></div>
     <div class="shint">每場對戰與單人馬拉松結束時都會獲得金幣<br>名次越好、攻擊／消行越多，拿得越多</div>
     <button class="btn ghost" id="bShopBack" data-ic="home">回大廳</button>
@@ -594,18 +607,27 @@ class MQ{
 
 // ===== 音效（Web Audio 即時合成，不需音檔） =====
 let AC=null,MG=null,NOISE=null;const AU={mute:LS('tb-mute')==='1'};
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
-    try{AC=new C();const CP=AC.createDynamicsCompressor();CP.threshold.value=-14;CP.ratio.value=4;CP.connect(AC.destination);
+function ac(){if(AC&&AC.state==='closed'){AC=null;MG=null}if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+    try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AC=new C();const CP=AC.createDynamicsCompressor();CP.threshold.value=-14;CP.ratio.value=4;CP.connect(AC.destination);
       MG=AC.createGain();MG.gain.value=AU.mute?0:.7;MG.connect(CP);
       NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
-  if(AC.state==='suspended')AC.resume();return AC}
-['pointerdown','keydown','touchstart'].forEach(ev=>window.addEventListener(ev,()=>ac(),{passive:true}));
+  if(AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}return AC}
+/* 音效健康檢查：iOS 會把 context 設成 'interrupted'（來電、切 App、鏡頭／音樂切換音訊工作階段），
+   舊版只處理 'suspended' 且只在 pointerdown／touchstart 解鎖（iOS 不承認這兩種手勢），所以之後就一直沒聲音。 */
+let _auT=0;
+function live(){if(!AC||AU.mute)return false;if(AC.state==='running')return true;
+  try{AC.resume().catch(()=>{})}catch(e){}
+  const n=performance.now();if(n-_auT>8000&&document.body.classList.contains('ingame')){_auT=n;try{toast('音效被系統暫停，點一下畫面即可恢復',2500)}catch(e){}}
+  return false}
+['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>ac(),{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}});
+window.addEventListener('focus',()=>{if(AC&&AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}});
 const mtof=m=>440*Math.pow(2,(m-69)/12);
-function tone(f,d,type,v,dl,f2){if(!AC||AU.mute)return;const t=AC.currentTime+Math.max(0,dl||0),o=AC.createOscillator(),g=AC.createGain();
+function tone(f,d,type,v,dl,f2){if(!live())return;const t=AC.currentTime+Math.max(0,dl||0),o=AC.createOscillator(),g=AC.createGain();
   o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.03)}
-function noise(d,v,dl,f,f2,type){if(!AC||AU.mute)return;const t=AC.currentTime+Math.max(0,dl||0),s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+function noise(d,v,dl,f,f2,type){if(!live())return;const t=AC.currentTime+Math.max(0,dl||0),s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
   s.buffer=NOISE;fl.type=type||'lowpass';fl.frequency.setValueAtTime(f||1200,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
 const SFX={
@@ -629,7 +651,7 @@ const SFX={
   // 每下＝大鼓式下滑音（約 800→150Hz，60ms）＋ 約 92Hz／46Hz 的持續低頻；
   // 一段寬頻雜訊（上限約 4.4kHz）從第一下持續到最後一下之後約 0.25 秒並逐漸變弱。
   // 1~4 下間隔 0.125 秒，攻擊行數越多下數越多、持續越久
-  send(n){if(!AC||AU.mute)return;const N=Math.min(4,Math.max(1,n|0)),gap=.125,end=(N-1)*gap+.26+(n>4?.1:0),t0=AC.currentTime;
+  send(n){if(!live())return;const N=Math.min(4,Math.max(1,n|0)),gap=.125,end=(N-1)*gap+.26+(n>4?.1:0),t0=AC.currentTime;
     for(let i=0;i<N;i++){const t=t0+i*gap,o=AC.createOscillator(),g=AC.createGain();
       o.type='sine';o.frequency.setValueAtTime(800,t);o.frequency.exponentialRampToValueAtTime(150,t+.06);
       g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.004);g.gain.exponentialRampToValueAtTime(.07,t+.09);g.gain.exponentialRampToValueAtTime(.0001,t+.16);
@@ -642,7 +664,7 @@ const SFX={
     sr.connect(fl);fl.connect(ng);ng.connect(MG);sr.start(t0,Math.random()*.5);sr.stop(t0+end+.06)},
   // combo：依參考影片量測——四拍和弦，七階依序升高（A2→C3→D3→F3→G3→A3→C4）：
   // 根音八度疊（1、2、4、8 倍音）×2 拍 → 下方五度（＋較輕的根音）×2 拍並延長，約 0.52 秒時收尾（高頻漸暗後乾脆截止）
-  combo(k){if(!AC||AU.mute)return;const L=Math.min(7,Math.max(1,k|0))-1,root=[110,130.81,146.83,174.61,196,220,261.63][L],t0=AC.currentTime,st=.095,fin=.515,
+  combo(k){if(!live())return;const L=Math.min(7,Math.max(1,k|0))-1,root=[110,130.81,146.83,174.61,196,220,261.63][L],t0=AC.currentTime,st=.095,fin=.515,
       pw=SFX._pw||(SFX._pw=(()=>{const re=new Float32Array(17),im=new Float32Array(17);[[1,1],[2,.85],[4,.6],[6,.3],[8,.5],[12,.25]].forEach(([h,a])=>im[h]=a);return AC.createPeriodicWave(re,im)})());
     const fl=AC.createBiquadFilter();fl.type='lowpass';fl.Q.value=.7;fl.frequency.setValueAtTime(4600,t0);fl.frequency.setValueAtTime(4600,t0+2*st);fl.frequency.exponentialRampToValueAtTime(1100,t0+fin);fl.connect(MG);
     const stack=(f,a,b,v,last,saw)=>{const o=AC.createOscillator(),g=AC.createGain();if(saw)o.type='sawtooth';else o.setPeriodicWave(pw);o.frequency.value=f;const s=t0+a,e=t0+b;
@@ -666,6 +688,7 @@ const SFX={
   dead(){tone(520,.55,'sawtooth',.12,0,60);noise(.5,.3,0,1500,80)},
   lose(){[67,63,60,55].forEach((m,i)=>tone(mtof(m),.32,'triangle',.13,i*.22,mtof(m)*.96));noise(.6,.15,.85,800,100)}
 };
+for(const k in SFX){const f=SFX[k];if(typeof f==='function'&&k[0]!=='_')SFX[k]=function(){try{return f.apply(this,arguments)}catch(e){}}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // ===== 向量圖示（不使用 emoji） =====
@@ -855,7 +878,7 @@ function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代�
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
   room=r;players={};myReady=false;myJT=Date.now();CFG={...CFG,mode:MODES[LMI].k==='mara'?'surv':MODES[LMI].k};lmsg('正在連線至對戰伺服器…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
-    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',n:me.name,jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
+    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:EQ.deco,n:me.name,jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
       else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
     msg:(t,s,raw)=>t===PFX+room+'/v'?onCam(raw):onMsg(t,s),err:lmsg})}
 function clearMatch(){OPS.forEach(o=>o.el.f.remove());OP={};OPS=[];roster=[];alive=new Set();lastAtkBy=null;target=null;myPlace=0}
@@ -881,9 +904,9 @@ function tryStart(){const ids=allIds();if(phase==='wait'&&ids.length>=2&&ids[0]=
 function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof m.f!=='string'||m.f===me.id)return;const f=m.f,o=OP[f];
   switch(m.t){
     case'join':if(!players[f]){if(Object.keys(players).length+1>=MAXP){send({t:'full',to:f});break}}
-      camKick();players[f]={name:String(m.n||'玩家').slice(0,8),ready:!!m.rd,jt:Number.isFinite(+m.jt)&&+m.jt>0?+m.jt:Date.now()};
+      camKick();players[f]={deco:DECOS.some(d=>d.k===m.dc)?m.dc:'',name:String(m.n||'玩家').slice(0,8),ready:!!m.rd,jt:Number.isFinite(+m.jt)&&+m.jt>0?+m.jt:Date.now()};
       if(m.cfg&&hostId()===f){const old=CFG.mode;CFG=okCfg(m.cfg);if(CFG.mode==='mara')CFG.mode='surv';if(old!==CFG.mode&&phase==='wait')toast('這個房間是「'+MN[CFG.mode]+'」模式',2600)}
-      if(!m.r)send({t:'join',n:me.name,r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,jt:myJT,cfg:CFG});
+      if(!m.r)send({t:'join',dc:EQ.deco,n:me.name,r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,jt:myJT,cfg:CFG});
       else if(m.ing&&phase==='wait')$('wst').textContent='房間正在對戰中，下一局就能加入';
       if(phase==='wait')updateWait();break;
     case'full':if(m.to===me.id){leave();lmsg('這個房間已滿 4 人，換個代碼吧')}break;
@@ -1202,7 +1225,7 @@ const mkCv=n=>{const c=document.createElement('canvas');c.width=c.height=n;retur
 const cvLoc=mkCv(CAM_LOC),cvSnd=mkCv(CAM_PX),cvSig=mkCv(8),gSig=cvSig.getContext('2d',{willReadFrequently:true});
 const camTopic=()=>PFX+room+'/v';
 function camLive(id){if(id===me.id)return CAMS.on&&CAMS.ok&&CAM[me.id];const c=CAM[id];return c&&performance.now()-c.t<CAM_STALE?c:null}
-function paintAv(el,id){const c=camLive(id);
+function paintAv(el,id){const dk=el.dataset.dcf||decoOf(id);if(dk)el.dataset.dc=dk;else delete el.dataset.dc;const c=camLive(id);
   if(c){
     if(el._src===c.src)return;
     el._src=c.src;
@@ -1318,10 +1341,31 @@ const BGS_ALL=[{k:'xmas',n:'聖誕節',p:0,s:'xmas'},{k:'cny',n:'過年',p:0,s:'
 const BGS=BGS_ALL.filter(b=>!b.s||SEASON.has(b.s));
 const SKINS_ALL=[{k:'xmas',n:'聖誕禮盒',p:0,s:'xmas'},{k:'cny',n:'紅包',p:0,s:'cny'},{k:'moon',n:'月餅',p:0,s:'moon'},{k:'classic',n:'經典',p:0},{k:'jelly',n:'果凍',p:150},{k:'pixel',n:'像素',p:200},{k:'candy',n:'糖果',p:280},{k:'neon',n:'霓虹',p:350},{k:'gem',n:'寶石',p:450}];
 const SKINS=SKINS_ALL.filter(b=>!b.s||SEASON.has(b.s));
+/* ===== 頭像裝飾：只傳代號，各端自己疊圖。座標系：頭像左上=(20,45)，頭像 100×100 ===== */
+const DECOS=[{k:'none',n:'無裝飾',p:0},{k:'tpiece',n:'T 型方塊帽',p:80},{k:'horns',n:'小惡魔角',p:120},{k:'bunny',n:'方塊兔耳',p:120},{k:'shades',n:'像素墨鏡',p:150},{k:'mustache',n:'大鬍子',p:150},{k:'sprout',n:'頭頂小芽',p:150},{k:'tower',n:'疊疊樂',p:180},{k:'halo',n:'天使光環',p:200}];
+(function(){
+  const bl=(x,y,c,z)=>{z=z||14;return '<rect x="'+x+'" y="'+y+'" width="'+z+'" height="'+z+'" rx="3" fill="'+c+'" stroke="#3a1d00" stroke-width="2.5"/><rect x="'+(x+3)+'" y="'+(y+3)+'" width="'+(z-9)+'" height="3" rx="1.5" fill="#fff" opacity=".65"/>'};
+  const mir=(x,z)=>140-x-z;
+  const G={
+    tpiece:'<g transform="rotate(-9 70 62)">'+bl(49,56,'#b45cff')+bl(63,56,'#b45cff')+bl(77,56,'#b45cff')+bl(63,42,'#b45cff')+'</g>',
+    horns:[[42,58],[42,46],[50,38]].map(a=>bl(a[0],a[1],'#ff4545',12)+bl(mir(a[0],12),a[1],'#ff4545',12)).join(''),
+    bunny:'<g transform="rotate(-14 56 66)">'+[24,35,46,57].map(y=>bl(50,y,'#ff8fc0',11)).join('')+'</g><g transform="rotate(14 84 66)">'+[24,35,46,57].map(y=>bl(79,y,'#ff8fc0',11)).join('')+'</g>',
+    shades:'<rect x="43" y="84" width="26" height="15" rx="4" fill="#1b1b22" stroke="#000" stroke-width="2.5"/><rect x="71" y="84" width="26" height="15" rx="4" fill="#1b1b22" stroke="#000" stroke-width="2.5"/><rect x="67" y="87" width="6" height="4" fill="#000"/><rect x="47" y="87" width="7" height="3" rx="1.5" fill="#fff" opacity=".8"/><rect x="75" y="87" width="7" height="3" rx="1.5" fill="#fff" opacity=".8"/>',
+    mustache:'<path d="M70 106C64 99 50 101 48 108C54 112 63 111 70 108C77 111 86 112 92 108C90 101 76 99 70 106Z" fill="#5a2a0c" stroke="#2a1204" stroke-width="2.5" stroke-linejoin="round"/>',
+    sprout:'<path d="M70 70V50" stroke="#3a1d00" stroke-width="7" stroke-linecap="round"/><path d="M70 70V50" stroke="#5fd05a" stroke-width="3.5" stroke-linecap="round"/><g transform="rotate(-35 66 46)">'+bl(52,36,'#5fd05a',14)+'</g><g transform="rotate(35 74 46)">'+bl(74,36,'#7be36f',14)+'</g>',
+    tower:'<g transform="rotate(-4 70 60)">'+bl(63,58,'#3fb8ff',14)+bl(66,45,'#ff5fa2',14)+bl(60,32,'#ffb21f',14)+bl(65,19,'#5fd05a',14)+'</g>',
+    halo:'<ellipse cx="70" cy="58" rx="27" ry="8" fill="none" stroke="#3a1d00" stroke-width="10"/><ellipse cx="70" cy="58" rx="27" ry="8" fill="none" stroke="#ffd21f" stroke-width="5"/><ellipse cx="70" cy="56.5" rx="22" ry="5" fill="none" stroke="#fff" stroke-width="1.5" opacity=".7"/>'};
+  let css='';
+  const SC={tpiece:1.8,horns:1.7,bunny:1.5,sprout:1.7,tower:1.5,halo:1.5,shades:1.15,mustache:1.25},CY={shades:91,mustache:107};
+  for(const k in G){const c=SC[k],y=CY[k]||70,svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 180"><g transform="translate(0 25)"><g transform="translate(70 '+y+') scale('+c+') translate(-70 -'+y+')">'+G[k]+'</g></g></svg>';
+    css+='[data-dc="'+k+'"]::after{background-image:url("data:image/svg+xml,'+encodeURIComponent(svg)+'")}\n'}
+  const st=document.createElement('style');st.textContent=css;document.head.appendChild(st)})();
+function decoOf(id){try{const k=id===me.id?EQ.deco:(players[id]&&players[id].deco)||'';return k&&k!=='none'?k:''}catch(e){return ''}}
+
 let OWN;try{OWN=new Set(JSON.parse(LS('tb-own')||'[]'))}catch(e){OWN=new Set()}
-const owns=(t,k)=>k==='classic'||k==='sunny'||OWN.has(t+':'+k)||(t==='bg'?BGS:SKINS).some(b=>b.k===k&&b.s);
-const EQ={skin:LS('tb-skin')||'classic',bg:LS('tb-bg')||'sunny'};
-if(!owns('skin',EQ.skin))EQ.skin='classic';if(!owns('bg',EQ.bg))EQ.bg='sunny';
+const owns=(t,k)=>k==='classic'||k==='sunny'||k==='none'||OWN.has(t+':'+k)||(t==='bg'?BGS:t==='deco'?DECOS:SKINS).some(b=>b.k===k&&b.s);
+const EQ={skin:LS('tb-skin')||'classic',bg:LS('tb-bg')||'sunny',deco:LS('tb-deco')||'none'};
+if(!owns('skin',EQ.skin))EQ.skin='classic';if(!owns('bg',EQ.bg))EQ.bg='sunny';if(!DECOS.some(d=>d.k===EQ.deco)||!owns('deco',EQ.deco))EQ.deco='none';
 const FSVG={
   flake:()=>'<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 3V29M4.7 9.5L27.3 22.5M4.7 22.5L27.3 9.5M12 5L16 8.5L20 5M12 27L16 23.5L20 27"/></svg>',
   gift:()=>{const c=[['#e2243a','#b81a2e'],['#1f9d55','#157a41'],['#2f6fe0','#2457b3']][Math.floor(Math.random()*3)];
@@ -1349,7 +1393,7 @@ function fallSet(k){if(fallSet.k===k)return;fallSet.k=k;const d=$('fall');d.inne
   C.forEach(([e,n])=>{for(let i=0;i<n;i++){const z=R(),t=document.createElement('i');t.className='fl'+(e?'':' dot')+(k==='ocean'?' up':'');if(e)t.innerHTML=FSVG[e]();
     /* 景深：近的大、快、清楚；遠的小、慢、淡 */
     t.style.cssText='left:'+(R()*94)+'%;--s:'+(e?16+z*28:2.5+z*5.5)+'px;--d:'+(19-z*9+R()*3)+'s;--dl:'+(-R()*20)+'s;--sw:'+(8+R()*30)+'px;--c:'+(k==='candy'&&!e?['#ff7ab8','#7ad7ff','#ffd21f','#8be07a'][i%4]:col)+';opacity:'+(.5+z*.45);d.appendChild(t)}})}
-function applyLook(){fallSet(EQ.bg);SKIN=EQ.skin;BGS.forEach(b=>document.body.classList.toggle('bg-'+b.k,b.k===EQ.bg))}
+function applyLook(){fallSet(EQ.bg);document.querySelectorAll('[data-av]').forEach(el=>paintAv(el,el.dataset.av));SKIN=EQ.skin;BGS.forEach(b=>document.body.classList.toggle('bg-'+b.k,b.k===EQ.bg))}
 let SHT='skin',PVS=null;
 function skinPreview(cv,sk,s0){const s=s0||18,pts=[[1,0,3],[0,1,3],[1,1,3],[2,1,3],[3,1,1],[4,1,1],[3,2,1],[4,2,1],[0,2,5],[1,2,5],[2,2,7],[2,3,7],[3,3,4],[4,3,4],[5,3,2],[5,2,2]],w=6*s,h=4*s;
   size(cv,w,h);const g=ctx(cv);for(const[x,y,k]of pts)blk(g,k,x*s,y*s,s,null,sk)}
@@ -1403,14 +1447,17 @@ function renderCtl(){const box=$('sgrid');box.innerHTML='';
     bs[0].onclick=()=>set(CTL[k]-1);bs[1].onclick=()=>set(CTL[k]+1);paint();box.appendChild(d)});
   const r=document.createElement('button');r.className='btn ghost sm';r.textContent='還原預設';
   r.onclick=()=>{CTLN.forEach(([k])=>{CTL[k]=4;SS('tb-c-'+k,'4')});renderCtl()};box.appendChild(r)}
-function renderShop(){const list=SHT==='skin'?SKINS:BGS,box=$('sgrid');box.innerHTML='';
+function renderShop(){const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');box.innerHTML='';
   [...$('segShop').children].forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));
   box.style.gridTemplateColumns=SHT==='ctl'?'1fr':'';document.querySelector('#shop .shint').hidden=SHT==='ctl';if(SHT==='ctl')return renderCtl();
   let topCv=null;if(SHT==='skin'){const pv=document.createElement('div');pv.className='cpv';topCv=pvBoard();pv.appendChild(topCv.root);
     pv.insertAdjacentHTML('beforeend','<div class="cph">點下方圖片即可預覽造型</div>');box.appendChild(pv);skinAnim(topCv)}
+  let bigAv=null;if(SHT==='deco'){const pv=document.createElement('div');pv.className='dpv';pv.innerHTML='<div class="pav big"></div><div class="cph">點下方圖片即可預覽，開啟鏡頭頭像可看到自己戴上的樣子</div>';
+    bigAv=pv.firstChild;setAv(bigAv,me.id,[...me.name][0]||'?');bigAv.style.setProperty('--pc',PCOL[0]);bigAv.dataset.dcf=PVS||EQ.deco;paintAv(bigAv,me.id);box.appendChild(pv)}
   list.forEach(it=>{const own=owns(SHT,it.k),eq=EQ[SHT]===it.k,d=document.createElement('div');d.className='sitem'+(eq?' eq':'');
     d.innerHTML='<div class="pv"></div><div class="nm"></div><button class="bb"></button>';d.children[1].textContent=it.n;
-    const pv=d.children[0];if(SHT==='skin'){const cv=document.createElement('canvas');pv.appendChild(cv);skinPreview(cv,it.k);pv.onclick=()=>{PVS=it.k};if(it.s)pv.insertAdjacentHTML('beforeend','<div class="tag">限時</div>')}else{pv.className='pv bgp bg-'+it.k;pv.innerHTML='<div class="mini"></div>'+(it.s?'<div class="tag">限時</div>':'')}
+    const pv=d.children[0];if(SHT==='skin'){const cv=document.createElement('canvas');pv.appendChild(cv);skinPreview(cv,it.k);pv.onclick=()=>{PVS=it.k};if(it.s)pv.insertAdjacentHTML('beforeend','<div class="tag">限時</div>')}else if(SHT==='deco'){pv.classList.add('dcp');pv.innerHTML='<div class="pav"></div>';const a=pv.firstChild;setAv(a,me.id,[...me.name][0]||'?');a.style.setProperty('--pc',PCOL[0]);a.dataset.dcf=it.k;paintAv(a,me.id);
+      pv.onclick=()=>{PVS=it.k;if(bigAv){bigAv.dataset.dcf=it.k;paintAv(bigAv,me.id)}}}else{pv.className='pv bgp bg-'+it.k;pv.innerHTML='<div class="mini"></div>'+(it.s?'<div class="tag">限時</div>':'')}
     const bb=d.children[2];
     if(eq){bb.className='bb on';bb.innerHTML=svg('check')+'使用中'}
     else if(own){bb.className='bb use';bb.textContent='使用'}
@@ -1424,7 +1471,7 @@ function renderShop(){const list=SHT==='skin'?SKINS:BGS,box=$('sgrid');box.inner
 $('coinIc').innerHTML=coinSvg();$('coinShop').innerHTML=svg('bag')+'商店';
 $('coinbar').onclick=()=>{if(phase!=='lobby')return;SFX.hold();renderShop();show('shop');$('sgrid').scrollTop=0};
 $('bShopBack').onclick=()=>show('lobby');
-[...$('segShop').children].forEach(b=>b.onclick=()=>{SHT=b.dataset.t;renderShop();$('sgrid').scrollTop=0});
+[...$('segShop').children].forEach(b=>b.onclick=()=>{SHT=b.dataset.t;PVS=null;renderShop();$('sgrid').scrollTop=0});
 applyLook();coinUI();document.body.dataset.scr='lobby';
 
 // ===== 介面事件 =====
