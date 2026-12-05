@@ -317,15 +317,15 @@ body.ingame #fall{display:none}
 body.lobbyOn #deco,body.waitOn #deco{display:none}
 
 /* 模式卡輪播 */
-.stage{width:min(96vw,430px);flex:none}
+.stage{width:min(98vw,470px);flex:none}
 .rail{display:flex;align-items:center;justify-content:center;gap:8px;perspective:600px}
 .mcard{position:relative;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:hidden}
-.mcard.side{width:25%;aspect-ratio:1;flex:none;opacity:.92;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 -6px 0 rgba(0,0,0,.14),0 5px 0 rgba(160,80,20,.28),0 10px 14px rgba(160,80,20,.2)}
+.mcard.side{width:20%;aspect-ratio:1;flex:none;opacity:.92;box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 -6px 0 rgba(0,0,0,.14),0 5px 0 rgba(160,80,20,.28),0 10px 14px rgba(160,80,20,.2)}
 .mcard.side b{font-size:19px;line-height:1.05;color:#fff;paint-order:stroke fill;-webkit-text-stroke:3px #7a3410!important;text-shadow:0 2px 0 #7a3410}
 .mcard.side small{font-size:9px;letter-spacing:1px;color:#fff;margin-top:3px;opacity:.95;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 .mcard.l{background:linear-gradient(#ffe46b,#f5b900);transform:rotateY(14deg) scale(.92)}
 .mcard.r{background:linear-gradient(#ff8fb5,#e8346f);transform:rotateY(-14deg) scale(.92)}
-.mcard.main{width:46%;aspect-ratio:1;flex:none;background:linear-gradient(#ff9a4a,#f0601a);
+.mcard.main{width:42%;cursor:pointer;aspect-ratio:1;flex:none;background:linear-gradient(#ff9a4a,#f0601a);
   box-shadow:inset 0 0 0 4px #ffd3a8,inset 0 -9px 0 rgba(0,0,0,.14),0 0 0 3px #fff,0 8px 0 rgba(160,70,10,.35),0 16px 22px rgba(160,70,10,.3)}
 .mcard.main .burst{position:absolute;inset:-30%;background:repeating-conic-gradient(rgba(255,255,255,.28) 0 9deg,rgba(255,255,255,0) 9deg 20deg);animation:spin 24s linear infinite}
 .mcard.main::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,240,150,.85) 0,rgba(255,210,90,.0) 55%)}
@@ -410,7 +410,7 @@ details{color:#b87a52}
 #wait .btn.ghost:active,#shop .btn.ghost:active{box-shadow:inset 0 0 0 2px #fff,0 1px 0 #8da3bf}
 #wait .btn.sm{font-size:14px}
 .playrow{display:flex;gap:10px;width:100%;align-items:stretch}
-.playrow .btn.go{flex:1;font-size:24px;padding:15px 12px}
+.playrow .btn{flex:1;min-width:0;font-size:20px!important;padding:14px 6px;gap:6px}
 .playrow .btn.sq{width:auto;flex:none;padding:6px 14px;flex-direction:column;gap:2px;font-size:22px;border-radius:13px}
 .playrow .btn.sq em{font-style:normal;font-size:12px;letter-spacing:1px}
 
@@ -534,6 +534,23 @@ body.ingame #sbar{display:none!important}
 .sitem.locked .pv canvas,.sitem.locked .pv .pav,.sitem.locked .pv .mini{filter:grayscale(.55) brightness(.9)}
 .sitem .bb.lock{background:linear-gradient(#c7a6ff,#7d57ea 50%,#6a3fe0);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 3px 0 #3d1f99}
 .sitem .bb.lock svg{width:16px;height:16px}
+/* ===== 大廳兩步驟：選模式 → 輸入暱稱／房號 ===== */
+#lobby>.lw{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin:auto 0}
+#lobby>.lw2{display:none}#lobby.st2>.lw1{display:none}#lobby.st2>.lw2{display:flex;animation:oin .35s cubic-bezier(.2,1.5,.4,1)}
+.rail{gap:6px}
+.marr{flex:none;width:26px;height:40px;padding:0;background:none;filter:drop-shadow(0 3px 0 #0c4a9e)}
+.marr svg{display:block;width:100%;height:100%}.marr:active{transform:scale(.88)}
+.mcard{-webkit-box-reflect:below 5px linear-gradient(transparent 72%,rgba(255,255,255,.32))}
+.mcard.main:active{transform:scale(.97)}
+#lobby .mdots{margin-top:22px}
+.logo{font-size:min(40px,9.6vw)}
+.playnow{width:min(72vw,280px)!important;font-size:24px!important;padding:14px 20px!important}
+.playnow svg{width:22px;height:22px}
+.mhead{display:flex;flex-direction:column;align-items:center;gap:2px;width:min(94vw,390px);padding:10px 14px;border-radius:16px;color:#fff;background:var(--mc,#f0601a);
+  box-shadow:inset 0 0 0 3px rgba(255,255,255,.6),inset 0 -5px 0 rgba(0,0,0,.14),0 5px 0 rgba(160,70,10,.3);text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mhead .mh1{font-size:26px;letter-spacing:2px;line-height:1.1;-webkit-text-stroke:0}.mhead .mh2{font-size:12px;letter-spacing:2px;opacity:.95}
+#lobby .btn.ghost{background:linear-gradient(#f4f8fc,#c9d6e6);color:#47658d;text-shadow:0 1px 0 #fff;font-size:17px;padding:11px 18px;box-shadow:inset 0 0 0 2px #fff,inset 0 -3px 0 rgba(0,0,0,.08),0 4px 0 #8da3bf}
+#lobby .btn.ghost:active{box-shadow:inset 0 0 0 2px #fff,0 1px 0 #8da3bf}
 </style>
 </head>
 <body>
@@ -541,21 +558,30 @@ body.ingame #sbar{display:none!important}
 <div id="fall"></div>
 <div id="splash"><div class="mascot" data-mascot></div><div class="sp-t toon">方塊對戰</div><div class="sp-bar"><i></i></div><small>LOADING…</small></div>
 <div id="lobby" class="scr on">
-  <div class="stage">
-    <div class="rail" id="rail"><button class="mcard side l" id="mPrev" aria-label="上一個模式"><b></b><small></small></button>
-      <div class="mcard main" id="mMain"><div class="burst"></div><div class="men"></div><h1 class="logo"><span class="l1"></span><span class="l2"></span></h1><div class="mp"></div></div>
-      <button class="mcard side r" id="mNext" aria-label="下一個模式"><b></b><small></small></button></div>
-    <div class="mdots" id="mDots"></div>
+  <!-- 第一步：選模式 -->
+  <div class="lw lw1">
+    <div class="stage">
+      <div class="rail" id="rail"><button class="marr" id="aPrev" aria-label="上一個模式"><svg viewBox="0 0 30 44"><defs><linearGradient id="agl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1670d6"/></linearGradient></defs><path d="M26 4L4 22L26 40Z" fill="url(#agl)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></button><button class="mcard side l" id="mPrev" aria-label="上一個模式"><b></b><small></small></button>
+        <div class="mcard main" id="mMain" role="button" aria-label="選擇這個模式"><div class="burst"></div><div class="men"></div><h1 class="logo"><span class="l1"></span><span class="l2"></span></h1><div class="mp"></div></div>
+        <button class="mcard side r" id="mNext" aria-label="下一個模式"><b></b><small></small></button><button class="marr" id="aNext" aria-label="下一個模式"><svg viewBox="0 0 30 44"><defs><linearGradient id="agr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd6ff"/><stop offset="1" stop-color="#1670d6"/></linearGradient></defs><path d="M4 4L26 22L4 40Z" fill="url(#agr)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></button></div>
+      <div class="mdots" id="mDots"></div>
+    </div>
+    <button class="btn go playnow" id="bPlay" data-ic="play">開始遊戲</button>
+    <div class="mrow"><div class="mascot" data-mascot></div><div class="bubble"><div class="hint"><span id="mDesc"></span> <span id="ver"></span></div></div></div>
   </div>
-  <div class="panel wide">
-    <label class="fld"><span>PLAYER NAME</span><input id="name" maxlength="8" placeholder="輸入你的名字"></label>
-    <label class="fld" id="fRoom"><span>ROOM CODE</span><input id="room" inputmode="numeric" maxlength="4" placeholder="4 位數代碼"></label>
-    <div class="camrow"><div class="pav camprev" id="camPrev"></div><div class="camtx"><b>鏡頭頭像</b><small id="camSt"></small></div><button class="sw" id="bCamL" role="switch" aria-checked="false" aria-label="鏡頭頭像"><i></i></button></div>
-    <div class="playrow"><button class="btn go" id="bJoin">加入房間</button><button class="btn alt sq" id="bRand" data-ic="plus" title="建立新房間" aria-label="建立新房間"><em>新房間</em></button></div>
-    <details><summary>伺服器設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
-    <div id="lmsg" class="msg"></div>
+  <!-- 第二步：輸入暱稱／房號，加入或建立房間 -->
+  <div class="lw lw2">
+    <div class="mhead" id="lMode"><span class="mh1"></span><span class="mh2"></span></div>
+    <div class="panel wide">
+      <label class="fld"><span>PLAYER NAME</span><input id="name" maxlength="8" placeholder="輸入你的名字"></label>
+      <label class="fld" id="fRoom"><span>ROOM CODE</span><input id="room" inputmode="numeric" maxlength="4" placeholder="加入朋友房間才需要填"></label>
+      <div class="camrow"><div class="pav camprev" id="camPrev"></div><div class="camtx"><b>鏡頭頭像</b><small id="camSt"></small></div><button class="sw" id="bCamL" role="switch" aria-checked="false" aria-label="鏡頭頭像"><i></i></button></div>
+      <div class="playrow"><button class="btn go" id="bJoin">加入房間</button><button class="btn alt" id="bRand" data-ic="plus">建立房間</button></div>
+      <details><summary>伺服器設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
+      <div id="lmsg" class="msg"></div>
+      <button class="btn ghost" id="bBack" data-ic="left">返回選擇模式</button>
+    </div>
   </div>
-  <div class="mrow"><div class="mascot" data-mascot></div><div class="bubble"><div class="hint"><span id="mDesc"></span> <span id="ver"></span></div></div></div>
 </div>
 <div id="wait" class="scr">
   <div class="banner">BATTLE ROOM</div>
@@ -655,9 +681,9 @@ class MQ{
 
 // ===== 音效（Web Audio 即時合成，不需音檔） =====
 let AC=null,MG=null,NOISE=null;const AU={mute:LS('tb-mute')==='1'};
-function ac(){if(AC&&AC.state==='closed'){AC=null;MG=null}if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
+function ac(){if(AC&&AC.state==='closed'){AC=null;MG=null;try{if(BGM.a&&BGM.a._ws){BGM.g=null;const w=!BGM.a.paused;bgmEl(BGM.blob||BGM.src);if(w)setTimeout(bgmPlay,0)}}catch(e){}}if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;
     try{try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}AC=new C();const CP=AC.createDynamicsCompressor();CP.threshold.value=-14;CP.ratio.value=4;CP.connect(AC.destination);
-      MG=AC.createGain();MG.gain.value=AU.mute?0:.7;MG.connect(CP);
+      MG=AC.createGain();MG.gain.value=sfxVol();MG.connect(CP);
       NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NOISE.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){AC=null;return null}}
   if(AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}return AC}
 /* 音效健康檢查：iOS 會把 context 設成 'interrupted'（來電、切 App、鏡頭／音樂切換音訊工作階段），
@@ -670,6 +696,9 @@ function live(){if(!AC||AU.mute)return false;if(AC.state==='running')return true
 ['pointerdown','pointerup','touchstart','touchend','mousedown','click','keydown'].forEach(ev=>window.addEventListener(ev,()=>ac(),{passive:true,capture:true}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AC&&AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}});
 window.addEventListener('focus',()=>{if(AC&&AC.state!=='running')try{AC.resume().catch(()=>{})}catch(e){}});
+// 音效總音量：大廳／商店（UI 音效）調大，確保蓋過背景音樂；對戰中維持原本音量
+function sfxVol(){return AU.mute?0:document.body.classList.contains('ingame')?.7:1}
+function sfxSync(){if(MG)try{MG.gain.value=sfxVol()}catch(e){}}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 function tone(f,d,type,v,dl,f2){if(!live())return;const t=AC.currentTime+Math.max(0,dl||0),o=AC.createOscillator(),g=AC.createGain();
   o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
@@ -736,7 +765,7 @@ const SFX={
   dead(){tone(520,.55,'sawtooth',.12,0,60);noise(.5,.3,0,1500,80)},
   lose(){[67,63,60,55].forEach((m,i)=>tone(mtof(m),.32,'triangle',.13,i*.22,mtof(m)*.96));noise(.6,.15,.85,800,100)}
 };
-for(const k in SFX){const f=SFX[k];if(typeof f==='function'&&k[0]!=='_')SFX[k]=function(){try{return f.apply(this,arguments)}catch(e){}}}
+for(const k in SFX){const f=SFX[k];if(typeof f==='function'&&k[0]!=='_')SFX[k]=function(){try{if(!document.body.classList.contains('ingame'))bgmDuck()}catch(e){}try{return f.apply(this,arguments)}catch(e){}}}
 const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 
 // ===== 向量圖示（不使用 emoji） =====
@@ -930,7 +959,7 @@ const allIds=()=>[me.id,...Object.keys(players)].sort((a,b)=>jtOf(a)-jtOf(b)||(a
 const hostId=()=>allIds()[0];
 const lvOf=id=>id===me.id?myLv():(players[id]&&players[id].lv)||(OP[id]&&OP[id].lv)||1;
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');document.body.dataset.scr=id;if(id==='lobby'||id==='shop'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
+function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('ingame',id==='game');sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id)}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
@@ -1242,9 +1271,9 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
     sh.flat().forEach(v=>{const c=document.createElement('i');if(v)c.style.background=BASE[k+1];else c.style.visibility='hidden';t.appendChild(c)});d.appendChild(t)}})();
 
 // ===== 背景音樂：大廳／等待房間循環播放，開始對戰時淡出關閉，回到房間再繼續 =====
-const BGM={src:'bgm.mp3',vol:.35,on:LS('tb-bgm')!=='0',a:null,bad:0,ok:0,f:0,tries:0};
+const BGM={src:'bgm.mp3',vol:.22,lv:0,g:null,on:LS('tb-bgm')!=='0',a:null,bad:0,ok:0,f:0,tries:0};
 function bgmEl(src){if(src||!BGM.a){if(BGM.a){try{BGM.a.pause()}catch(e){}BGM.a.removeAttribute('src');BGM.a.load()}
-    const a=new Audio(src||BGM.src);a.loop=true;a.preload='auto';a.volume=0;
+    const a=new Audio(src||BGM.src);a.loop=true;a.preload='auto';a.volume=0;BGM.lv=0;
     a.addEventListener('error',()=>{if(BGM.a!==a)return;BGM.ok=0;bgmFail()});BGM.a=a}return BGM.a}
 function bgmDead(m){BGM.bad=1;bgmUI();toast(m+'。點右上角音符可重試',4500)}
 async function bgmFail(){
@@ -1254,10 +1283,20 @@ async function bgmFail(){
       const b=await r.blob();BGM.blob=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}));bgmEl(BGM.blob);bgmPlay();return}
     catch(e){return bgmDead('無法下載 bgm.mp3（網路或 service worker 阻擋）')}}
   bgmDead('bgm.mp3 無法解碼，請確認是有效的 mp3 檔')}
-function bgmFade(to,ms,done){clearInterval(BGM.f);const a=bgmEl(),from=a.volume,t0=performance.now();
-  BGM.f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);try{a.volume=from+(to-from)*k}catch(e){}if(k>=1){clearInterval(BGM.f);done&&done()}},40)}
+/* iOS Safari 的 <audio>.volume 是唯讀（永遠 100%），所以背景音樂改接到 Web Audio 的 GainNode 來控制音量；
+   接不上時（舊瀏覽器）才退回用 a.volume。 */
+function bgmRoute(a){if(a._ws)return;const c=ac();if(!c)return;
+  try{if(!BGM.g){BGM.g=c.createGain();BGM.g.gain.value=0;BGM.g.connect(c.destination)}a._ws=c.createMediaElementSource(a);a._ws.connect(BGM.g);a.volume=1;BGM.g.gain.value=BGM.lv}catch(e){}}
+function bgmSetV(v){BGM.lv=v;const a=BGM.a;if(!a)return;
+  if(a._ws&&BGM.g){try{const g=BGM.g.gain;g.cancelScheduledValues(AC.currentTime);g.value=v}catch(e){}}else try{a.volume=v}catch(e){}}
+function bgmFade(to,ms,done){clearInterval(BGM.f);bgmEl();const from=BGM.lv,t0=performance.now();BGM.fading=1;
+  BGM.f=setInterval(()=>{const k=Math.min(1,(performance.now()-t0)/ms);bgmSetV(from+(to-from)*k);if(k>=1){clearInterval(BGM.f);BGM.fading=0;done&&done()}},40)}
+// 大廳播放音效時，背景音樂短暫壓低（ducking），讓音效更清楚
+function bgmDuck(){const a=BGM.a;if(!a||a.paused||BGM.fading||!BGM.lv)return;
+  if(a._ws&&BGM.g&&AC){try{const g=BGM.g.gain,t=AC.currentTime;g.cancelScheduledValues(t);g.setValueAtTime(g.value,t);g.linearRampToValueAtTime(BGM.lv*.35,t+.03);g.setValueAtTime(BGM.lv*.35,t+.25);g.linearRampToValueAtTime(BGM.lv,t+.65)}catch(e){}}
+  else{try{a.volume=BGM.lv*.35}catch(e){}clearTimeout(BGM.dk);BGM.dk=setTimeout(()=>{if(!BGM.fading)try{a.volume=BGM.lv}catch(e){}},450)}}
 function bgmPlay(){if(!BGM.on||BGM.bad||document.hidden||document.body.classList.contains('ingame'))return;
-  const a=bgmEl(),p=a.play();
+  const a=bgmEl();bgmRoute(a);const p=a.play();
   if(p&&p.then)p.then(()=>{BGM.ok=1;BGM.tries=0},()=>{BGM.ok=0});   // 被瀏覽器擋下（尚未有點擊）→ 之後的點擊會再試
   else BGM.ok=1;
   bgmFade(BGM.vol,700)}
@@ -1569,7 +1608,7 @@ applyLook();coinUI();lvUI();document.body.dataset.scr='lobby';
 
 // ===== 介面事件 =====
 $('name').value=LS('tb-name')||'';{const u=fixUrl(LS('tb-url'));$('url').value=u===DEF_URL?'':u;SS('tb-url',u)}
-const h0=(location.hash||'').replace('#','');if(/^\d{4}$/.test(h0)){$('room').value=h0;if(MODES[LMI].k==='mara')LMI=0}
+const h0=(location.hash||'').replace('#','');if(/^\d{4}$/.test(h0)){$('room').value=h0;if(MODES[LMI].k==='mara')LMI=0;$('lobby').classList.add('st2')}
 renderModes(0);
 $('room').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
 // ===== 大廳模式卡：點左右卡片、左右滑動或鍵盤 ← → 切換 =====
@@ -1578,11 +1617,16 @@ function renderModes(dir){const n=MODES.length,m=MODES[LMI],pv=MODES[(LMI+n-1)%n
   const mm=$('mMain');mm.style.background=bg(m);mm.querySelector('.l1').textContent=m.t[0];mm.querySelector('.l2').textContent=m.t[1];
   mm.querySelector('.men').textContent=m.en;mm.querySelector('.mp').textContent=m.p;
   $('mDots').innerHTML=MODES.map((_,i)=>'<i'+(i===LMI?' class="on"':'')+'></i>').join('');$('mDesc').textContent=m.d;
-  const solo=m.k==='mara';$('fRoom').hidden=solo;$('bRand').hidden=solo;$('bJoin').innerHTML=svg('play')+(solo?'開始挑戰':'加入房間');lmsg('');
+  const solo=m.k==='mara';$('fRoom').hidden=solo;$('bRand').hidden=solo;$('bJoin').innerHTML=svg(solo?'play':'check')+(solo?'開始挑戰':'加入房間');lmsg('');
+  {const h=$('lMode');h.style.setProperty('--mc',bg(m));h.firstChild.textContent=MN[m.k];h.lastChild.textContent=m.en+' · '+m.p}
   if(dir)reflow(mm,dir>0?'swR':'swL')}
+function lobStep(n){$('lobby').classList.toggle('st2',n===2);lmsg('');$('lobby').scrollTop=0}
 function stepMode(d){LMI=(LMI+d+MODES.length)%MODES.length;SS('tb-mode',MODES[LMI].k);renderModes(d);SFX.hold()}
 let swT=0;
-$('mPrev').onclick=()=>{if(performance.now()-swT>300)stepMode(-1)};$('mNext').onclick=()=>{if(performance.now()-swT>300)stepMode(1)};
+$('mPrev').onclick=$('aPrev').onclick=()=>{if(performance.now()-swT>300)stepMode(-1)};$('mNext').onclick=$('aNext').onclick=()=>{if(performance.now()-swT>300)stepMode(1)};
+$('mMain').onclick=$('bPlay').onclick=()=>{if(performance.now()-swT<300)return;SFX.hold();lobStep(2)};
+$('bBack').onclick=()=>{SFX.hold();lobStep(1)};
+['name','room'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bJoin').click()}}));
 // 滑動切換：只綁在模式卡區（.stage），卡片跟著手指移動；下方面板完全不受影響
 {const st=document.querySelector('#lobby .stage'),r=$('rail');let sx=null,sy=0,dx=0,drag=false,pid=null,t0=0;
   const setX=(x,anim)=>{r.style.transition=anim?'transform .28s cubic-bezier(.2,1.4,.4,1),opacity .28s':'none';
@@ -1597,7 +1641,7 @@ $('mPrev').onclick=()=>{if(performance.now()-swT>300)stepMode(-1)};$('mNext').on
   // iOS Safari／PWA 有時不完全遵守 touch-action，直接擋掉卡區的原生觸控捲動
   st.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
   st.addEventListener('pointerup',end);st.addEventListener('pointercancel',end);st.addEventListener('lostpointercapture',e=>{if(e.target===st&&drag)end(e)})}
-window.addEventListener('keydown',e=>{if(phase!=='lobby'||!$('lobby').classList.contains('on')||e.repeat||e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight')stepMode(e.key==='ArrowLeft'?-1:1)});
+window.addEventListener('keydown',e=>{if(phase!=='lobby'||!$('lobby').classList.contains('on')||$('lobby').classList.contains('st2')||e.repeat||e.target.tagName==='INPUT')return;if(e.key==='Enter'){$('bPlay').click();return}if(e.key==='ArrowLeft'||e.key==='ArrowRight')stepMode(e.key==='ArrowLeft'?-1:1)});
 // 馬拉松：單人、不連線
 function startSolo(){me.name=$('name').value.trim()||'玩家';SS('tb-name',me.name);if(mq){mq.close();mq=null}room='';players={};myReady=false;lmsg('');
   begin(Math.floor(Math.random()*2e9),[me.id],{mode:'mara'})}
@@ -1611,7 +1655,7 @@ $('bWatch').onclick=()=>{$('over').hidden=true};
 $('bAgain').onclick=()=>{$('over').hidden=true;if(MC.mode==='mara')return startSolo();clearMatch();phase='wait';show('wait');updateWait();setReady(true)};
 $('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='邀請連結已複製！'},()=>{$('wst').textContent=u})}catch(e){$('wst').textContent=u}};
 const sndUI=()=>{const h='<svg viewBox="0 0 24 24">'+IC[AU.mute?'mute':'snd']+'</svg>';$('bSnd').innerHTML=h;$('bSndL').innerHTML=h;$('bSndL').classList.toggle('off',AU.mute)};
-$('bSnd').onclick=$('bSndL').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');if(ac())MG.gain.value=AU.mute?0:.7;sndUI()};
+$('bSnd').onclick=$('bSndL').onclick=()=>{AU.mute=!AU.mute;SS('tb-mute',AU.mute?'1':'0');ac();sfxSync();sndUI()};
 sndUI();
 window.addEventListener('resize',()=>{if(phase!=='lobby'&&phase!=='wait')layout()});layout();requestAnimationFrame(loop);
 // ===== PWA：自動更新 =====
@@ -1636,7 +1680,7 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){
     }).catch(e=>console.log('SW 註冊失敗',e));
     askVer()})}
 try{if(sessionStorage.getItem('tb-updated')){sessionStorage.removeItem('tb-updated');setTimeout(()=>toast('已更新到最新版本',2500),400)}
-  const rj=sessionStorage.getItem('tb-rejoin');if(rj){sessionStorage.removeItem('tb-rejoin');$('room').value=rj;setTimeout(()=>join(rj),300)}}catch(e){}
+  const rj=sessionStorage.getItem('tb-rejoin');if(rj){sessionStorage.removeItem('tb-rejoin');$('room').value=rj;$('lobby').classList.add('st2');setTimeout(()=>join(rj),300)}}catch(e){}
 setTimeout(()=>{const sp=$('splash');if(sp){sp.classList.add('out');setTimeout(()=>sp.remove(),450)}},1300);
 window.__tb={parseBuf,MQ,lb,sb};
 })();
