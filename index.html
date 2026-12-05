@@ -121,8 +121,9 @@ details input{font-size:13px;margin-top:8px;padding:9px}
 .timer{flex:none;display:flex;flex-direction:column;align-items:center;min-width:80px;padding:5px 10px 6px;border-radius:0 0 14px 14px;background:linear-gradient(#fff,#c9ced8);box-shadow:inset 0 -3px 0 #9aa1ab,0 3px 0 #17200d;line-height:1}
 .timer small{font-size:10px;color:#5a616d;letter-spacing:1px}
 .timer b{font-size:24px;font-weight:400;color:#ffb01f;-webkit-text-stroke:2px #3a1d00;paint-order:stroke fill;text-shadow:0 2px 0 #3a1d00}
-#bSnd{flex:none;margin-top:4px;width:38px;height:30px;border-radius:10px;background:rgba(0,0,0,.28);display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
-#bSnd svg{width:20px;height:20px;fill:#fff}
+.tools{flex:none;display:flex;flex-direction:column;gap:3px;margin-top:2px}
+#bSnd,#bCam{flex:none;width:38px;height:24px;border-radius:9px;background:rgba(0,0,0,.28);display:grid;place-items:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)}
+#bSnd svg,#bCam svg{width:16px;height:16px;fill:#fff}
 #opps{display:none;gap:10px;justify-content:center;align-items:flex-start;flex:none}
 #arena{display:flex;gap:12px;align-items:flex-start;justify-content:center}
 .frame{position:relative;display:flex;align-items:flex-start;gap:5px;padding:10px 8px 9px;margin-top:6px;border-radius:20px;
@@ -231,6 +232,17 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
 #rs .chips div{display:flex;flex-direction:column;gap:3px;padding:7px 2px;border-radius:10px;background:#15161a;box-shadow:0 0 0 2px var(--rim)}
 #rs .chips small{font-size:9px;letter-spacing:1px;color:#aeb6c2}
 #rs .chips b{font-size:18px;font-weight:400;color:#ffb01f}
+
+/* ===== 鏡頭頭像 ===== */
+[data-av].cam{background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;font-size:0}
+.camrow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:14px;background:rgba(0,0,0,.22);text-align:left}
+.camprev{--pc:#24272d;width:44px;height:44px;border-radius:12px;font-size:22px;color:#7d8592;border-width:2px}
+.camtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:15px}
+.camtx small{font-size:11px;color:#cfd5de;line-height:1.3}
+.sw{flex:none;position:relative;width:52px;height:30px;border-radius:16px;background:#15161a;box-shadow:0 0 0 2px var(--rim);transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#aeb6c2;transition:.2s}
+.sw.on{background:var(--ok)}.sw.on i{left:25px;background:#fff}
+.oname i.cam{width:20px;height:20px;border-radius:6px;box-shadow:0 0 0 2px var(--pc),0 0 0 3.5px #111}
 </style>
 </head>
 <body>
@@ -241,6 +253,7 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
   <div class="card wide">
     <label class="fld"><span>PLAYER NAME</span><input id="name" maxlength="8" placeholder="輸入你的名字"></label>
     <label class="fld"><span>ROOM CODE</span><input id="room" inputmode="numeric" maxlength="4" placeholder="4 位數代碼"></label>
+    <div class="camrow"><div class="pav camprev" id="camPrev"></div><div class="camtx"><b>鏡頭頭像</b><small id="camSt"></small></div><button class="sw" id="bCamL" role="switch" aria-checked="false" aria-label="鏡頭頭像"><i></i></button></div>
     <button class="btn go" id="bJoin" data-ic="play">加入房間</button>
     <div class="or"><i></i>或<i></i></div>
     <button class="btn alt" id="bRand" data-ic="plus">建立新房間</button>
@@ -261,13 +274,14 @@ body.ingame.mko{background:repeating-linear-gradient(135deg,rgba(255,255,255,.09
       <div class="cfgdesc" id="cfgDesc"></div>
     </div>
     <div id="wst2" class="status"></div>
+    <button class="btn ghost sm" id="bCamW"></button>
     <button class="btn go" id="bReady"></button>
     <button class="btn ghost" id="bLeave" data-ic="exit">離開房間</button>
     <div id="wst" class="msg"></div>
   </div>
 </div>
 <div id="game" class="scr">
-  <div id="hud"><div class="plate me"><div class="pav" id="hAv"></div><div class="ptx"><span id="hMe"></span><small id="hMeS"></small></div></div><div class="timer"><small>TIME</small><b id="tm">00:00</b></div><div class="plate op"><div class="ptx"><span id="hOp"></span><small id="hOpS"></small></div><div class="pav" id="oAv"></div></div><button id="bSnd" title="音效"></button></div>
+  <div id="hud"><div class="plate me"><div class="pav" id="hAv"></div><div class="ptx"><span id="hMe"></span><small id="hMeS"></small></div></div><div class="timer"><small>TIME</small><b id="tm">00:00</b></div><div class="plate op"><div class="ptx"><span id="hOp"></span><small id="hOpS"></small></div><div class="pav" id="oAv"></div></div><div class="tools"><button id="bSnd" title="音效"></button><button id="bCam" title="鏡頭頭像"></button></div></div>
   <div id="opps"></div>
   <div id="arena">
     <div class="frame me" id="fMe">
@@ -322,10 +336,11 @@ class MQ{
     ws.onclose=()=>{clearInterval(this.hb);this.on.state(false);if(!this.closed)this.rt=setTimeout(()=>this.open(),1500)};
     ws.onerror=()=>{}}
   pkt(p){if(p.t===2){if(p.b[1]===0){this.hb=setInterval(()=>this.raw([0xC0,0]),15000);this.on.state(true)}else this.on.err('Broker 拒絕連線（代碼 '+p.b[1]+'）')}
-    else if(p.t===3){const q=(p.f>>1)&3,tl=(p.b[0]<<8)|p.b[1];let o=2+tl;const topic=dec(p.b.slice(2,o));if(q>0)o+=2;this.on.msg(topic,dec(p.b.slice(o)))}}
+    else if(p.t===3){const q=(p.f>>1)&3,tl=(p.b[0]<<8)|p.b[1];let o=2+tl;const topic=dec(p.b.slice(2,o));if(q>0)o+=2;{const pl=p.b.slice(o);this.on.msg(topic,topic.endsWith('/v')?'':dec(pl),pl)}}}
   raw(a){if(this.ws&&this.ws.readyState===1)this.ws.send(new Uint8Array(a))}
   sub(t){const x=sb(t),id=this.pid++;this.raw([0x82,...lb(x.length+3),(id>>8)&255,id&255,...x,0])}
   pub(t,s){const body=[...sb(t),...enc(s)];this.raw([0x30,...lb(body.length),...body])}
+  pubb(t,u){const body=[...sb(t),...u];this.raw([0x30,...lb(body.length),...body])}
   close(){this.closed=true;clearTimeout(this.rt);clearInterval(this.hb);this.raw([0xE0,0]);try{this.ws.close()}catch(e){}}
 }
 
@@ -389,6 +404,7 @@ const IC={
   star:'<path d="M12 2l3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.8 5.7 21.4l1.5-7.1L1.8 9.4 9 8.6z"/>',
   snd:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>',
   mute:'<path d="M3 9h4l6-5v16l-6-5H3z"/><path d="M16 9l6 6M22 9l-6 6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+  cam:'<path fill-rule="evenodd" d="M9 3L7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/>',camoff:'<path fill-rule="evenodd" d="M9 3L7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3zm3 5.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9z"/><path d="M4 3.5l16 17" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/>',
   left:'<path d="M14 5l-7 7 7 7 2-2-5-5 5-5z"/>',right:'<path d="M10 5l7 7-7 7-2-2 5-5-5-5z"/>',down:'<path d="M5 9l7 7 7-7-2-2-5 5-5-5z"/>',
   ccw:'<path d="M12 5a7 7 0 1 1-6.6 9.3l2.8-1A4 4 0 1 0 12 8v3L6.5 6.5 12 2z"/>',
   cw:'<path d="M12 5a7 7 0 1 0 6.6 9.3l-2.8-1A4 4 0 1 1 12 8v3l5.5-4.5L12 2z"/>',
@@ -505,16 +521,16 @@ function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代�
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
   room=r;players={};myReady=false;lmsg('正在連線至對戰伺服器…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
-    state:ok=>{if(ok){mq.sub(PFX+room);send({t:'join',n:me.name});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
+    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',n:me.name});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
       else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
-    msg:onMsg,err:lmsg})}
+    msg:(t,s,raw)=>t===PFX+room+'/v'?onCam(raw):onMsg(t,s),err:lmsg})}
 function clearMatch(){OPS.forEach(o=>o.el.f.remove());OP={};OPS=[];roster=[];alive=new Set();lastAtkBy=null;target=null;myPlace=0}
-function leave(){if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);phase='lobby';players={};clearMatch();$('over').hidden=true;show('lobby');lmsg('')}
+function leave(){if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);phase='lobby';players={};for(const id in CAM)if(id!==me.id)camDrop(id);clearMatch();$('over').hidden=true;show('lobby');lmsg('')}
 function updateWait(){const ids=allIds(),box=$('slots');$('code').innerHTML=[...room].map(d=>'<b>'+d+'</b>').join('');box.innerHTML='';
   for(let i=0;i<MAXP;i++){const id=ids[i],d=document.createElement('div');
     if(!id){d.className='slot empty';d.innerHTML='<div class="av">?</div><div class="nm">等待玩家加入</div><div class="dots"><i></i><i></i><i></i></div>';box.appendChild(d);continue}
     const p=id===me.id?{name:me.name,ready:myReady}:players[id];d.className='slot'+(p.ready?' rdy':'');d.style.setProperty('--pc',PCOL[i]);
-    d.innerHTML='<div class="av"></div><div class="nm"></div><div class="tags"></div>';d.children[0].textContent=[...p.name][0]||'?';d.children[1].textContent=p.name;
+    d.innerHTML='<div class="av"></div><div class="nm"></div><div class="tags"></div>';setAv(d.children[0],id,[...p.name][0]||'?');d.children[1].textContent=p.name;
     let t='';if(i===0)t+='<span class="tag host">'+svg('crown')+'HOST</span>';if(id===me.id)t+='<span class="tag you">YOU</span>';
     t+=p.ready?'<span class="tag rd">'+svg('check')+'READY</span>':'<span class="tag">WAITING</span>';d.children[2].innerHTML=t;box.appendChild(d)}
   const n=ids.length,rd=ids.filter(id=>id===me.id?myReady:players[id].ready).length;
@@ -529,7 +545,7 @@ function tryStart(){const ids=allIds();if(phase==='wait'&&ids.length>=2&&ids[0]=
 function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof m.f!=='string'||m.f===me.id)return;const f=m.f,o=OP[f];
   switch(m.t){
     case'join':if(!players[f]){if(Object.keys(players).length+1>=MAXP){send({t:'full',to:f});break}}
-      players[f]={name:String(m.n||'玩家').slice(0,8),ready:!!m.rd};
+      camKick();players[f]={name:String(m.n||'玩家').slice(0,8),ready:!!m.rd};
       if(m.cfg&&allIds()[0]===f)CFG=okCfg(m.cfg);
       if(!m.r)send({t:'join',n:me.name,r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,cfg:allIds()[0]===me.id?CFG:undefined});
       else if(m.ing&&phase==='wait')$('wst').textContent='房間正在對戰中，下一局就能加入';
@@ -553,7 +569,7 @@ function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof 
         if(by===me.id){pop([['kod','K.O.!'],['atk','擊倒 '+o.name]]);SFX.ko();vib([20,30,20])}}break;
     case'end':if(MC.mode==='ko'&&['play','tup','count'].includes(phase))finishKO(m.kos);break;
     case'dead':if(o&&alive.has(f)){const by=typeof m.by==='string'&&roster.includes(m.by)?m.by:null;if(by){KOS[by]=(KOS[by]||0)+1;if(by===me.id){pop([['kod','K.O.!'],['atk','擊倒 '+o.name]]);SFX.ko()}}}oppOut(f);break;
-    case'bye':delete players[f];oppOut(f,1);if(phase==='wait'){updateWait();tryStart()}break}}
+    case'bye':delete players[f];camDrop(f);oppOut(f,1);if(phase==='wait'){updateWait();tryStart()}break}}
 function oppOut(f,left){const o=OP[f];if(!o||!alive.has(f))return;alive.delete(f);o.dead=true;if(left)o.left=true;o.place=alive.size+1;o.el.ko.classList.add('on');
   o.el.ko.firstChild.textContent=left&&MC.mode==='ko'?'LEFT':'K.O.';o.el.ko.lastChild.textContent=MC.mode==='ko'?'離開對戰':'第 '+o.place+' 名';
   if(lastAtkBy===f)lastAtkBy=null;if(target===f)target=null;checkEnd()}
@@ -561,7 +577,7 @@ function mkOpp(id,i){const f=document.createElement('div');f.className='frame op
   f.innerHTML='<div class="col ox"><div class="lab">HOLD</div><canvas class="oh"></canvas><div class="kob"><div class="lab">KO</div><b class="ok1">0</b></div><div class="lab sm">LINES<br>SENT</div><div class="num os1">0</div><div class="qs"><i>?</i><i>?</i><i>?</i></div></div>'+
     '<div class="ocore"><div class="oname"><i></i><span></span></div><div class="well ob"><canvas class="oc"></canvas><div class="ko"><b>K.O.</b><small></small></div><div class="tgt"></div></div><div class="osent">SENT <b class="os2">0</b><span> · KO <b class="ok2">0</b></span></div></div>'+
     '<div class="meter ox"><div class="og"></div></div><div class="col ox"><div class="lab">NEXT</div><canvas class="on"></canvas></div>';
-  const q=c=>f.querySelector(c),name=nameOf(id);q('.oname span').textContent=name;
+  const q=c=>f.querySelector(c),name=nameOf(id);q('.oname span').textContent=name;if(roster.length>2)setAv(q('.oname i'),id,'');
   return{id,name,s:'0'.repeat(W*H),h:-1,q:'',a:0,p:0,g:'',dead:false,place:0,m:{},
     el:{f,ok1:q('.ok1'),ok2:q('.ok2'),cv:q('.oc'),box:q('.ob'),hold:q('.oh'),next:q('.on'),s1:q('.os1'),s2:q('.os2'),garb:q('.og'),meter:q('.meter'),ko:q('.ko')}}}
 function begin(seed,ids,cfg){clearMatch();MC=okCfg(cfg);KOS={};clearTimeout(endT);$('game').classList.toggle('mko',MC.mode==='ko');document.body.classList.toggle('mko',MC.mode==='ko');{const d=$('meBox').querySelector('.res');if(d)d.remove()}roster=[...new Set(ids)].sort();alive=new Set(roster);
@@ -572,8 +588,8 @@ function begin(seed,ids,cfg){clearMatch();MC=okCfg(cfg);KOS={};clearTimeout(endT
      gT:0,lT:0,mv:0,el:0,dirty:1,ls:0,dead:false,lastRot:false,deaths:0,rsp:0};
   FX.p=[];FX.rows=[];FX.trails=[];FX.locks=[];$('fMe').classList.remove('danger');
   const mi=roster.indexOf(me.id);$('fMe').style.setProperty('--pc',PCOL[mi]);document.querySelector('.plate.me').style.setProperty('--pc',PCOL[mi]);
-  $('hMe').textContent=me.name;$('hAv').textContent=[...me.name][0]||'?';$('hAv').style.setProperty('--pc',PCOL[mi]);
-  {const one=OPS.length===1,oa=$('oAv');oa.hidden=!one;if(one){oa.textContent=[...OPS[0].name][0]||'?';oa.style.setProperty('--pc',PCOL[roster.indexOf(OPS[0].id)])}}setT('tm',clock(MC.mode==='ko'?MC.dur*1000:0));layout();
+  $('hMe').textContent=me.name;setAv($('hAv'),me.id,[...me.name][0]||'?');camKick();$('hAv').style.setProperty('--pc',PCOL[mi]);
+  {const one=OPS.length===1,oa=$('oAv');oa.hidden=!one;if(one){setAv(oa,OPS[0].id,[...OPS[0].name][0]||'?');oa.style.setProperty('--pc',PCOL[roster.indexOf(OPS[0].id)])}}setT('tm',clock(MC.mode==='ko'?MC.dur*1000:0));layout();
   let n=4;const cd=$('cd'),showCd=(t,c)=>{cd.innerHTML='<span'+(c?' class="s"':'')+'>'+t+'</span>'};showCd('READY?',1);ac();SFX.count();clearInterval(cdT);
   cdT=setInterval(()=>{n--;if(n>0){showCd(n);SFX.count()}
     else{clearInterval(cdT);showCd('GO!');SFX.go();setTimeout(()=>{if(cd.textContent==='GO!')cd.innerHTML=''},700);
@@ -722,6 +738,99 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-(lastT||t));
     t.style.cssText='left:'+((i*10+Math.random()*7)%96)+'%;--s:'+(16+Math.random()*14)+'px;--d:'+(16+Math.random()*12)+'s;--dl:'+(-Math.random()*26)+'s;--rot:'+(Math.random()<.5?-1:1);
     t.style.gridTemplateColumns='repeat('+sh[0].length+',var(--s))';
     sh.flat().forEach(v=>{const c=document.createElement('i');if(v)c.style.background=BASE[k+1];else c.style.visibility='hidden';t.appendChild(c)});d.appendChild(t)}})();
+
+// ===== 鏡頭頭像：MediaPipe 人臉偵測 → 自動置中裁切 → 40px JPEG 二進位傳送 =====
+// 流量控制：獨立 topic「<房間>/v」、二進位 payload（不用 base64）、40×40 JPEG、品質階梯讓單張 ≤ 約 1.3KB、
+// 畫面沒明顯變化就不傳（每 4 秒保活一張）、對戰中降到約 1.3 張/秒、房內沒別人就不傳。
+const CAM_PX=40,CAM_LOC=64,CAM_MAXB=1300,CAM_Q=[.55,.4,.3],CAM_IV_PLAY=750,CAM_IV_IDLE=450,CAM_KEEP=4000,CAM_DIFF=6,CAM_STALE=9000;
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
+  MP_MODEL='https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
+const CAM={},CAMS={on:LS('tb-cam')!=='0',ok:0,busy:0,v:null,stream:null,det:null,detTry:0,err:0,box:null,seen:0,face:false,t0:0,ct:-1,sendT:0,sig:null,msg:''};
+const mkCv=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
+const cvLoc=mkCv(CAM_LOC),cvSnd=mkCv(CAM_PX),cvSig=mkCv(8),gSig=cvSig.getContext('2d',{willReadFrequently:true});
+const camTopic=()=>PFX+room+'/v';
+function camLive(id){if(id===me.id)return CAMS.on&&CAMS.ok&&CAM[me.id];const c=CAM[id];return c&&performance.now()-c.t<CAM_STALE?c:null}
+function paintAv(el,id){const c=camLive(id);
+  if(c){if(!el.classList.contains('cam')){el.classList.add('cam');el.textContent=''}el.style.backgroundImage='url("'+c.src+'")'}
+  else if(el.classList.contains('cam')){el.classList.remove('cam');el.style.backgroundImage='';if(el.dataset.ic)el.innerHTML=svg(el.dataset.ic);else el.textContent=el.dataset.l||''}}
+function setAv(el,id,l,ic){el.dataset.av=id;el.dataset.l=l||'';el.dataset.ic=ic||'';el.classList.remove('cam');el.style.backgroundImage='';
+  if(ic)el.innerHTML=svg(ic);else el.textContent=l||'';paintAv(el,id)}
+function refreshAv(id){document.querySelectorAll('[data-av="'+id+'"]').forEach(el=>paintAv(el,id))}
+function camStat(){if(CAMS.msg)return CAMS.msg;if(!CAMS.on)return '關閉：只顯示名字縮寫。開啟後，同房玩家會看到你的臉部小圖（40px）';
+  if(!CAMS.ok)return '等待鏡頭授權…';if(CAMS.det)return CAMS.face?'已偵測到人臉，自動置中':'找不到人臉，顯示畫面中央';
+  return '鏡頭已開啟'+(CAMS.detTry&&!CAMS.det?'（人臉偵測載入中…）':'')}
+function camUI(){const on=CAMS.on;$('bCamL').classList.toggle('on',on);$('bCamL').setAttribute('aria-checked',on?'true':'false');
+  $('bCamW').innerHTML=svg(on?'cam':'camoff')+(on?'鏡頭頭像：開':'鏡頭頭像：關');
+  $('bCam').innerHTML='<svg viewBox="0 0 24 24">'+IC[on?'cam':'camoff']+'</svg>';
+  $('camSt').textContent=camStat();refreshAv(me.id)}
+function camVideo(){if(!CAMS.v){const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;
+  v.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none;z-index:-1';document.body.appendChild(v);CAMS.v=v}return CAMS.v}
+async function loadDet(){if(CAMS.det||CAMS.detTry)return;CAMS.detTry=1;
+  try{const m=await import(MP+'/vision_bundle.mjs'),fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm'),
+      opt=d=>({baseOptions:{modelAssetPath:MP_MODEL,delegate:d},runningMode:'VIDEO',minDetectionConfidence:.5});
+    try{CAMS.det=await m.FaceDetector.createFromOptions(fs,opt('GPU'))}catch(e){CAMS.det=await m.FaceDetector.createFromOptions(fs,opt('CPU'))}
+    CAMS.err=0;CAMS.msg=''}
+  catch(e){CAMS.det=null;CAMS.msg='臉部偵測載入失敗，改用畫面中央裁切'}
+  camUI()}
+async function camStart(){if(CAMS.busy||CAMS.ok)return;CAMS.busy=1;CAMS.msg='';camUI();
+  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw{name:'NoAPI'};
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:15,max:20}},audio:false});
+    if(!CAMS.on){st.getTracks().forEach(t=>t.stop());return}
+    CAMS.stream=st;const v=camVideo();v.srcObject=st;try{await v.play()}catch(e){}
+    CAMS.ok=1;CAMS.t0=0;CAMS.sendT=0;CAMS.sig=null;loadDet()}
+  catch(e){CAMS.on=false;const n=e&&e.name;
+    if(n==='NotAllowedError'||n==='SecurityError'){SS('tb-cam','0');CAMS.msg='沒有鏡頭權限，請到瀏覽器／系統設定允許後再開啟'}
+    else if(n==='NotFoundError'||n==='OverconstrainedError')CAMS.msg='找不到可用的鏡頭';
+    else if(n==='NoAPI')CAMS.msg='此環境不支援鏡頭（需要 https）';else CAMS.msg='無法開啟鏡頭';
+    toast(CAMS.msg,2500)}
+  finally{CAMS.busy=0;camUI()}}
+function camAnnounceOff(){if(!mq||phase==='lobby')return;const idb=enc(me.id),o=new Uint8Array(2+idb.length);o[0]=0;o[1]=idb.length;o.set(idb,2);mq.pubb(camTopic(),o)}
+function camStop(){CAMS.ok=0;if(CAMS.stream){CAMS.stream.getTracks().forEach(t=>t.stop());CAMS.stream=null}if(CAMS.v)CAMS.v.srcObject=null;
+  CAMS.box=null;CAMS.face=false;delete CAM[me.id];refreshAv(me.id);camAnnounceOff()}
+function camSet(on){CAMS.on=on;SS('tb-cam',on?'1':'0');CAMS.msg='';if(on)camStart();else camStop();camUI()}
+const camKick=()=>{CAMS.sig=null;CAMS.sendT=0};
+function camDrop(id){const c=CAM[id];if(c&&c.rev)setTimeout(()=>URL.revokeObjectURL(c.src),2000);delete CAM[id];refreshAv(id)}
+function camTick(){
+  if(!CAMS.ok||document.hidden)return;const v=CAMS.v;if(!v||v.readyState<2||!v.videoWidth)return;
+  const now=performance.now();if(now-CAMS.t0<(phase==='play'?200:110))return;CAMS.t0=now;
+  const vw=v.videoWidth,vh=v.videoHeight,full=Math.min(vw,vh);let tg=null;
+  if(CAMS.det&&v.currentTime!==CAMS.ct){CAMS.ct=v.currentTime;
+    try{let best=null;for(const d of CAMS.det.detectForVideo(v,now).detections){const b=d.boundingBox;if(b&&(!best||b.width*b.height>best.width*best.height))best=b}
+      if(best){tg={x:best.originX+best.width/2,y:best.originY+best.height*.45,s:Math.max(best.width,best.height)*1.9};CAMS.seen=now}CAMS.err=0}
+    catch(e){if(++CAMS.err>3){CAMS.det=null;CAMS.msg='臉部偵測失敗，改用畫面中央裁切';camUI()}}}
+  const B=CAMS.box||(CAMS.box={x:vw/2,y:vh/2,s:full}),face=!!CAMS.det&&now-CAMS.seen<1500;
+  if(tg){B.x+=(tg.x-B.x)*.4;B.y+=(tg.y-B.y)*.4;B.s+=(tg.s-B.s)*.3}
+  else if(!face){B.x+=(vw/2-B.x)*.1;B.y+=(vh/2-B.y)*.1;B.s+=(full-B.s)*.1}
+  if(face!==CAMS.face){CAMS.face=face;camUI()}
+  const s=Math.max(Math.min(40,full),Math.min(full,B.s)),sx=Math.max(0,Math.min(vw-s,B.x-s/2)),sy=Math.max(0,Math.min(vh-s,B.y-s/2));
+  // 自己的預覽：64px、鏡像（像照鏡子）
+  const g=cvLoc.getContext('2d');g.save();g.translate(CAM_LOC,0);g.scale(-1,1);g.drawImage(v,sx,sy,s,s,0,0,CAM_LOC,CAM_LOC);g.restore();
+  CAM[me.id]={src:cvLoc.toDataURL('image/jpeg',.7),t:now};refreshAv(me.id);
+  camSend(now,v,sx,sy,s)}
+function camSend(now,v,sx,sy,s){
+  if(!mq||phase==='lobby'||!Object.keys(players).length||now-CAMS.sendT<(phase==='play'?CAM_IV_PLAY:CAM_IV_IDLE))return;
+  cvSnd.getContext('2d').drawImage(v,sx,sy,s,s,0,0,CAM_PX,CAM_PX);   // 傳出去的不鏡像（對手看到的是真實方向）
+  gSig.drawImage(cvSnd,0,0,8,8);const d=gSig.getImageData(0,0,8,8).data;
+  if(CAMS.sig&&now-CAMS.sendT<CAM_KEEP){let df=0;for(let i=0;i<d.length;i+=4)df+=Math.abs(d[i]-CAMS.sig[i])+Math.abs(d[i+1]-CAMS.sig[i+1])+Math.abs(d[i+2]-CAMS.sig[i+2]);if(df/192<CAM_DIFF)return}
+  let u;for(const q of CAM_Q){u=cvSnd.toDataURL('image/jpeg',q);if((u.length-23)*.75<=CAM_MAXB)break}
+  const bin=atob(u.slice(u.indexOf(',')+1)),idb=enc(me.id),out=new Uint8Array(2+idb.length+bin.length);
+  out[0]=1;out[1]=idb.length;out.set(idb,2);for(let i=0;i<bin.length;i++)out[2+idb.length+i]=bin.charCodeAt(i);
+  CAMS.sig=d;CAMS.sendT=now;mq.pubb(camTopic(),out)}
+function onCam(u){if(!u||u.length<3||u.length>4200)return;const ty=u[0],il=u[1];if(il<1||il>16||u.length<2+il)return;
+  const id=dec(u.slice(2,2+il));if(id===me.id||!(players[id]||OP[id]))return;
+  if(ty===0){camDrop(id);return}
+  const j=u.slice(2+il);if(ty!==1||j.length<100||j[0]!==0xFF||j[1]!==0xD8)return;   // 只收 JPEG
+  const c=CAM[id],now=performance.now();if(c&&now-c.t<120)return;
+  if(c&&c.rev)setTimeout(()=>URL.revokeObjectURL(c.src),2000);
+  CAM[id]={src:URL.createObjectURL(new Blob([j],{type:'image/jpeg'})),t:now,rev:1};refreshAv(id)}
+setInterval(camTick,100);
+setInterval(()=>{const n=performance.now();for(const id in CAM)if(id!==me.id&&n-CAM[id].t>=CAM_STALE)camDrop(id)},2000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CAMS.on&&CAMS.ok&&CAMS.stream){const t=CAMS.stream.getVideoTracks()[0];if(!t||t.readyState==='ended'){camStop();camStart()}}});
+$('bCamL').onclick=$('bCamW').onclick=$('bCam').onclick=()=>{if(!CAMS.busy)camSet(!CAMS.on)};
+setAv($('camPrev'),me.id,'','cam');camUI();
+// 預設開啟，但等到第一次點擊／按鍵才跳權限詢問（避免載入頁面就彈窗）
+{const evs=['pointerdown','keydown'],go=e=>{if(e.target&&e.target.closest&&e.target.closest('#bCamL,#bCamW,#bCam'))return;evs.forEach(t=>window.removeEventListener(t,go,true));if(CAMS.on&&!CAMS.ok&&!CAMS.busy)camStart()};
+  evs.forEach(t=>window.addEventListener(t,go,true))}
 
 // ===== 介面事件 =====
 $('name').value=LS('tb-name')||'';{const u=fixUrl(LS('tb-url'));$('url').value=u===DEF_URL?'':u;SS('tb-url',u)}
