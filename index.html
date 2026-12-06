@@ -580,6 +580,8 @@ body.ingame #sbar{display:none!important}
 .cbp:active{transform:translateY(4px);box-shadow:inset 0 2px 0 #fff3b8,0 1px 0 #a85600}
 .cbs{background:linear-gradient(#6c7480,#4a515c);color:#eef1f5;font-size:17px;padding:11px;box-shadow:inset 0 2px 0 #9aa2ae,0 5px 0 #262a31}
 .cbnb{display:inline-block;background:linear-gradient(#ffe066,#ff9f1a);color:#4a2600;border-radius:999px;padding:3px 14px;box-shadow:0 3px 0 #a85600}
+.tkt .rm{white-space:normal!important}
+.sitem .rm{font-size:12px;line-height:1.2;color:#c2561a;margin:-2px 0 4px;white-space:nowrap}
 .cbrw{margin-top:8px;color:#ffd21f;font-size:18px;-webkit-text-stroke:3px #3a1d00;paint-order:stroke fill}
 </style>
 </head>
@@ -1000,7 +1002,7 @@ function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代�
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS('tb-name',me.name);SS('tb-url',url);
   room=r;players={};myReady=false;myJT=Date.now();CFG={...CFG,mode:(MODES[LMI].k==='mara'||MODES[LMI].k==='cube')?'surv':MODES[LMI].k};lmsg('正在連線至對戰伺服器…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
-    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:EQ.deco,n:me.name,lv:myLv(),jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
+    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:(chkLook(),EQ.deco),sk:skShow(),n:me.name,lv:myLv(),jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}$('wst').textContent='';lmsg('');updateWait()}
       else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
     msg:(t,s,raw)=>t===PFX+room+'/v'?onCam(raw):onMsg(t,s),err:lmsg})}
 function clearMatch(){OPS.forEach(o=>o.el.f.remove());OP={};OPS=[];roster=[];alive=new Set();lastAtkBy=null;target=null;myPlace=0}
@@ -1027,9 +1029,9 @@ function tryStart(){const ids=allIds();if(phase==='wait'&&ids.length>=2&&ids[0]=
 function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof m.f!=='string'||m.f===me.id)return;const f=m.f,o=OP[f];
   switch(m.t){
     case'join':if(!players[f]){if(Object.keys(players).length+1>=MAXP){send({t:'full',to:f});break}}
-      camKick();players[f]={deco:DECOS.some(d=>d.k===m.dc)?m.dc:'',name:String(m.n||'玩家').slice(0,8),lv:Math.max(1,Math.min(LV_MAX,m.lv|0)),ready:!!m.rd,jt:Number.isFinite(+m.jt)&&+m.jt>0?+m.jt:Date.now()};
+      camKick();players[f]={skin:SKINS_ALL.some(b=>b.k===m.sk)?m.sk:'',deco:DECOS.some(d=>d.k===m.dc)?m.dc:'',name:String(m.n||'玩家').slice(0,8),lv:Math.max(1,Math.min(LV_MAX,m.lv|0)),ready:!!m.rd,jt:Number.isFinite(+m.jt)&&+m.jt>0?+m.jt:Date.now()};
       if(m.cfg&&hostId()===f){const old=CFG.mode;CFG=okCfg(m.cfg);if(CFG.mode==='mara')CFG.mode='surv';if(old!==CFG.mode&&phase==='wait')toast('這個房間是「'+MN[CFG.mode]+'」模式',2600)}
-      if(!m.r)send({t:'join',dc:EQ.deco,n:me.name,lv:myLv(),r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,jt:myJT,cfg:CFG});
+      if(!m.r)send({t:'join',dc:(chkLook(),EQ.deco),sk:skShow(),n:me.name,lv:myLv(),r:1,rd:myReady,ing:phase!=='wait'&&phase!=='lobby'?1:0,jt:myJT,cfg:CFG});
       else if(m.ing&&phase==='wait')$('wst').textContent='房間正在對戰中，下一局就能加入';
       if(phase==='wait')updateWait();break;
     case'full':if(m.to===me.id){leave();lmsg('這個房間已滿 4 人，換個代碼吧')}break;
@@ -1174,6 +1176,46 @@ function spr(k,s,sk){sk=sk||SKIN;const key=sk+'_'+k+'_'+s+'_'+DPR;if(SPR[key])re
     g.strokeStyle='rgba(255,255,255,.38)';g.lineWidth=s*.14;g.beginPath();for(let x=-s;x<2*s;x+=s*.36){g.moveTo(x,s);g.lineTo(x+s,0)}g.stroke();
     const gd=g.createLinearGradient(0,0,0,s);gd.addColorStop(0,'rgba(255,255,255,.45)');gd.addColorStop(.5,'rgba(255,255,255,0)');gd.addColorStop(1,'rgba(0,0,0,.18)');g.fillStyle=gd;g.fillRect(0,0,s,s);g.restore();
     rr(g,.5,.5,s-1,s-1,s*.2);g.lineWidth=Math.max(1,s*.05);g.strokeStyle=p[2];g.stroke()}
+  else if(sk==='wood'){    // 木頭積木：木框＋彩漆面
+    const r=s*.14,gd=g.createLinearGradient(0,0,s,s);gd.addColorStop(0,'#efc38a');gd.addColorStop(1,'#b97a3a');rr(g,.5,.5,s-1,s-1,r);g.fillStyle=gd;g.fill();
+    g.save();rr(g,.5,.5,s-1,s-1,r);g.clip();g.strokeStyle='rgba(110,60,15,.28)';g.lineWidth=Math.max(1,s*.035);for(let y=s*.12;y<s;y+=s*.17){g.beginPath();g.moveTo(0,y);g.bezierCurveTo(s*.3,y-s*.05,s*.6,y+s*.05,s,y);g.stroke()}g.restore();
+    const m=s*.2;rr(g,m,m,s-2*m,s-2*m,s*.08);g.fillStyle=p[0];g.fill();g.fillStyle='rgba(255,255,255,.35)';g.fillRect(m+1,m+1,s-2*m-2,Math.max(1,s*.08));
+    g.strokeStyle='rgba(70,35,5,.55)';g.lineWidth=1;rr(g,.5,.5,s-1,s-1,r);g.stroke()}
+  else if(sk==='ice'){     // 冰塊：半透明冰面＋反光
+    const gd=g.createLinearGradient(0,0,s,s);gd.addColorStop(0,'#f2fbff');gd.addColorStop(1,'#a9dcf5');rr(g,.5,.5,s-1,s-1,s*.16);g.fillStyle=gd;g.fill();
+    g.globalAlpha=.55;g.fillStyle=p[0];rr(g,.5,.5,s-1,s-1,s*.16);g.fill();g.globalAlpha=1;
+    g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=Math.max(1,s*.07);rr(g,s*.08,s*.08,s*.84,s*.84,s*.12);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.8)';g.lineWidth=Math.max(1,s*.09);g.lineCap='round';g.beginPath();g.moveTo(s*.24,s*.52);g.lineTo(s*.52,s*.24);g.stroke();g.lineWidth=Math.max(1,s*.05);g.beginPath();g.moveTo(s*.3,s*.7);g.lineTo(s*.7,s*.3);g.stroke();
+    g.strokeStyle='rgba(20,80,130,.5)';g.lineWidth=1;rr(g,.5,.5,s-1,s-1,s*.16);g.stroke()}
+  else if(sk==='metal'){   // 金屬：拉絲鋼板＋鉚釘＋彩色嵌板
+    const gd=g.createLinearGradient(0,0,0,s);gd.addColorStop(0,'#e4e8ee');gd.addColorStop(.5,'#9aa2ad');gd.addColorStop(1,'#656d78');g.fillStyle=gd;g.fillRect(0,0,s,s);
+    g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=1;for(let y=2;y<s;y+=3){g.beginPath();g.moveTo(0,y);g.lineTo(s,y);g.stroke()}
+    const m=s*.2;g.fillStyle=p[0];g.fillRect(m,m,s-2*m,s-2*m);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(m,m,s-2*m,s*.07);g.fillStyle='rgba(0,0,0,.28)';g.fillRect(m,s-m-s*.07,s-2*m,s*.07);
+    const rv=Math.max(1,s*.05);[[.1,.1],[.9,.1],[.1,.9],[.9,.9]].forEach(([x,y])=>{g.fillStyle='#3d434b';g.beginPath();g.arc(s*x,s*y,rv,0,7);g.fill()});
+    g.strokeStyle='rgba(0,0,0,.5)';g.lineWidth=1;g.strokeRect(.5,.5,s-1,s-1)}
+  else if(sk==='lava'){    // 岩漿：暗色岩面＋發光裂縫
+    g.fillStyle='#22100c';g.fillRect(0,0,s,s);g.globalAlpha=.25;g.fillStyle=p[2];g.fillRect(0,0,s,s);g.globalAlpha=1;
+    g.shadowColor=p[0];g.shadowBlur=s*.35;g.strokeStyle=p[1];g.lineWidth=Math.max(1.2,s*.09);g.lineCap='round';g.lineJoin='round';
+    g.beginPath();g.moveTo(s*.08,s*.34);g.lineTo(s*.38,s*.46);g.lineTo(s*.5,s*.22);g.lineTo(s*.74,s*.4);g.lineTo(s*.92,s*.3);g.moveTo(s*.38,s*.46);g.lineTo(s*.3,s*.8);g.lineTo(s*.58,s*.92);g.moveTo(s*.74,s*.4);g.lineTo(s*.66,s*.7);g.stroke();
+    g.shadowBlur=0;g.strokeStyle='rgba(0,0,0,.6)';g.lineWidth=1;g.strokeRect(.5,.5,s-1,s-1)}
+  else if(sk==='star'){    // 星空：深藍夜空＋星點＋四角閃光
+    const gd=g.createLinearGradient(0,0,s,s);gd.addColorStop(0,'#141a45');gd.addColorStop(1,'#2a1f63');g.fillStyle=gd;g.fillRect(0,0,s,s);
+    g.globalAlpha=.32;g.fillStyle=p[0];g.fillRect(0,0,s,s);g.globalAlpha=.9;g.fillStyle='#fff';
+    [[.18,.2,.05],[.45,.55,.04],[.85,.62,.05],[.25,.82,.035],[.62,.88,.03]].forEach(([x,y,r])=>{g.beginPath();g.arc(s*x,s*y,Math.max(.6,s*r),0,7);g.fill()});g.globalAlpha=1;
+    const cx=s*.7,cy=s*.35,l=s*.16,w=s*.03;g.beginPath();g.moveTo(cx,cy-l);g.lineTo(cx+w,cy-w);g.lineTo(cx+l,cy);g.lineTo(cx+w,cy+w);g.lineTo(cx,cy+l);g.lineTo(cx-w,cy+w);g.lineTo(cx-l,cy);g.lineTo(cx-w,cy-w);g.closePath();g.fill();
+    g.strokeStyle=p[1];g.lineWidth=Math.max(1,s*.07);g.strokeRect(s*.035,s*.035,s*.93,s*.93)}
+  else if(sk==='rainbow'){ // 彩虹漸層：斜向色相漸變（每種方塊起始色相不同）
+    const h=(k*47)%360,gd=g.createLinearGradient(0,0,s,s);for(let i=0;i<=4;i++)gd.addColorStop(i/4,'hsl('+((h+i*55)%360)+',95%,60%)');
+    rr(g,.5,.5,s-1,s-1,s*.18);g.fillStyle=gd;g.fill();
+    const gl=g.createLinearGradient(0,0,0,s);gl.addColorStop(0,'rgba(255,255,255,.5)');gl.addColorStop(.5,'rgba(255,255,255,0)');gl.addColorStop(1,'rgba(0,0,0,.22)');rr(g,.5,.5,s-1,s-1,s*.18);g.fillStyle=gl;g.fill();
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1,s*.05);rr(g,s*.06,s*.06,s*.88,s*.88,s*.14);g.stroke();
+    g.strokeStyle='rgba(0,0,0,.4)';g.lineWidth=1;rr(g,.5,.5,s-1,s-1,s*.18);g.stroke()}
+  else if(sk==='gold'){    // 黃金：金色斜角框＋彩色寶石嵌面
+    const gd=g.createLinearGradient(0,0,s,s);gd.addColorStop(0,'#fff3b0');gd.addColorStop(.45,'#f5c32c');gd.addColorStop(1,'#9c6508');g.fillStyle=gd;g.fillRect(0,0,s,s);
+    const m=s*.27;g.fillStyle=p[0];g.fillRect(m,m,s-2*m,s-2*m);g.strokeStyle='rgba(120,70,0,.7)';g.lineWidth=Math.max(1,s*.05);g.strokeRect(m,m,s-2*m,s-2*m);
+    g.fillStyle='rgba(255,255,255,.5)';g.fillRect(m+1,m+1,s-2*m-2,Math.max(1,s*.06));
+    g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=Math.max(1,s*.07);g.lineCap='round';g.beginPath();g.moveTo(s*.12,s*.3);g.lineTo(s*.3,s*.12);g.stroke();
+    g.strokeStyle='rgba(90,50,0,.6)';g.lineWidth=1;g.strokeRect(.5,.5,s-1,s-1)}
   else if(sk==='xmas'){    // 聖誕禮盒：緞帶十字＋金色結
     const b=Math.max(1,s*.12);g.fillStyle=p[0];g.fillRect(0,0,s,s);tri(p[1],[0,0,s,0,s-b,b,b,b]);tri(p[2],[0,s,b,s-b,s-b,s-b,s,s]);
     g.fillStyle='rgba(255,255,255,.92)';g.fillRect(s*.4,0,s*.2,s);g.fillRect(0,s*.4,s,s*.2);g.fillStyle='#ffd21f';g.beginPath();g.arc(s/2,s/2,s*.12,0,7);g.fill();
@@ -1251,8 +1293,8 @@ function draw(){const s=CELL;let g=ctx(cMe);grid(g,s);
   else{setT('hOp',OPS.length===1?'Lv.'+OPS[0].lv+' '+OPS[0].name:md==='ko'?'KO BATTLE':md==='spr'?'SPRINT 40L':'ALIVE '+alive.size+' / '+roster.length);
     setT('hOpS',OPS.length===1?(md==='spr'?'LINES '+Math.min(SPR_N,OPS[0].l)+' / '+SPR_N:'KO '+(KOS[OPS[0].id]||0)+' · SENT '+OPS[0].a):md==='ko'?'限時 KO 戰':md==='spr'?'衝刺 40 行':'生存戰')}
   const tg=phase==='play'&&isBat()?pickTarget():null,o2=OC;
-  for(const o of OPS){g=ctx(o.el.cv);grid(g,o2);
-    for(let i=0;i<W*H;i++){const v=+o.s[i];if(v)blk(g,v,(i%W)*o2,Math.floor(i/W)*o2,o2,o.dead?.35:1)}
+  for(const o of OPS){g=ctx(o.el.cv);grid(g,o2);const osk=(players[o.id]&&players[o.id].skin)||undefined;
+    for(let i=0;i<W*H;i++){const v=+o.s[i];if(v)blk(g,v,(i%W)*o2,Math.floor(i/W)*o2,o2,o.dead?.35:1,osk)}
     if(!o.dead)gPrev(g,[...o.g],o2);
     {const ov=String(md==='spr'?Math.min(SPR_N,o.l):o.a);oT(o,'s1',o.el.s1,ov);oT(o,'s2',o.el.s2,ov)}{const kv=String(KOS[o.id]||0);if(o.m.k1!==kv){const first=o.m.k1===undefined;oT(o,'k1',o.el.ok1,kv);if(!first)reflow(o.el.ok1,'bump')}}oT(o,'k2',o.el.ok2,String(KOS[o.id]||0));
     const it=o.id===tg&&OPS.length>1;if(o.m.tg!==it){o.m.tg=it;o.el.f.classList.toggle('is-tgt',it)}
@@ -1500,7 +1542,7 @@ const SEASON=(()=>{const S=new Set,d=new Date();if(d.getMonth()===11)S.add('xmas
   return S})();
 const BGS_ALL=[{k:'xmas',n:'聖誕節',p:0,s:'xmas'},{k:'cny',n:'過年',p:0,s:'cny'},{k:'moon',n:'中秋',p:0,s:'moon'},{k:'sunny',n:'暖陽',p:0},{k:'ocean',n:'海洋',p:120},{k:'forest',n:'森林',p:180},{k:'sakura',n:'櫻花',p:250,lv:5},{k:'candy',n:'糖果條紋',p:320,lv:8},{k:'night',n:'星空',p:400,lv:12}];
 const BGS=BGS_ALL.filter(b=>!b.s||SEASON.has(b.s));
-const SKINS_ALL=[{k:'xmas',n:'聖誕禮盒',p:0,s:'xmas'},{k:'cny',n:'紅包',p:0,s:'cny'},{k:'moon',n:'月餅',p:0,s:'moon'},{k:'classic',n:'經典',p:0},{k:'jelly',n:'果凍',p:150},{k:'pixel',n:'像素',p:200,lv:3},{k:'candy',n:'糖果',p:280,lv:6},{k:'neon',n:'霓虹',p:350,lv:10},{k:'gem',n:'寶石',p:450,lv:15}];
+const SKINS_ALL=[{k:'xmas',n:'聖誕禮盒',p:0,s:'xmas'},{k:'cny',n:'紅包',p:0,s:'cny'},{k:'moon',n:'月餅',p:0,s:'moon'},{k:'classic',n:'經典',p:0},{k:'jelly',n:'果凍',p:150},{k:'pixel',n:'像素',p:200,lv:3},{k:'wood',n:'木頭積木',p:200},{k:'candy',n:'糖果',p:280,lv:6},{k:'ice',n:'冰塊',p:300,lv:8},{k:'neon',n:'霓虹',p:350,lv:10},{k:'metal',n:'金屬',p:380,lv:12},{k:'lava',n:'岩漿',p:420,lv:13},{k:'gem',n:'寶石',p:450,lv:15},{k:'star',n:'星空',p:450,lv:15},{k:'rainbow',n:'彩虹漸層',p:500,lv:18},{k:'gold',n:'黃金',p:600,lv:20}];
 const SKINS=SKINS_ALL.filter(b=>!b.s||SEASON.has(b.s));
 /* ===== 頭像裝飾：只傳代號，各端自己疊圖。座標系：頭像左上=(20,45)，頭像 100×100 ===== */
 const DECOS=[{k:'none',n:'無裝飾',p:0},{k:'tpiece',n:'T 型方塊帽',p:80},{k:'horns',n:'小惡魔角',p:120},{k:'bunny',n:'方塊兔耳',p:120},{k:'shades',n:'像素墨鏡',p:150,lv:4},{k:'mustache',n:'大鬍子',p:150,lv:4},{k:'sprout',n:'頭頂小芽',p:150,lv:6},{k:'tower',n:'疊疊樂',p:180,lv:9},{k:'halo',n:'天使光環',p:200,lv:14}];
@@ -1524,8 +1566,15 @@ const DECOS=[{k:'none',n:'無裝飾',p:0},{k:'tpiece',n:'T 型方塊帽',p:80},{
 function decoOf(id){try{const k=id===me.id?EQ.deco:(players[id]&&players[id].deco)||'';return k&&k!=='none'?k:''}catch(e){return ''}}
 
 let OWN;try{OWN=new Set(JSON.parse(LS('tb-own')||'[]'))}catch(e){OWN=new Set()}
-const owns=(t,k)=>k==='classic'||k==='sunny'||k==='none'||OWN.has(t+':'+k)||(t==='bg'?BGS:t==='deco'?DECOS:SKINS).some(b=>b.k===k&&b.s);
+let BEXP;try{BEXP=JSON.parse(LS('tb-bgexp')||'{}')||{}}catch(e){BEXP={}}
+const WEEK=7*864e5,tList=t=>t==='bg'?BGS_ALL:t==='deco'?DECOS:[],tPaid=(t,k)=>{const b=tList(t).find(x=>x.k===k);return !!b&&!b.s&&b.p>0},ek=(t,k)=>t==='bg'?k:t+':'+k,tLeft=(t,k)=>Math.max(0,(BEXP[ek(t,k)]||0)-Date.now()),tSave=()=>SS('tb-bgexp',JSON.stringify(BEXP));
+let SKT=+LS('tb-skt')||0;const SKT_P=350,sktLeft=()=>Math.max(0,SKT-Date.now());
+{let ch=0;OWN.forEach(v=>{const[t,k]=v.split(':');if((t==='bg'||t==='deco')&&tPaid(t,k)&&!BEXP[ek(t,k)]){BEXP[ek(t,k)]=Date.now()+WEEK;ch=1}});if(ch)tSave()}
+const remStr=ms=>{const m=Math.ceil(ms/6e4),d=Math.floor(m/1440),h=Math.floor(m%1440/60);return d>=1?'剩 '+d+' 天'+(h?' '+h+' 小時':''):h>=1?'剩 '+h+' 小時':'剩 '+m+' 分鐘'};
+const owns=(t,k)=>k==='classic'||k==='sunny'||k==='none'||(OWN.has(t+':'+k)&&((t!=='bg'&&t!=='deco')||!tPaid(t,k)||tLeft(t,k)>0))||(t==='bg'?BGS:t==='deco'?DECOS:SKINS).some(b=>b.k===k&&b.s);
 const EQ={skin:LS('tb-skin')||'classic',bg:LS('tb-bg')||'sunny',deco:LS('tb-deco')||'none'};
+function chkLook(){if(!owns('bg',EQ.bg)){EQ.bg='sunny';SS('tb-bg','sunny')}if(!owns('deco',EQ.deco)){EQ.deco='none';SS('tb-deco','none')}}
+const skShow=()=>sktLeft()>0?EQ.skin:'';
 if(!owns('skin',EQ.skin))EQ.skin='classic';if(!owns('bg',EQ.bg))EQ.bg='sunny';if(!DECOS.some(d=>d.k===EQ.deco)||!owns('deco',EQ.deco))EQ.deco='none';
 const FSVG={
   flake:()=>'<svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 3V29M4.7 9.5L27.3 22.5M4.7 22.5L27.3 9.5M12 5L16 8.5L20 5M12 27L16 23.5L20 27"/></svg>',
@@ -1554,7 +1603,7 @@ function fallSet(k){if(fallSet.k===k)return;fallSet.k=k;const d=$('fall');d.inne
   C.forEach(([e,n])=>{for(let i=0;i<n;i++){const z=R(),t=document.createElement('i');t.className='fl'+(e?'':' dot')+(k==='ocean'?' up':'');if(e)t.innerHTML=FSVG[e]();
     /* 景深：近的大、快、清楚；遠的小、慢、淡 */
     t.style.cssText='left:'+(R()*94)+'%;--s:'+(e?16+z*28:2.5+z*5.5)+'px;--d:'+(19-z*9+R()*3)+'s;--dl:'+(-R()*20)+'s;--sw:'+(8+R()*30)+'px;--c:'+(k==='candy'&&!e?['#ff7ab8','#7ad7ff','#ffd21f','#8be07a'][i%4]:col)+';opacity:'+(.5+z*.45);d.appendChild(t)}})}
-function applyLook(){fallSet(EQ.bg);document.querySelectorAll('[data-av]').forEach(el=>paintAv(el,el.dataset.av));SKIN=EQ.skin;BGS.forEach(b=>document.body.classList.toggle('bg-'+b.k,b.k===EQ.bg))}
+function applyLook(){chkLook();fallSet(EQ.bg);document.querySelectorAll('[data-av]').forEach(el=>paintAv(el,el.dataset.av));SKIN=EQ.skin;BGS.forEach(b=>document.body.classList.toggle('bg-'+b.k,b.k===EQ.bg))}
 let SHT='skin',PVS=null;
 function skinPreview(cv,sk,s0){const s=s0||18,pts=[[1,0,3],[0,1,3],[1,1,3],[2,1,3],[3,1,1],[4,1,1],[3,2,1],[4,2,1],[0,2,5],[1,2,5],[2,2,7],[2,3,7],[3,3,4],[4,3,4],[5,3,2],[5,2,2]],w=6*s,h=4*s;
   size(cv,w,h);const g=ctx(cv);for(const[x,y,k]of pts)blk(g,k,x*s,y*s,s,null,sk)}
@@ -1608,11 +1657,17 @@ function renderCtl(){const box=$('sgrid');box.innerHTML='';
     bs[0].onclick=()=>set(CTL[k]-1);bs[1].onclick=()=>set(CTL[k]+1);paint();box.appendChild(d)});
   const r=document.createElement('button');r.className='btn ghost sm';r.textContent='還原預設';
   r.onclick=()=>{CTLN.forEach(([k])=>{CTL[k]=4;SS('tb-c-'+k,'4')});renderCtl()};box.appendChild(r)}
-function renderShop(){const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');box.innerHTML='';
+function renderShop(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');box.innerHTML='';
   [...$('segShop').children].forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));
   box.style.gridTemplateColumns=SHT==='ctl'?'1fr':'';document.querySelector('#shop .shint').hidden=SHT==='ctl';if(SHT==='ctl')return renderCtl();
   let topCv=null;if(SHT==='skin'){const pv=document.createElement('div');pv.className='cpv';topCv=pvBoard();pv.appendChild(topCv.root);
     pv.insertAdjacentHTML('beforeend','<div class="cph">點下方圖片即可預覽造型</div>');box.appendChild(pv);skinAnim(topCv)}
+  if(SHT==='skin'){const tk=document.createElement('div'),L0=sktLeft();tk.className='sitem tkt';tk.style.gridColumn='1/-1';
+    tk.innerHTML='<div class="nm"></div><div class="rm"></div><button class="bb"></button>';
+    tk.children[0].textContent='🎫 造型顯示券';tk.children[1].textContent=(L0?remStr(L0)+'・':'')+'對戰時讓對手看到你的方塊造型（有效 7 天）';
+    const tb=tk.children[2];tb.className='bb'+(COIN.n<SKT_P?' poor':'');tb.innerHTML=(L0?'續期 +7天 ':'購買 ')+coinSvg()+SKT_P;
+    tb.onclick=()=>{if(COIN.n<SKT_P){SFX.rotFail();toast('金幣不足，還差 '+(SKT_P-COIN.n)+' 枚',2000);return}addCoins(-SKT_P);SKT=Math.max(Date.now(),SKT)+WEEK;SS('tb-skt',String(SKT));SFX.buy();toast(L0?'已續期 7 天：造型顯示券':'購買成功：造型顯示券（7 天）',1800);renderShop()};
+    box.appendChild(tk)}
   let bigAv=null;if(SHT==='deco'){const pv=document.createElement('div');pv.className='dpv';pv.innerHTML='<div class="pav big"></div><div class="cph">點下方圖片即可預覽，開啟鏡頭頭像可看到自己戴上的樣子</div>';
     bigAv=pv.firstChild;setAv(bigAv,me.id,[...me.name][0]||'?');bigAv.style.setProperty('--pc',PCOL[0]);bigAv.dataset.dcf=PVS||EQ.deco;paintAv(bigAv,me.id);box.appendChild(pv)}
   list.forEach(it=>{const own=owns(SHT,it.k),eq=EQ[SHT]===it.k,lk=!own&&it.lv&&myLv()<it.lv,d=document.createElement('div');d.className='sitem'+(eq?' eq':'')+(lk?' locked':'');
@@ -1620,7 +1675,9 @@ function renderShop(){const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$
     const pv=d.children[0];if(SHT==='skin'){const cv=document.createElement('canvas');pv.appendChild(cv);skinPreview(cv,it.k);pv.onclick=()=>{PVS=it.k};if(it.s)pv.insertAdjacentHTML('beforeend','<div class="tag">限時</div>')}else if(SHT==='deco'){pv.classList.add('dcp');pv.innerHTML='<div class="pav"></div>';const a=pv.firstChild;setAv(a,me.id,[...me.name][0]||'?');a.style.setProperty('--pc',PCOL[0]);a.dataset.dcf=it.k;paintAv(a,me.id);
       pv.onclick=()=>{PVS=it.k;if(bigAv){bigAv.dataset.dcf=it.k;paintAv(bigAv,me.id)}}}else{pv.className='pv bgp bg-'+it.k;pv.innerHTML='<div class="mini"></div>'+(it.s?'<div class="tag">限時</div>':'')}
     if(lk)pv.insertAdjacentHTML('beforeend','<div class="lk">'+svg('lock')+'Lv.'+it.lv+'</div>');
-    const bb=d.children[2];
+    const tm=(SHT==='bg'||SHT==='deco')&&tPaid(SHT,it.k);
+    if(tm){const rm=document.createElement('div');rm.className='rm';rm.textContent=own?remStr(tLeft(SHT,it.k)):'有效 7 天';d.insertBefore(rm,d.children[2])}
+    const bb=d.querySelector('.bb');
     if(eq){bb.className='bb on';bb.innerHTML=svg('check')+'使用中'}
     else if(own){bb.className='bb use';bb.textContent='使用'}
     else if(lk){bb.className='bb lock';bb.innerHTML=svg('lock')+'Lv.'+it.lv+' 解鎖'}
@@ -1628,9 +1685,11 @@ function renderShop(){const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$
     bb.onclick=()=>{if(eq)return;
       if(lk){SFX.rotFail();toast('需要 Lv.'+it.lv+' 才能購買（目前 Lv.'+myLv()+'）',2200);return}
       if(!own){if(COIN.n<it.p){SFX.rotFail();toast('金幣不足，還差 '+(it.p-COIN.n)+' 枚',2000);return}
-        addCoins(-it.p);OWN.add(SHT+':'+it.k);SS('tb-own',JSON.stringify([...OWN]));SFX.buy();toast('購買成功：'+it.n,1600)}
+        addCoins(-it.p);OWN.add(SHT+':'+it.k);SS('tb-own',JSON.stringify([...OWN]));if(tm){BEXP[ek(SHT,it.k)]=Date.now()+WEEK;tSave()}SFX.buy();toast('購買成功：'+it.n+(tm?'（7 天）':''),1600)}
       else SFX.hold();
       EQ[SHT]=it.k;SS('tb-'+SHT,it.k);applyLook();PVS=null;renderShop();const nd=$('sgrid').children[list.indexOf(it)];if(nd&&!own)reflow(nd,'buy')};
+    if(tm&&own){const rb=document.createElement('button');rb.className='bb'+(COIN.n<it.p?' poor':'');rb.style.marginTop='4px';rb.innerHTML='續期 +7天 '+coinSvg()+it.p;
+      rb.onclick=()=>{if(COIN.n<it.p){SFX.rotFail();toast('金幣不足，還差 '+(it.p-COIN.n)+' 枚',2000);return}addCoins(-it.p);BEXP[ek(SHT,it.k)]=Math.max(Date.now(),BEXP[ek(SHT,it.k)]||0)+WEEK;tSave();SFX.buy();toast('已續期 7 天：'+it.n,1600);renderShop()};d.appendChild(rb)}
     box.appendChild(d)})}
 $('coinIc').innerHTML=coinSvg();$('coinShop').innerHTML=svg('bag')+'商店';
 // 等級資訊：點一下打開、再點一下（或點其他地方、離開大廳）關閉
