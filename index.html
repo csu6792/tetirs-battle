@@ -1397,7 +1397,7 @@ bgmUI();
 const CAM_PX=40,CAM_LOC=64,CAM_MAXB=1300,CAM_Q=[.55,.4,.3],CAM_IV_PLAY=750,CAM_IV_IDLE=450,CAM_KEEP=4000,CAM_DIFF=6,CAM_STALE=9000;
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',
   MP_MODEL='https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite';
-const CAM={},CAMS={on:LS('tb-cam')!=='0',ok:0,busy:0,v:null,stream:null,det:null,detTry:0,err:0,box:null,seen:0,face:false,t0:0,ct:-1,sendT:0,sig:null,msg:''};
+const CAM={},CAMS={on:LS('tb-cam')==='1',ok:0,busy:0,v:null,stream:null,det:null,detTry:0,err:0,box:null,seen:0,face:false,t0:0,ct:-1,sendT:0,sig:null,msg:''};
 const mkCv=n=>{const c=document.createElement('canvas');c.width=c.height=n;return c};
 const cvLoc=mkCv(CAM_LOC),cvSnd=mkCv(CAM_PX),cvSig=mkCv(8),gSig=cvSig.getContext('2d',{willReadFrequently:true});
 const camTopic=()=>PFX+room+'/v';
