@@ -1666,12 +1666,15 @@ function renderCtl(){const box=$('sgrid');box.innerHTML='';
   const r=document.createElement('button');r.className='btn ghost sm';r.textContent='還原預設';
   r.onclick=()=>{CTLN.forEach(([k])=>{CTL[k]=4;SS('tb-c-'+k,'4')});renderCtl()};box.appendChild(r)}
 function renderItems(box){
-  const d=document.createElement('div');d.className='sitem itm';
-  d.innerHTML='<div class="pv"><svg viewBox="0 0 64 64" width="56" height="56"><path d="M40 14c3-5 8-6 12-4" fill="none" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="33" y="14" width="10" height="9" rx="2" transform="rotate(35 38 18)" fill="#4a4f59"/><circle cx="28" cy="38" r="20" fill="#2b2f38"/><ellipse cx="21" cy="30" rx="6" ry="4" transform="rotate(-35 21 30)" fill="#fff" opacity=".28"/><circle cx="55" cy="9" r="3" fill="#ffb21f"/><circle cx="55" cy="9" r="1.4" fill="#fff3b8"/></svg></div><div class="nm"></div><div class="rm"></div><button class="bb dis"></button>';
-  d.children[1].textContent='炸彈';d.children[2].textContent='尚未開放購買';
-  const bb=d.children[3];bb.innerHTML=coinSvg()+'500';
-  bb.onclick=()=>{SFX.rotFail();toast('炸彈尚未開放購買，敬請期待',1800)};
-  box.appendChild(d)}
+  const IT=[
+    {n:'炸彈',ic:'<svg viewBox="0 0 64 64" width="56" height="56"><path d="M40 14c3-5 8-6 12-4" fill="none" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="33" y="14" width="10" height="9" rx="2" transform="rotate(35 38 18)" fill="#4a4f59"/><circle cx="28" cy="38" r="20" fill="#2b2f38"/><ellipse cx="21" cy="30" rx="6" ry="4" transform="rotate(-35 21 30)" fill="#fff" opacity=".28"/><circle cx="55" cy="9" r="3" fill="#ffb21f"/><circle cx="55" cy="9" r="1.4" fill="#fff3b8"/></svg>',d:'炸掉 2×2 區域內的方塊',p:500},
+    {n:'凍結區域',ic:'<svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#3aa8ff" stroke-width="4.5" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M8 27l8 2-2 8M56 37l-8-2 2-8M8 37l8-2-2-8M56 27l-8 2 2 8" stroke-width="3.5"/><circle cx="32" cy="32" r="5" fill="#e8f6ff" stroke="#3aa8ff" stroke-width="3"/></svg>',d:'凍結一個方塊的區域 10 秒鐘',p:500}];
+  IT.forEach(it=>{const d=document.createElement('div');d.className='sitem itm';
+    d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis"></button>';
+    d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d+'（尚未開放購買）';
+    const bb=d.children[3];bb.innerHTML=coinSvg()+it.p;
+    bb.onclick=()=>{SFX.rotFail();toast(it.n+'尚未開放購買，敬請期待',1800)};
+    box.appendChild(d)})}
 function renderShop(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');box.innerHTML='';
   [...$('segShop').children].forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));
   box.style.gridTemplateColumns=SHT==='ctl'?'1fr':'';document.querySelector('#shop .shint').hidden=SHT==='ctl';if(SHT==='ctl')return renderCtl();if(SHT==='item')return renderItems(box);
