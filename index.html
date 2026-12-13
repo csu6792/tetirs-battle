@@ -737,7 +737,7 @@ body.ingame #sbar{display:none!important}
 </div>
 <div id="fx"></div>
 <div id="toast"></div>
-<div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gtkp"><span class="gti"></span><span>扭蛋券</span><b id="gTk">0</b></div><div id="gStage"><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll" hidden>全部抽完</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰超過 500 分，可獲得 1 張扭蛋券</div></div></div>
+<div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gtkp"><span class="gti"></span><span>扭蛋券</span><b id="gTk">0</b></div><div id="gStage"><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll" hidden>全部抽完</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
   <button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
   <div id="xpbar" role="button" aria-label="等級資訊"><div class="xpf"><i id="lvF"></i><span id="lvX"></span></div><div class="lvstar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b id="lvN">1</b></div><div id="lvtip"></div></div>
@@ -1957,8 +1957,8 @@ $('gPull').onclick=()=>gachaPull(false);$('gAll').onclick=()=>gachaPull(true);
 $('gReveal').onclick=()=>{if(!gBusy)$('gReveal').className=''};
 $('gacha').addEventListener('pointerdown',e=>{if(e.target===$('gacha'))gClose()});
 gachaUI();
-// 取得扭蛋券：魔術方塊每場對戰超過 500 分得 1 張（每場最多 1 張）
-function cbAward(){if(!G||G.tkDone)return;G.tkDone=true;if((G.score|0)>500){GT++;gTk();setTimeout(()=>toast('獲得扭蛋券 ×1（大廳右上角的扭蛋機可使用）',2800),1700)}}
+// 取得扭蛋券：魔術方塊每場對戰每滿 500 分得 1 張（不限張數，可累加）
+function cbAward(){if(!G||G.tkDone)return;G.tkDone=true;const n=Math.floor((G.score|0)/500);if(n>0){GT+=n;gTk();setTimeout(()=>toast('獲得扭蛋券 ×'+n+'（大廳右上角的扭蛋機可使用）',2800),1700)}}
 // 派對模式道具：進入魔術方塊對戰時詢問是否使用，使用後本場最終金幣 ×10
 let cbPartyKill=null;
 function cbAskParty(go){const n=INV.party|0;if(!n){go();return}
