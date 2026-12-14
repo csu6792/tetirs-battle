@@ -1559,7 +1559,7 @@ function updateWait(){const ids=allIds(),box=$('slots');
   $('rowItem').hidden=CFG.mode!=='cube';{const sg=$('segItem');sg.classList.toggle('ro',!host);[...sg.children].forEach(x=>x.classList.toggle('on',(CFG.items?'1':'0')===x.dataset.v))}
   $('cfgDesc').textContent=(CFG.mode==='ko'?'限時 '+CFG.dur/60+' 分鐘。被 K.O. 會立刻重生，最後攻擊你的人得 1 次 KO，KO 最多的人獲勝（同分比攻擊行數）。'
     :CFG.mode==='cube'?'每人各自在 8×8 棋盤拖方塊、湊滿整行整列消除；不會互相攻擊，沒空間放方塊就淘汰，最後存活的人獲勝。每 100 分可得 10 金幣 + 10 經驗，第一名另有額外獎勵。'+(CFG.items?'道具模式：可使用商店購買的道具（炸彈、凍結），每種道具每場限用 1 次。':'')
-    :CFG.mode==='spr'?'所有人同時開跑、不互相攻擊，最先消掉 40 行的人獲勝；堆到頂就出局。':CFG.mode==='boss'?'森林 BOSS 戰（魔術方塊）。切換攻擊／補血方塊；攻擊與補血皆可疊全隊 COMBO（補血基礎每行 +5，COMBO 會加成）。BOSS 每 5 秒攻擊全隊 -5 HP。擊破 BOSS 每人 1000 金幣 + 5 張扭蛋券。':'被方塊堆到頂就淘汰，最後存活的人獲勝。')+(host?'':'　模式由 HOST 在大廳選定。');
+    :CFG.mode==='spr'?'所有人同時開跑、不互相攻擊，最先消掉 40 行的人獲勝；堆到頂就出局。':CFG.mode==='boss'?'森林 BOSS 戰（魔術方塊）。切換攻擊／補血方塊；攻擊可疊全隊 COMBO，補血每消 1 行全隊 +5 HP。BOSS 每 5 秒攻擊全隊 -5 HP。擊破 BOSS 每人 1000 金幣 + 5 張扭蛋券。':'被方塊堆到頂就淘汰，最後存活的人獲勝。')+(host?'':'　模式由 HOST 在大廳選定。');
   const b=$('bReady');b.className='btn '+(myReady?'ghost':'go');b.innerHTML=svg(myReady?'x':'check')+(myReady?'取消準備':'準備！')}
 const CHAT_MSGS=['要開啟道具賽!','趕快準備!','稍等一下','第一名是我'];
 let chatCd=0;
@@ -1658,8 +1658,7 @@ function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof 
         if(BOSS.hp<=0)bossWin()}break;
     case'bcombo':if(BOSS.on){BOSS.combo=m.c|0;bossUI()}break;
     case'batk':if(BOSS.on&&!BOSS.host)bossHitPlayers(false);break;
-    case'bheal':if(BOSS.on&&BOSS.host&&!BOSS.done)bossApplyHeal(f,m.lines|0);break;
-    case'bhealres':if(BOSS.on&&!BOSS.done&&f!==me.id){BOSS.php=Math.min(BOSS_PHP,m.php|0);BOSS.combo=m.combo|0;bossUI();bossFloat(m.heal|0,'heal');if((m.combo|0)>=2)bossFloat(m.combo,'cmb');if(m.from&&m.from!==me.id)toast(nameOf(m.from)+' 為全隊補了 '+(m.heal|0)+' HP',1400)}break;
+    case'bheal':if(BOSS.on&&!BOSS.done&&f!==me.id)bossApplyHeal(m.heal|0,f);break;
     case'bdead':if(BOSS.on&&BOSS.alive){BOSS.alive.delete(String(m.id||f));if(BOSS.alive.size<=0)bossLose()}break;
     case'brez':if(BOSS.on&&!BOSS.done)bossApplyRevive(m.from||f);break;
     case'bwin':if(BOSS.on&&!BOSS.done)bossWin();break;
@@ -2602,7 +2601,7 @@ function bmStop(now){
 }
 document.addEventListener('visibilitychange',()=>bmRamp([[document.hidden?0:BM.vol,.2]]));
 function bossHitSfx(big){SFX.bossHit(big);bmDuck()}
-const BOSS_MAX=100000,BOSS_PHP=100,BOSS_HIT=5,BOSS_IV=5000;
+const BOSS_MAX=6000,BOSS_PHP=100,BOSS_HIT=5,BOSS_IV=5000;
 let BOSS={on:false,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,atkT:0,cmbT:0,done:false};
 function bossUI(){
   if(!$('bossHud'))return;
@@ -2638,7 +2637,7 @@ function bossSetMode(m){
   if(!BOSS.on||BOSS.done)return;
   BOSS.mode=m==='heal'?'heal':'atk';
   bossUI();SFX.hold();
-  toast(BOSS.mode==='atk'?'切換為攻擊方塊：消除會對 BOSS 造成傷害':'切換為補血方塊：每消 1 行全隊 +5 HP，可疊全隊 COMBO 加成',1600);
+  toast(BOSS.mode==='atk'?'切換為攻擊方塊：消除會對 BOSS 造成傷害':'切換為補血方塊：每消 1 行全隊 +5 HP',1600);
 }
 function bossHitPlayers(fromHost){
   if(!BOSS.on||BOSS.done)return;
@@ -2697,27 +2696,20 @@ function bossOnScore(sc,lines){
     send({t:'batksc',delta:delta,mode:'atk'});
     if(BOSS.host)bossApplyAtk(me.id,delta);
   }else{
-    // 補血：每消 1 行基礎 +5 HP，吃全隊 COMBO 倍率（與攻擊相同）
+    // 補血：每消 1 行，全隊 +5 HP
     if(lineDelta<=0)return;
-    send({t:'bheal',lines:lineDelta});
-    if(BOSS.host)bossApplyHeal(me.id,lineDelta);
+    const heal=lineDelta*5;
+    send({t:'bheal',heal:heal,from:me.id});
+    bossApplyHeal(heal,me.id);
   }
 }
-function bossApplyHeal(fromId,lines){
-  if(!BOSS.on||BOSS.done||BOSS.downed||(lines|0)<=0)return;
-  BOSS.combo=Math.min(99,(BOSS.combo|0)+1);
-  clearTimeout(BOSS.cmbT);
-  BOSS.cmbT=setTimeout(()=>{BOSS.combo=0;bossUI();if(BOSS.host)send({t:'bcombo',c:0})},3000);
-  const mult=1+Math.max(0,BOSS.combo-1)*0.15;
-  const heal=Math.floor((lines|0)*5*mult);
-  BOSS.php=Math.min(BOSS_PHP,BOSS.php+heal);
+function bossApplyHeal(heal,fromId){
+  if(!BOSS.on||BOSS.done||BOSS.downed||heal<=0)return;
+  BOSS.php=Math.min(BOSS_PHP,BOSS.php+(heal|0));
   bossUI();
   bossFloat(heal,'heal');
-  if(BOSS.combo>=2)bossFloat(BOSS.combo,'cmb');
   SFX.hold&&SFX.hold();
   if(fromId&&fromId!==me.id)toast(nameOf(fromId)+' 為全隊補了 '+heal+' HP',1400);
-  // HOST 廣播最終補血量與 COMBO，讓其他人同步
-  if(BOSS.host)send({t:'bhealres',heal:heal,combo:BOSS.combo,php:BOSS.php,from:fromId});
 }
 function bossApplyAtk(fromId,delta){
   if(!BOSS.on||BOSS.done)return;
@@ -2830,7 +2822,7 @@ function cbAskParty(go){const n=INV.party|0;if(!n){go();return}
 addEventListener('message',e=>{if(!cbOn||e.source!==$('cbFrame').contentWindow)return;const d=e.data||{};
   if(d.t==='gp-ready'){cbReady=true;if(cbGo)cbPost({t:'gp-go'})}
   else if(d.t==='gp-st'){if(!G||G.dead||typeof d.s!=='string'||!/^[0-8]{64}$/.test(d.s))return;
-    G.score=d.sc|0;G.lines=d.l|0;G.sent=d.a|0;G.el=performance.now()-cbT0;if(BOSS.on)bossOnScore(G.score,G.lines);send({t:'cb',s:d.s,sc:G.score,l:G.lines,a:G.sent})}
+    G.score=Math.floor((d.sc|0)*(1+myLv()*0.002));G.lines=d.l|0;G.sent=d.a|0;G.el=performance.now()-cbT0;if(BOSS.on)bossOnScore(G.score,G.lines);send({t:'cb',s:d.s,sc:G.score,l:G.lines,a:G.sent})}
   else if(d.t==='gp-item'){if(d.k==='reroll'){INV.reroll=Math.max(0,(INV.reroll|0)-1);invSave();cbUsed.reroll=true;cbItemsUI();SFX.hold()}
     if(d.k==='bomb'){INV.bomb=Math.max(0,(INV.bomb|0)-1);invSave();cbUsed.bomb=true;cbArmed=false;cbItemsUI()}}
   else if(d.t==='gp-over'){if(BOSS.on)bossDown();else cbDie(d.why)}});
