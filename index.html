@@ -995,7 +995,7 @@ body.bossForest #bossHud{margin-top:6px}
       <div class="bhName">樹精咕咕<small>森林守護者</small></div>
       <div class="bcombo" id="bossCombo"></div>
     </div>
-    <div class="bhBar"><i id="bossHpFill"></i><b id="bossHpTx">100,000 / 100,000</b></div>
+    <div class="bhBar"><i id="bossHpFill"></i><b id="bossHpTx">16,000 / 16,000</b></div>
     <div class="php"><span class="lab">我的 HP</span><div class="bar"><i id="myHpFill"></i></div><span class="hn" id="myHpTx">100</span></div>
     <div class="bmode">
       <button type="button" class="on atk" id="bAtkMode" data-m="atk">⚔ 攻擊方塊</button>
@@ -2628,7 +2628,7 @@ function bmStop(now){
 }
 document.addEventListener('visibilitychange',()=>bmRamp([[document.hidden?0:BM.vol,.2]]));
 function bossHitSfx(big){SFX.bossHit(big);bmDuck()}
-const BOSS_MAX=6000,BOSS_PHP=100,BOSS_HIT=5,BOSS_IV=5000;
+const BOSS_MAX=16000,BOSS_PHP=100,BOSS_HIT=5,BOSS_IV=5000;
 let BOSS={on:false,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,atkT:0,cmbT:0,done:false};
 function bossUI(){
   if(!$('bossHud'))return;
