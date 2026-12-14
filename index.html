@@ -595,6 +595,10 @@ body.ingame #sbar{display:none!important}
 .sitem.itm .pv{background:radial-gradient(circle at 50% 40%,#fffaf0,#ffe0c2);box-shadow:inset 0 0 0 2px #ffd2a8}
 .sitem.itm .pv svg{width:auto;height:78%;max-width:70%}
 .sitem.itm .rm{font-size:11.5px;line-height:1.35;color:#7a4a28;text-align:center;min-height:31px}
+.sitem.itm{justify-content:flex-start}.sitem.itm .nm{line-height:1.15;text-align:center}
+.sitem.itm .rm{white-space:normal;margin:0;word-break:break-word;flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:48px}
+.sitem.itm .bb{margin-top:auto}
+.sitem.itm .pv{aspect-ratio:2}.sitem.itm{gap:5px;padding:8px 8px 9px}.sitem.itm .rm{min-height:40px}
 /* ===== 大廳兩步驟：選模式 → 輸入暱稱／房號 ===== */
 #lobby>.lw{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin:auto 0}
 #lobby>.lw2{display:none}#lobby.st2>.lw1{display:none}#lobby.st2>.lw2{display:flex;animation:oin .35s cubic-bezier(.2,1.5,.4,1)}
@@ -2146,12 +2150,13 @@ function addCoins(n){COIN.n=Math.max(0,COIN.n+n);SS('tb-coins',String(COIN.n));c
 function payout(o){if(!G)return null;if(G.paid)return G.earn;G.paid=1;const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
   if(md==='mara'){P.push(['消行',G.lines*2],['關卡',(G.lv-1)*6]);if(o.cls==='win')P.push(['破關',150])}
   else if(md==='cube'){P.push(['得分',Math.floor((G.score||0)/100)*10]);if(pl===1)P.push(['參加',10],['勝利',40])}
+  else if(md==='boss'){if(o.cls==='win')P.push(['擊破 BOSS 金幣',1000]);else P.push(['參加',10])}
   else{P.push(['參加',10]);const pb=pl===1?40:pl===2&&n>2?20:pl===3&&n>3?10:0;P.push(['名次',pb]);
     if(md==='ko')P.push(['KO',(KOS[me.id]||0)*8]);
     if(md==='spr')P.push(['消行',Math.floor(Math.min(SPR_N,G.lines)/2)]);else P.push(['攻擊',Math.min(30,G.sent)])}
   const xg=xpGain(o),b0=lvInfo(XP.t);XP.t+=xg;SS('tb-xp',String(XP.t));const b1=lvInfo(XP.t);
   {let bn=0;for(let l=b0.l+1;l<=b1.l;l++)bn+=lvBonus(l);if(bn)P.push(['升級',bn])}
-  const parts=P.filter(p=>p[1]>0);let tot=parts.reduce((a,p)=>a+p[1],0);if(md==='cube'&&G.party){if(tot>0&&(INV.party|0)>0){parts.push(['派對模式 ×10',tot*9]);tot*=10;INV.party-=1;invSave();G.partyUsed=1}else if(tot===0){G.partyKept=1;setTimeout(()=>toast('本場沒有獲得金幣，派對模式道具未消耗',3200),900)}}addCoins(tot);return G.earn={tot,parts,xp:{g:xg,b0,b1}}}
+  const parts=P.filter(p=>p[1]>0);let tot=parts.reduce((a,p)=>a+p[1],0);if(md==='boss'&&o.cls==='win')parts.push(['扭蛋券','×5']);if(md==='cube'&&G.party){if(tot>0&&(INV.party|0)>0){parts.push(['派對模式 ×10',tot*9]);tot*=10;INV.party-=1;invSave();G.partyUsed=1}else if(tot===0){G.partyKept=1;setTimeout(()=>toast('本場沒有獲得金幣，派對模式道具未消耗',3200),900)}}addCoins(tot);return G.earn={tot,parts,xp:{g:xg,b0,b1}}}
 
 // 季節：聖誕＝12 月；過年＝農曆臘月十六～正月十五；中秋＝農曆八月初一～二十。網址加 ?season=xmas,cny,moon 可強制預覽
 const SEASON=(()=>{const S=new Set,d=new Date();if(d.getMonth()===11)S.add('xmas');
@@ -2293,7 +2298,7 @@ function renderItems(box){
     {k:'bomb',n:'炸彈',ic:'<svg viewBox="0 0 64 64" width="56" height="56"><path d="M40 14c3-5 8-6 12-4" fill="none" stroke="#8a5a2b" stroke-width="3.5" stroke-linecap="round"/><rect x="33" y="14" width="10" height="9" rx="2" transform="rotate(35 38 18)" fill="#4a4f59"/><circle cx="28" cy="38" r="20" fill="#2b2f38"/><ellipse cx="21" cy="30" rx="6" ry="4" transform="rotate(-35 21 30)" fill="#fff" opacity=".28"/><circle cx="55" cy="9" r="3" fill="#ffb21f"/><circle cx="55" cy="9" r="1.4" fill="#fff3b8"/></svg>',d:'炸掉自選的 8×2 區域',p:500},
     {k:'freeze',n:'凍結區域',ic:'<svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#3aa8ff" stroke-width="4.5" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M8 27l8 2-2 8M56 37l-8-2 2-8M8 37l8-2-2-8M56 27l-8 2 2 8" stroke-width="3.5"/><circle cx="32" cy="32" r="5" fill="#e8f6ff" stroke="#3aa8ff" stroke-width="3"/></svg>',d:'凍結最高分對手 3×3 區域 10 秒',p:500},
     {k:'reroll',n:'重抽方塊',ic:'<svg viewBox="0 0 64 64" width="56" height="56" fill="none"><path d="M12 30a20 20 0 0 1 34-14" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round"/><path d="M52 34a20 20 0 0 1-34 14" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round"/><path d="M48 6v14H34" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 58V44h14" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="22" width="9" height="9" rx="2" fill="#ff5a5f" stroke="#fff" stroke-width="2"/><rect x="33" y="22" width="9" height="9" rx="2" fill="#ffd23f" stroke="#fff" stroke-width="2"/><rect x="22" y="33" width="9" height="9" rx="2" fill="#3ddc84" stroke="#fff" stroke-width="2"/><rect x="33" y="33" width="9" height="9" rx="2" fill="#4d7cfe" stroke="#fff" stroke-width="2"/></svg>',d:'換掉目前還沒放的方塊',p:300},
-    {k:'previve',n:'BOSS個人復活書',ic:ITSVG.revive.replace(/#7dff9a/g,'#ffb04a').replace(/#2fbf6e/g,'#ff7a3a').replace(/#1a8a4a/g,'#b44f00').replace(/#e8fff0/g,'#fff1e0'),d:'BOSS 戰倒下時復活自己；每場第一次使用消耗 1 本，該場之後不限次數',p:200}];
+    {k:'previve',n:'BOSS個人復活書',ic:ITSVG.revive.replace(/#7dff9a/g,'#ffb04a').replace(/#2fbf6e/g,'#ff7a3a').replace(/#1a8a4a/g,'#b44f00').replace(/#e8fff0/g,'#fff1e0'),d:'BOSS 戰倒下時復活自己，每場不限次數（每次用 1 本）',p:200}];
   IT.forEach(it=>{const d=document.createElement('div');d.className='sitem itm';
     d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis"></button>';
     d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d;if(INV[it.k]){const tg=document.createElement('span');tg.className='tag';tg.textContent='擁有 '+INV[it.k];d.children[0].appendChild(tg)}
@@ -2438,9 +2443,9 @@ function cbItemsUI(){const box=$('cbItems');const pt=!!(G&&G.party);const boss=!
   else{const b=box.querySelector('[data-k=revive]');if(b)b.hidden=true}
   // BOSS：個人復活書（商店購買、永久擁有、不限次數；只復活自己，倒下時才能使用）
   {let b=box.querySelector('[data-k=previve]');
-    if(boss&&((INV.previve|0)>0||BOSS.pvOn)){
+    if(boss&&(INV.previve|0)>0){
       if(!b){b=document.createElement('button');b.className='cbi rv';b.dataset.k='previve';b.onclick=()=>cbUseItem('previve');box.appendChild(b)}
-      b.textContent=BOSS.pvOn?'個人復活 ∞':'個人復活 ×'+(INV.previve|0);b.disabled=!(BOSS.downed||phase==='spec')||BOSS.done;b.hidden=false}
+      b.textContent='個人復活 ×'+(INV.previve|0);b.disabled=!(BOSS.downed||phase==='spec')||BOSS.done;b.hidden=false}
     else if(b)b.hidden=true}
   if(!MC.items)return;
   [['bomb','炸彈',''],['freeze','凍結','fz'],['reroll','重抽','rr']].forEach(([k,n,cls])=>{let b=box.querySelector('[data-k='+k+']');
@@ -2452,9 +2457,9 @@ function cbUseItem(k){
   // BOSS 全員復活書：不限場內使用次數，倒下時也能用
   if(k==='previve'){
     if(!BOSS||!BOSS.on||BOSS.done){toast('個人復活書只能在 BOSS 戰使用',1600);return}
-    if(!BOSS.pvOn&&!(INV.previve|0)){toast('沒有個人復活書，可到商店購買',1600);return}
+    if(!(INV.previve|0)){toast('沒有個人復活書，可到商店購買',1600);return}
     if(!(BOSS.downed||phase==='spec')){toast('倒下後才能使用個人復活書',1600);return}
-    if(!BOSS.pvOn){INV.previve=Math.max(0,(INV.previve|0)-1);invSave();BOSS.pvOn=true}   // 每場第一次使用才消耗 1 本，之後該場不限次數
+    INV.previve=Math.max(0,(INV.previve|0)-1);invSave();   // 每次使用消耗 1 本；每場不限使用次數，有幾本就能用幾次
     send({t:'brezme',id:me.id});
     bossSelfRevive();
     cbItemsUI();return}
@@ -2722,7 +2727,7 @@ function bossDown(){
   BOSS.downed=true;BOSS.php=0;bossUI();
   BOSS.alive&&BOSS.alive.delete(String(me.id));
   try{cbPost({t:'gp-stop'})}catch(e){}
-  const rv=(INV.previve|0)>0||!!BOSS.pvOn;
+  const rv=(INV.previve|0)>0;
   send({t:'bdead',id:me.id,rv:rv?1:0});
   if(!BOSS.alive||BOSS.alive.size<=0||roster.length<=1){
     if(rv){   // 有個人復活書：給 12 秒可以自救，否則才算全軍覆沒
@@ -2784,13 +2789,12 @@ function bossApplyAtk(fromId,delta){
 function bossWin(){
   if(BOSS.done)return;BOSS.done=true;BOSS3D.die();bmStop();clearInterval(BOSS.atkT);
   if(BOSS.host)try{send({t:'bwin'})}catch(e){}
-  addCoins(1000);GT=(GT|0)+5;gTk&&gTk();
+  GT=(GT|0)+5;gTk&&gTk();if(!G)addCoins(1000);   // 金幣由結算畫面的 payout 發放並顯示
   SFX.win&&SFX.win();vib([40,40,80,40,120]);
   phase='over';
   try{cbPost({t:'gp-stop'})}catch(e){}
   setTimeout(()=>{
     showResult({cls:'win',title:'BOSS 擊破！',sub:'森林守護者倒下了',why:'全隊協力戰勝 BOSS',stars:3});
-    toast('獲得 金幣 +1000、扭蛋券 ×5',3200);
     if(G){G.paid=1;G.tkDone=1}
   },600);
 }
@@ -2806,7 +2810,7 @@ function bossLose(){
 }
 function bossTeardown(){
   BOSS3D.stop();bmStop(true);
-  clearInterval(BOSS.atkT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);BOSS.pvOn=false;
+  clearInterval(BOSS.atkT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
   BOSS.on=false;BOSS.done=false;BOSS.combo=0;
   document.body.classList.remove('bossForest');
   $('game')&&$('game').classList.remove('mboss');
