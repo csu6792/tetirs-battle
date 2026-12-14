@@ -2709,7 +2709,8 @@ function bossApplyHeal(fromId,lines){
   clearTimeout(BOSS.cmbT);
   BOSS.cmbT=setTimeout(()=>{BOSS.combo=0;bossUI();if(BOSS.host)send({t:'bcombo',c:0})},3000);
   const mult=1+Math.max(0,BOSS.combo-1)*0.15;
-  const heal=Math.floor((lines|0)*5*mult);
+  // 用 round，單行消時 COMBO≥2 就會從 +5 變成 +6、+7… 不會一直卡在 +5
+  const heal=Math.max(1,Math.round((lines|0)*5*mult));
   BOSS.php=Math.min(BOSS_PHP,BOSS.php+heal);
   bossUI();
   bossFloat(heal,'heal');
