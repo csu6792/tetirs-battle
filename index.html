@@ -2716,7 +2716,6 @@ function bossApplyHeal(fromId,lines){
   if(BOSS.combo>=2)bossFloat(BOSS.combo,'cmb');
   SFX.hold&&SFX.hold();
   if(fromId&&fromId!==me.id)toast(nameOf(fromId)+' 為全隊補了 '+heal+' HP',1400);
-  // HOST 廣播最終補血量與 COMBO，讓其他人同步
   if(BOSS.host)send({t:'bhealres',heal:heal,combo:BOSS.combo,php:BOSS.php,from:fromId});
 }
 function bossApplyAtk(fromId,delta){
