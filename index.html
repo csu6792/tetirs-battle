@@ -965,6 +965,7 @@ body.lpHas #lobby>#petBtn{display:none!important}
 body.ingame #toast{bottom:auto;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-20px);padding:5px 12px;font-size:12px;max-width:92vw;overflow:hidden;text-overflow:ellipsis;background:rgba(20,22,27,.7);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 body.ingame #toast.on{transform:translate(-50%,0)}
 #lobPet .lpgo{position:absolute;left:50%;bottom:100%;margin-bottom:30px;padding:5px 12px;border:0;border-radius:14px;background:linear-gradient(#ffd6e6,#ffb3cf);color:#8a2d52;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 3px 0 2px #b8456f;opacity:0;transform:translate(-50%,6px) scale(.7);pointer-events:none;transition:.18s;cursor:pointer}
+#lobPet .lpgo svg{display:inline-block}
 #lobPet .lpgo.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#lobPet *{animation-duration:0s!important}}
 </style>
@@ -988,7 +989,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
   <!-- 第二步：輸入暱稱／房號，加入或建立房間 -->
   <button id="gachaBtn" aria-label="扭蛋機"></button>
   <button id="bossBtn" aria-label="BOSS戰" type="button"></button>
-  <button id="petBtn" aria-label="寵物" type="button"><span class="pbico">🐶</span><span class="pbl">寵物</span></button>
+  <button id="petBtn" aria-label="寵物" type="button"><span class="pbico"><svg viewBox="0 0 48 48" width="30" height="30" aria-hidden="true"><g fill="#fff" stroke="#b8456f" stroke-width="2.5" stroke-linejoin="round"><path d="M24 24c-6 0-11 6-11 11 0 4 3 6 6 6 2 0 3.500-1 5-1s3 1 5 1c3 0 6-2 6-6 0-5-5-11-11-11z"/><ellipse cx="11" cy="22" rx="4.200" ry="5.500" transform="rotate(-18 11 22)"/><ellipse cx="19.500" cy="12.500" rx="4.200" ry="6"/><ellipse cx="28.500" cy="12.500" rx="4.200" ry="6"/><ellipse cx="37" cy="22" rx="4.200" ry="5.500" transform="rotate(18 37 22)"/></g></svg></span><span class="pbl">寵物</span></button>
   <div class="lw lw2">
     <div class="mhead" id="lMode"><span class="mh1"></span><span class="mh2"></span></div>
     <div class="panel wide">
@@ -2849,7 +2850,7 @@ function lpSvg(k){const K='#5a3a28',W='#fffaf3',S='stroke="'+K+'" stroke-width="
     +'<ellipse cx="75" cy="29.5" rx="3.4" ry="2.6" fill="'+D+'"/><ellipse cx="64" cy="33" rx="4" ry="2.6" fill="#ffb3c4" opacity=".6"/>'
     +'<path d="M71 34q3 3.6 7 0" fill="none" stroke="'+K+'" stroke-width="1.8" stroke-linecap="round"/></svg>'}
 function lpBuild(k){const h=$('lobPet');if(LP.d3){LP.d3.dispose();LP.d3=null}
-  h.innerHTML='<div class="lpw" data-k="'+k+'"><div class="lpb"><div class="lpf">'+lpSvg(k)+'</div></div><div class="lpz">Z z</div><div class="lpsay"></div><button class="lpgo" type="button">🐾 寵物 ›</button></div>';
+  h.innerHTML='<div class="lpw" data-k="'+k+'"><div class="lpb"><div class="lpf">'+lpSvg(k)+'</div></div><div class="lpz">Z z</div><div class="lpsay"></div><button class="lpgo" type="button"><svg style="vertical-align:-3px;margin-right:3px" viewBox="0 0 48 48" width="16" height="16" aria-hidden="true"><g fill="#d8467a" stroke="#d8467a" stroke-width="1" stroke-linejoin="round"><path d="M24 24c-6 0-11 6-11 11 0 4 3 6 6 6 2 0 3.500-1 5-1s3 1 5 1c3 0 6-2 6-6 0-5-5-11-11-11z"/><ellipse cx="11" cy="22" rx="4.200" ry="5.500" transform="rotate(-18 11 22)"/><ellipse cx="19.500" cy="12.500" rx="4.200" ry="6"/><ellipse cx="28.500" cy="12.500" rx="4.200" ry="6"/><ellipse cx="37" cy="22" rx="4.200" ry="5.500" transform="rotate(18 37 22)"/></g></svg>寵物 ›</button></div>';
   LP.el=h.firstChild;LP.k=k;LP.x=LP.tx=Math.max(8,Math.random()*Math.max(0,innerWidth-LP.w-16));
   LP.el.addEventListener('pointerdown',e=>{if(e.target.closest('.lpgo'))return e.stopPropagation();e.preventDefault();e.stopPropagation();lpPoke()});
   LP.el.querySelector('.lpgo').addEventListener('click',e=>{e.stopPropagation();e.currentTarget.classList.remove('on');$('petBtn').click()});
