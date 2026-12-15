@@ -1114,7 +1114,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 <div id="marq" class="marq" aria-live="polite"></div>
 <div class="ovl" id="bossSel" hidden><div class="panel wide bselp"><h3 class="gttl">選擇 BOSS</h3>
   <button type="button" class="bselc" data-bt="forest"><b>🌲 樹精咕咕</b><span>森林守護者 ・ 血量 16,000</span><em>獎勵：1000 金幣 + 5 張扭蛋券</em></button>
-  <button type="button" class="bselc lava" data-bt="lava"><b>🌋 熔岩魔龍</b><span>火山霸主 ・ 血量 32,000</span><em>魔龍會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除</em><em>獎勵：1200 金幣 + 5 張扭蛋券</em></button>
+  <button type="button" class="bselc lava" data-bt="lava"><b>🌋 熔岩魔龍</b><span>火山霸主 ・ 血量 32,000</span><em>魔龍會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除</em><em>獎勵：2000 金幣 + 5 張扭蛋券</em></button>
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
 <div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gtkp"><span class="gti"></span><span>扭蛋券</span><b id="gTk">0</b></div><div id="gStage"><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll" hidden>全部抽完</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
@@ -1609,7 +1609,7 @@ const MODES=[
   {k:'mara',t:['馬拉','松'],en:'MARATHON',p:'1P',c:['#ffe46b','#f5b900'],d:'單人闖關共 15 關，每消 10 行升一關，方塊會越掉越快'},
   {k:'cube',t:['魔術','方塊'],en:'GRIDPOP',p:'2–4P',c:['#b86bff','#6a3de8'],d:'2–4 人各自在 8×8 棋盤拖方塊消行，不互相攻擊；沒空間放就淘汰，最後存活的人獲勝'}];
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
-const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:1200,tix:5,place:'火山'}};
+const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:5,place:'火山'}};
 const btOf=c=>BT[c&&c.bt==='lava'?'lava':'forest'];
 const BOSS_MODE={k:'boss',t:['BOSS','戰'],en:'BOSS RAID',p:'1–4P',c:['#7fd65a','#2f8f3a'],d:'森林 BOSS 戰：魔術方塊協力，切換攻擊／補血，全員準備後一起開打'};
 let bossPick=false;
@@ -1696,7 +1696,7 @@ function maraEnd(clear){if(phase==='over')return;phase='over';G.dead=true;clearI
     why:(clear?'15 關全部突破！':'方塊堆到頂了！')+(nb?'　新紀錄！':'　最佳紀錄 '+best),stars:clear||nb,again:1,mara:1})},1500)}
 const linesOf=id=>id===me.id?(G?G.lines:0):(OP[id]?OP[id].l||0:0);
 function sprRank(w){return(w?[w]:[]).concat(roster.filter(id=>id!==w&&(id===me.id||(OP[id]&&!OP[id].left))).sort((a,b)=>linesOf(b)-linesOf(a)))}
-function checkEnd(){if(MC.mode==='mara')return;if(MC.mode==='ko'){if((phase==='play'||phase==='tup'||phase==='count')&&alive.size<=1)finishKO();return}if((phase==='play'||phase==='spec'||phase==='count')&&alive.size<=1)finish([...alive][0])}
+function checkEnd(){if(MC.mode==='mara'||MC.mode==='boss'||(typeof BOSS!=='undefined'&&BOSS&&BOSS.on))return;if(MC.mode==='ko'){if((phase==='play'||phase==='tup'||phase==='count')&&alive.size<=1)finishKO();return}if((phase==='play'||phase==='spec'||phase==='count')&&alive.size<=1)finish([...alive][0])}
 function finish(w){if(phase==='over')return;const wasAlive=phase==='play'&&G&&!G.dead;phase='over';if(G)G.dead=true;clearInterval(cdT);myReady=false;for(const id in players)players[id].ready=false;
   $('fMe').classList.remove('danger');const win=w===me.id,spr=MC.mode==='spr',rank=spr?sprRank(w):survRank(w);
   if(spr)myPlace=rank.indexOf(me.id)+1;
@@ -1903,7 +1903,7 @@ function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof 
     case'brezme':if(BOSS.on&&!BOSS.done&&f!==me.id){if(!BOSS.alive)BOSS.alive=new Set();BOSS.alive.add(String(m.id||f));toast(nameOf(m.id||f)+' 使用個人復活書復活了！',1600)}break;
     case'brez':if(BOSS.on&&!BOSS.done)bossApplyRevive(m.from||f);break;
     case'bwin':if(BOSS.on&&!BOSS.done)bossWin();break;
-    case'bye':delete players[f];camDrop(f);oppOut(f,1);if(BOSS.on&&BOSS.alive){BOSS.alive.delete(String(f));if(BOSS.alive.size<=0&&!BOSS.done)bossLose()}if(phase==='wait'){noteRoster();updateWait();tryStart()}break}}
+    case'bye':delete players[f];camDrop(f);oppOut(f,1);if(BOSS.on&&BOSS.alive){BOSS.alive.delete(String(f));bossHostLeft(f);if(BOSS.alive.size<=0&&!BOSS.done)bossLose()}if(phase==='wait'){noteRoster();updateWait();tryStart()}break}}
 function oppOut(f,left){const o=OP[f];if(!o||!alive.has(f))return;alive.delete(f);o.dead=true;if(left)o.left=true;o.place=alive.size+1;o.el.ko.classList.add('on');
   o.el.ko.firstChild.textContent=left&&MC.mode==='ko'?'LEFT':'K.O.';o.el.ko.lastChild.textContent=MC.mode==='ko'?'離開對戰':'第 '+o.place+' 名';
   if(lastAtkBy===f)lastAtkBy=null;if(target===f)target=null;checkEnd()}
@@ -3312,11 +3312,20 @@ function bossSkin(bt){
   f.innerHTML=bt==='lava'?LAVA_SVG:window._forestFace;
   if(nm){const T=BT[bt==='lava'?'lava':'forest'];nm.innerHTML=T.name+'<small>'+T.sub+'</small>'}
 }
+// 房主離開 BOSS 戰：由房間裡下一位接手，戰鬥照常繼續（不會因為對手離開就判勝利）
+function bossHostLeft(f){if(!BOSS.on||BOSS.done||!BOSS.order)return;f=String(f);BOSS.gone.add(f);
+  if(f!==BOSS.hostId)return;
+  const nh=BOSS.order.find(x=>!BOSS.gone.has(x));if(!nh)return;
+  BOSS.hostId=nh;
+  if(nh===String(me.id)){BOSS.host=true;clearInterval(BOSS.atkT);
+    BOSS.atkT=setInterval(()=>{if(!BOSS.on||BOSS.done)return;send({t:'batk'});bossHitPlayers(true)},BOSS_IV);
+    toast('房主離開了，由你接手主持 BOSS 戰',2400)}
+  else toast('房主離開了，由 '+nameOf(nh)+' 接手',2000)}
 function beginBoss(seed,ids){
   // 多人／單人：接房間 roster，全員準備後由 start 進來
   ids=ids&&ids.length?ids:[me.id];
   const bt=MC.bt==='lava'?'lava':'forest';BOSS_MAX=BT[bt].max;
-  BOSS={on:true,bt:bt,atkN:0,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,lastLines:0,atkT:0,cmbT:0,done:false,alive:new Set(ids.map(String)),host:String(ids[0])===String(me.id)};
+  BOSS={on:true,order:ids.map(String),gone:new Set(),hostId:String(ids[0]),bt:bt,atkN:0,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,lastLines:0,atkT:0,cmbT:0,done:false,alive:new Set(ids.map(String)),host:String(ids[0])===String(me.id)};
   document.body.classList.add(bt==='lava'?'bossLava':'bossForest');bossSkin(bt);
   beginCube(seed|0,ids);
   $('game').classList.add('mboss');
