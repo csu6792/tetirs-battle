@@ -1114,7 +1114,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 <div id="marq" class="marq" aria-live="polite"></div>
 <div class="ovl" id="bossSel" hidden><div class="panel wide bselp"><h3 class="gttl">選擇 BOSS</h3>
   <button type="button" class="bselc" data-bt="forest"><b>🌲 樹精咕咕</b><span>森林守護者 ・ 血量 16,000</span><em>獎勵：1000 金幣 + 5 張扭蛋券</em></button>
-  <button type="button" class="bselc lava" data-bt="lava"><b>🌋 熔岩魔龍</b><span>火山霸主 ・ 血量 32,000</span><em>魔龍會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除</em><em>獎勵：2000 金幣 + 5 張扭蛋券</em></button>
+  <button type="button" class="bselc lava" data-bt="lava"><b>🌋 熔岩魔龍</b><span>火山霸主 ・ 血量 32,000</span><em>魔龍會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除</em><em>獎勵：2000 金幣 + 10 張扭蛋券</em></button>
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
 <div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gtkp"><span class="gti"></span><span>扭蛋券</span><b id="gTk">0</b></div><div id="gStage"><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll" hidden>全部抽完</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
@@ -1609,7 +1609,7 @@ const MODES=[
   {k:'mara',t:['馬拉','松'],en:'MARATHON',p:'1P',c:['#ffe46b','#f5b900'],d:'單人闖關共 15 關，每消 10 行升一關，方塊會越掉越快'},
   {k:'cube',t:['魔術','方塊'],en:'GRIDPOP',p:'2–4P',c:['#b86bff','#6a3de8'],d:'2–4 人各自在 8×8 棋盤拖方塊消行，不互相攻擊；沒空間放就淘汰，最後存活的人獲勝'}];
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
-const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:5,place:'火山'}};
+const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'}};
 const btOf=c=>BT[c&&c.bt==='lava'?'lava':'forest'];
 const BOSS_MODE={k:'boss',t:['BOSS','戰'],en:'BOSS RAID',p:'1–4P',c:['#7fd65a','#2f8f3a'],d:'森林 BOSS 戰：魔術方塊協力，切換攻擊／補血，全員準備後一起開打'};
 let bossPick=false;
