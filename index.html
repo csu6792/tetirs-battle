@@ -3193,7 +3193,7 @@ function bossSelfRevive(){
 }
 function bossDown(){
   if(!BOSS.on||BOSS.done||BOSS.downed)return;
-  BOSS.downed=true;BOSS.php=0;bossUI();
+  BOSS.downed=true;bossUI();
   BOSS.alive&&BOSS.alive.delete(String(me.id));
   try{cbPost({t:'gp-stop'})}catch(e){}
   const rv=(INV.previve|0)>0;
@@ -3223,7 +3223,7 @@ function bossOnScore(sc,lines){
   }
 }
 function bossApplyHeal(fromId,lines){
-  if(!BOSS.on||BOSS.done||BOSS.downed||(lines|0)<=0)return;
+  if(!BOSS.on||BOSS.done||(fromId===me.id&&BOSS.downed)||(lines|0)<=0)return;
   BOSS.combo=Math.min(99,(BOSS.combo|0)+1);
   clearTimeout(BOSS.cmbT);
   BOSS.cmbT=setTimeout(()=>{BOSS.combo=0;bossUI();if(BOSS.host)send({t:'bcombo',c:0})},3000);
