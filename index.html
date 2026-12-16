@@ -732,7 +732,7 @@ body.bossFrost #bossStage .ff{background:#fff;box-shadow:0 0 6px 2px rgba(190,23
 @keyframes frSnow{0%{opacity:0;transform:translate(0,-14px)}30%{opacity:1}100%{opacity:0;transform:translate(-8px,34px)}}
 body.bossFrost .bsGlow{fill:#8fe9ff;filter:drop-shadow(0 0 6px #44c8ff)}
 body.bossFrost #bossStage.rage .bsGlow{fill:#c77dff;filter:drop-shadow(0 0 8px #9a3cff)}
-body.bossFrost #bHealMode{display:none}   /* 玩家不扣血，不需要補血模式 */
+body.bossFrost #bHealMode,body.bossNoHurt #bHealMode{display:none}   /* 玩家不扣血，不需要補血模式 */
 .bselc.frost{background:linear-gradient(135deg,#3b9fe0,#1c3f86)}
 .bselp{max-height:calc(100dvh - 32px);overflow:auto}
 .bselp{display:flex;flex-direction:column;gap:10px;align-items:stretch}
@@ -1159,6 +1159,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 <div id="marq" class="marq" aria-live="polite"></div>
 <div class="ovl" id="bossSel" hidden><div class="panel wide bselp"><h3 class="gttl">選擇 BOSS</h3>
   <button type="button" class="bselc" data-bt="forest"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><rect x="14" y="24" width="4" height="6" rx="1" fill="#8d6e3b" stroke="#4a3418" stroke-width="1.5"/><path d="M16 3l8 9h-4l6 8H6l6-8H8z" fill="#5bc25a" stroke="#1f6b2c" stroke-width="2" stroke-linejoin="round"/></svg>樹精咕咕</b><span>森林守護者 ・ 血量 16,000</span><em>獎勵：1000 金幣 + 5 張扭蛋券</em></button>
+  <button type="button" class="bselc lava" data-bt="mini"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><path d="M3 29L12 11h8l9 18z" fill="#7a4a3a" stroke="#3a1c14" stroke-width="2" stroke-linejoin="round"/><path d="M12 11l2 4 2-2 2 3 2-5z" fill="#ff7a2a" stroke="#c43a10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="6" r="2.5" fill="#b9b0ac"/><circle cx="17" cy="4" r="2" fill="#d4cdc9"/><path d="M16 15v14" stroke="#ff7a2a" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></svg>小熔岩魔龍</b><span>火山幼龍 ・ 血量 3,000</span><em>玩家 HP 無限；魔龍會在棋盤丟下熔岩石</em><em>獎勵：200 金幣</em></button>
   <button type="button" class="bselc lava" data-bt="lava"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><path d="M3 29L12 11h8l9 18z" fill="#7a4a3a" stroke="#3a1c14" stroke-width="2" stroke-linejoin="round"/><path d="M12 11l2 4 2-2 2 3 2-5z" fill="#ff7a2a" stroke="#c43a10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="6" r="2.5" fill="#b9b0ac"/><circle cx="17" cy="4" r="2" fill="#d4cdc9"/><path d="M16 15v14" stroke="#ff7a2a" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></svg>熔岩魔龍</b><span>火山霸主 ・ 血量 32,000</span><em>魔龍會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除</em><em>獎勵：2000 金幣 + 10 張扭蛋券</em></button>
   <button type="button" class="bselc frost" data-bt="frost"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><g fill="none" stroke="#e8f8ff" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v26M5 9.500l22 13M27 9.500L5 22.500"/><path d="M12.500 5.500L16 9l3.500-3.500M12.500 26.500L16 23l3.500 3.500M5 14l5.500 1.500L9 10M27 14l-5.500 1.500L23 10M5 18l5.500-1.500L9 22M27 18l-5.500-1.500L23 22"/></g></svg>冰霜巨人</b><span>極地霸主 ・ 血量 40,000</span><em>每 30 秒凍住棋盤一塊 3×3，10 秒內含凍格的整行／整列消不掉；玩家不會扣血（HP 無限）</em><em>獎勵：2500 金幣 + 12 張扭蛋券</em></button>
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
@@ -1173,7 +1174,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 window.BOSS3D=(function(){
   const URL3='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
   let T,R,scene,cam,boss,body,arms=[],crown,eyes,coreMat,coreLight,flies,raf=0,on=false,loading=null,kind='forest',ex=null,S={},wings=[];
-  const FR={forest:{hh:3.8,hw:4.6,cy:3.35,cam:3.6},lava:{hh:4.4,hw:6.4,cy:3.75,cam:3.9},frost:{hh:4.6,hw:5.6,cy:3.8,cam:3.9}};
+  const FR={forest:{hh:3.8,hw:4.6,cy:3.35,cam:3.6},lava:{hh:4.4,hw:6.4,cy:3.75,cam:3.9},mini:{hh:4.4,hw:6.4,cy:3.75,cam:3.9},frost:{hh:4.6,hw:5.6,cy:3.8,cam:3.9}};
   let hitAt=-9,atkAt=-9,dieAt=0,rage=false,last=0,clock=0,barkMats=[];
   const stage=()=>document.getElementById('bossStage');
   const load=()=>loading||(loading=new Promise((ok,no)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src=URL3;s.onload=ok;s.onerror=()=>{loading=null;s.remove();no()};document.head.appendChild(s)}));
@@ -1547,10 +1548,10 @@ window.BOSS3D=(function(){
   }
   return{
     start(k){
-      k=(k==='lava'||k==='frost')?k:'forest';
+      k=(k==='lava'||k==='frost'||k==='mini')?k:'forest';
       on=true;hitAt=atkAt=-9;dieAt=0;rage=false;
       {const st=stage();if(st){st.classList.remove('is3d');if(R&&R.domElement.parentNode)R.domElement.remove()}}
-      load().then(()=>{if(!on)return;initR();if(!S[k]){({lava:buildLava,frost:buildFrost}[k]||build)();S[k]=pack()}use(k);const s=stage();s.insertBefore(R.domElement,s.firstChild);s.classList.add('is3d');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)})
+      load().then(()=>{if(!on)return;initR();if(!S[k]){({lava:buildLava,frost:buildFrost,mini:()=>{buildLava();boss.scale.setScalar(.68)}}[k]||build)();S[k]=pack()}use(k);const s=stage();s.insertBefore(R.domElement,s.firstChild);s.classList.add('is3d');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)})
         .catch(e=>console.warn('3D BOSS 無法啟用，使用平面造型',e));
     },
     stop(){on=false;cancelAnimationFrame(raf)},
@@ -1760,8 +1761,8 @@ const MODES=[
   {k:'mara',t:['馬拉','松'],en:'MARATHON',p:'1P',c:['#ffe46b','#f5b900'],d:'單人闖關共 15 關，每消 10 行升一關，方塊會越掉越快'},
   {k:'cube',t:['魔術','方塊'],en:'GRIDPOP',p:'2–4P',c:['#b86bff','#6a3de8'],d:'2–4 人各自在 8×8 棋盤拖方塊消行，不互相攻擊；沒空間放就淘汰，最後存活的人獲勝'}];
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
-const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'}};
-const btKey=x=>x==='lava'||x==='frost'?x:'forest';
+const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'},mini:{name:'小熔岩魔龍',sub:'火山幼龍',max:3000,coin:200,tix:0,place:'火山'}};
+const btKey=x=>x==='lava'||x==='frost'||x==='mini'?x:'forest';
 const btOf=c=>BT[btKey(c&&c.bt)];
 const BOSS_MODE={k:'boss',t:['BOSS','戰'],en:'BOSS RAID',p:'1–4P',c:['#7fd65a','#2f8f3a'],d:'森林 BOSS 戰：魔術方塊協力，切換攻擊／補血，全員準備後一起開打'};
 let bossPick=false;
@@ -1945,7 +1946,7 @@ function updateWait(){const ids=allIds(),box=$('slots');
   $('rowItem').hidden=CFG.mode!=='cube';{const sg=$('segItem');sg.classList.toggle('ro',!host);[...sg.children].forEach(x=>x.classList.toggle('on',(CFG.items?'1':'0')===x.dataset.v))}
   $('cfgDesc').textContent=(CFG.mode==='ko'?'限時 '+CFG.dur/60+' 分鐘。被 K.O. 會立刻重生，最後攻擊你的人得 1 次 KO，KO 最多的人獲勝（同分比攻擊行數）。'
     :CFG.mode==='cube'?'每人各自在 8×8 棋盤拖方塊、湊滿整行整列消除；不會互相攻擊，沒空間放方塊就淘汰，最後存活的人獲勝。每 100 分可得 10 金幣 + 10 經驗，第一名另有額外獎勵。'+(CFG.items?'道具模式：可使用商店購買的道具（炸彈、凍結），每種道具每場限用 1 次。':'')
-    :CFG.mode==='spr'?'所有人同時開跑、不互相攻擊，最先消掉 40 行的人獲勝；堆到頂就出局。':CFG.mode==='boss'?btOf(CFG).name+' BOSS 戰（魔術方塊，血量 '+btOf(CFG).max.toLocaleString()+'）。切換攻擊／補血方塊；攻擊與補血皆可疊全隊 COMBO（補血基礎每行 +5，COMBO 會加成）。BOSS 每 5 秒攻擊全隊 -5 HP。'+(CFG.bt==='lava'?'魔龍每 20 秒會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除。':'')+'擊破 BOSS 每人 '+btOf(CFG).coin+' 金幣 + '+btOf(CFG).tix+' 張扭蛋券。':'被方塊堆到頂就淘汰，最後存活的人獲勝。')+(host?'':'　模式由 HOST 在大廳選定。');
+    :CFG.mode==='spr'?'所有人同時開跑、不互相攻擊，最先消掉 40 行的人獲勝；堆到頂就出局。':CFG.mode==='boss'?btOf(CFG).name+' BOSS 戰（魔術方塊，血量 '+btOf(CFG).max.toLocaleString()+'）。切換攻擊／補血方塊；攻擊與補血皆可疊全隊 COMBO（補血基礎每行 +5，COMBO 會加成）。'+(CFG.bt==='mini'?'玩家 HP 無限，不會倒下。':'BOSS 每 5 秒攻擊全隊 -5 HP。')+(CFG.bt==='lava'||CFG.bt==='mini'?'魔龍每 20 秒會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除。':'')+'擊破 BOSS 每人 '+btOf(CFG).coin+' 金幣'+(btOf(CFG).tix?' + '+btOf(CFG).tix+' 張扭蛋券':'')+'。':'被方塊堆到頂就淘汰，最後存活的人獲勝。')+(host?'':'　模式由 HOST 在大廳選定。');
   const b=$('bReady');b.className='btn '+(myReady?'ghost':'go');b.innerHTML=svg(myReady?'x':'check')+(myReady?'取消準備':'準備！')}
 const CHAT_MSGS=['要開啟道具賽!','趕快準備!','稍等一下','第一名是我'];
 let chatCd=0;
@@ -2546,7 +2547,7 @@ function payout(o){if(!G)return null;if(G.paid)return G.earn;G.paid=1;const md=M
     if(md==='spr')P.push(['消行',Math.floor(Math.min(SPR_N,G.lines)/2)]);else P.push(['攻擊',Math.min(30,G.sent)])}
   const xg=xpGain(o),b0=lvInfo(XP.t);XP.t+=xg;SS('tb-xp',String(XP.t));const b1=lvInfo(XP.t);
   {let bn=0;for(let l=b0.l+1;l<=b1.l;l++)bn+=lvBonus(l);if(bn)P.push(['升級',bn])}
-  const parts=P.filter(p=>p[1]>0);let tot=parts.reduce((a,p)=>a+p[1],0);if(md==='boss'&&o.cls==='win')parts.push(['扭蛋券','×'+btOf(MC).tix]);if(md==='cube'&&G.party){if(tot>0&&(INV.party|0)>0){parts.push(['派對模式 ×10',tot*9]);tot*=10;INV.party-=1;invSave();G.partyUsed=1}else if(tot===0){G.partyKept=1;setTimeout(()=>toast('本場沒有獲得金幣，派對模式道具未消耗',3200),900)}}addCoins(tot);return G.earn={tot,parts,xp:{g:xg,b0,b1}}}
+  const parts=P.filter(p=>p[1]>0);let tot=parts.reduce((a,p)=>a+p[1],0);if(md==='boss'&&o.cls==='win'&&btOf(MC).tix>0)parts.push(['扭蛋券','×'+btOf(MC).tix]);if(md==='cube'&&G.party){if(tot>0&&(INV.party|0)>0){parts.push(['派對模式 ×10',tot*9]);tot*=10;INV.party-=1;invSave();G.partyUsed=1}else if(tot===0){G.partyKept=1;setTimeout(()=>toast('本場沒有獲得金幣，派對模式道具未消耗',3200),900)}}addCoins(tot);return G.earn={tot,parts,xp:{g:xg,b0,b1}}}
 
 // 季節：聖誕＝12 月；過年＝農曆臘月十六～正月十五；中秋＝農曆八月初一～二十。網址加 ?season=xmas,cny,moon 可強制預覽
 const SEASON=(()=>{const S=new Set,d=new Date();if(d.getMonth()===11)S.add('xmas');
@@ -2812,7 +2813,7 @@ function releaseGpBlob(){
 function loadGPFrame(seed){
   const html=getGPHtml();
   if(!html)return;
-  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc)+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&BOSS.bt==='lava'?1:0)+';'+cbSkinJs()+'<\/script>';
+  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc)+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
   const full=html.replace('</head>',inj+'</head>');
   releaseGpBlob();
   try{
@@ -3268,7 +3269,7 @@ function bossUI(){
   const r=Math.max(0,BOSS.hp/BOSS_MAX);
   $('bossHpFill').style.transform='scaleX('+r+')';
   $('bossHpTx').textContent=Math.max(0,Math.floor(BOSS.hp)).toLocaleString()+' / '+BOSS_MAX.toLocaleString();
-  const fz=BOSS.bt==='frost',pr=fz?100:Math.max(0,BOSS.php/BOSS_PHP)*100;
+  const fz=BOSS.bt==='frost'||BOSS.bt==='mini',pr=fz?100:Math.max(0,BOSS.php/BOSS_PHP)*100;
   $('myHpFill').style.width=pr+'%';
   $('myHpTx').textContent=fz?'∞':Math.max(0,Math.floor(BOSS.php));
   $('bossCombo').textContent=BOSS.combo>=2?('全隊 COMBO ×'+BOSS.combo):'';
@@ -3307,7 +3308,7 @@ function bossFrostStart(){clearInterval(BOSS.frzT);BOSS.frzN=0;
     toast(BOSS.frzN>1?'冰霜巨人又凍住了棋盤！':'冰霜巨人凍住了棋盤！含凍格的整行／整列 10 秒內消不掉',BOSS.frzN>1?1500:3200)},30000)}
 function bossIdle(){   // 太久沒放方塊：BOSS 戰不直接失敗，改扣 10 點血
   if(!BOSS.on||BOSS.done||BOSS.downed||phase!=='play'||BOSS.php<=0)return;
-  if(BOSS.bt==='frost'){toast('太久沒放方塊了！',1400);return}
+  if(BOSS.bt==='frost'||BOSS.bt==='mini'){toast('太久沒放方塊了！',1400);return}
   BOSS.php=Math.max(0,BOSS.php-10);bossUI();bossFloat(10,'boss');SFX.garbage&&SFX.garbage();vib([30,40,30]);
   toast('太久沒放方塊，血量 -10',1600);
   if(BOSS.php<=0)bossDown()}
@@ -3315,7 +3316,10 @@ function bossHitPlayers(fromHost){
   if(!BOSS.on||BOSS.done)return;
   if(phase!=='play'&&phase!=='spec')return;
   if(BOSS.php<=0)return;
-  if(BOSS.bt==='frost'){const f=$('bossFace');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');BOSS3D.atk()}return}   // 冰霜巨人：玩家不會扣血，只做出攻擊動作
+  if(BOSS.bt==='frost'||BOSS.bt==='mini'){const f=$('bossFace');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');BOSS3D.atk()}
+    if(BOSS.bt==='mini'&&phase==='play'){BOSS.atkN=(BOSS.atkN|0)+1;
+      if(BOSS.atkN%4===0){try{cbPost({t:'gp-rocks',n:2})}catch(e){}toast(BOSS.rockHint?'熔岩石落下！':'小熔岩魔龍丟下熔岩石！消掉含石頭的整行／整列才能清除',BOSS.rockHint?1200:2800);BOSS.rockHint=1}}
+    return}   // 冰霜巨人：玩家不會扣血，只做出攻擊動作
   BOSS.php=Math.max(0,BOSS.php-BOSS_HIT);
   bossUI();
   const face=$('bossFace');if(face){face.classList.remove('atk');void face.offsetWidth;face.classList.add('atk');BOSS3D.atk()}
@@ -3460,7 +3464,7 @@ function bossTeardown(){
   BOSS3D.stop();bmStop(true);
   clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
   BOSS.on=false;BOSS.done=false;BOSS.combo=0;
-  document.body.classList.remove('bossForest','bossLava','bossFrost');bossSkin('forest');BOSS_MAX=BT.forest.max;
+  document.body.classList.remove('bossForest','bossLava','bossFrost','bossNoHurt');bossSkin('forest');BOSS_MAX=BT.forest.max;
   $('game')&&$('game').classList.remove('mboss');
   const layer=$('bossDmgLayer');if(layer)layer.innerHTML='';
 }
@@ -3515,7 +3519,7 @@ const FROST_SVG='<svg class="bsSvg" viewBox="0 -8 360 208" preserveAspectRatio="
 function bossSkin(bt){
   const f=$('bossFace'),nm=document.querySelector('#bossStage .bhName');if(!f)return;
   if(!window._forestFace)window._forestFace=f.innerHTML;
-  f.innerHTML=bt==='lava'?LAVA_SVG:bt==='frost'?FROST_SVG:window._forestFace;
+  f.innerHTML=bt==='lava'||bt==='mini'?LAVA_SVG:bt==='frost'?FROST_SVG:window._forestFace;
   if(nm){const T=BT[btKey(bt)];nm.innerHTML=T.name+'<small>'+T.sub+'</small>'}
 }
 // 房主離開 BOSS 戰：由房間裡下一位接手，戰鬥照常繼續（不會因為對手離開就判勝利）
@@ -3532,7 +3536,7 @@ function beginBoss(seed,ids){
   ids=ids&&ids.length?ids:[me.id];
   const bt=btKey(MC.bt);BOSS_MAX=BT[bt].max;
   BOSS={on:true,order:ids.map(String),gone:new Set(),hostId:String(ids[0]),bt:bt,atkN:0,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,lastLines:0,atkT:0,cmbT:0,done:false,alive:new Set(ids.map(String)),host:String(ids[0])===String(me.id)};
-  document.body.classList.add({lava:'bossLava',frost:'bossFrost'}[bt]||'bossForest');bossSkin(bt);
+  document.body.classList.add({lava:'bossLava',mini:'bossLava',frost:'bossFrost'}[bt]||'bossForest');if(bt==='mini')document.body.classList.add('bossNoHurt');bossSkin(bt);
   beginCube(seed|0,ids);
   $('game').classList.add('mboss');
   const cp=$('cbPlay');if(cp){cp.hidden=false;cp.style.pointerEvents='auto'}
@@ -3543,7 +3547,7 @@ function beginBoss(seed,ids){
   if(BOSS.host){
     BOSS.atkT=setInterval(()=>{if(!BOSS.on||BOSS.done)return;send({t:'batk'});bossHitPlayers(true)},BOSS_IV);
   }
-  toast(bt==='frost'?'雪山 BOSS 戰：冰霜巨人！玩家不會扣血，專心輸出，小心每 30 秒的冰凍':BT[bt].place+' BOSS 戰：'+BT[bt].name+'！全員協力，切換攻擊／補血',2600);
+  toast(bt==='mini'?'火山 BOSS 戰：小熔岩魔龍！玩家 HP 無限，小心熔岩石':bt==='frost'?'雪山 BOSS 戰：冰霜巨人！玩家不會扣血，專心輸出，小心每 30 秒的冰凍':BT[bt].place+' BOSS 戰：'+BT[bt].name+'！全員協力，切換攻擊／補血',2600);
 }
 function lobbyStartBoss(){
   // 從大廳 BOSS 按鈕：帶入 BOSS 模式並進入建房流程
