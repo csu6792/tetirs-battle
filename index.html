@@ -1680,10 +1680,15 @@ const SFX={
     stack(root*2/3,2*st,fin,.11,true);stack(root,2*st,fin,.05,true);stack(root*2/3,2*st,fin,.05,true,1);stack(root,2*st,fin,.025,true,1);
     stack(root*2/3,3*st,fin,.06,true);noise(.02,.08,3*st,5000,1200,'highpass')},
   hit(){noise(.14,.22,0,2500,300)},
-  bossHit(big){const v=big?1:.7,d=.09;   // 延後一點點，才不會跟放方塊的聲音疊在一起
-    tone(170,.16,'sine',.6*v,d,48);noise(.05,.5*v,d,2600,900,'bandpass');noise(.16,.3*v,d+.015,900,160);
-    tone(big?150:190,big?.32:.18,'sawtooth',.16*v,d+.05,big?62:105);
-    if(big){noise(.09,.3,d+.08,4200,1500,'bandpass');tone(70,.3,'sine',.5,d+.06,40)}},
+  // RPG 打怪音效：出手「咻」（揮劍／魔法破空）→ 約 0.46 秒後彗星命中：金屬劍擊「鏘」＋肉擊重音＋怪物吼；消行重擊再加魔法爆裂與上升琶音
+  bossHit(big){const v=big?1:.7,d=.46;
+    noise(.16,.34*v,0,1200,5200,'bandpass');tone(420,.2,'triangle',.08*v,0,1500);
+    if(big){tone(660,.3,'sine',.07,.02,1900);noise(.2,.2,.04,800,4200,'bandpass')}
+    noise(.05,.55*v,d,3200,1200,'bandpass');tone(1320,.13,'square',.07*v,d,880);tone(1980,.18,'triangle',.05*v,d+.005,1500);
+    tone(170,.16,'sine',.6*v,d,48);noise(.16,.3*v,d+.015,900,160);
+    tone(big?150:200,big?.34:.2,'sawtooth',.14*v,d+.05,big?60:110);
+    if(big){noise(.12,.32,d+.05,4500,1500,'bandpass');tone(70,.3,'sine',.5,d+.05,40);
+      [84,88,91,96].forEach((m,i)=>tone(mtof(m),.14,'square',.045,d+.1+i*.045))}},
   coin(){[[88,0],[93,.07],[100,.14]].forEach(([m,t])=>{tone(mtof(m),.16,'square',.06,t);tone(mtof(m+12),.12,'sine',.05,t+.02)})},
   buy(){[[76,0],[79,.07],[84,.14],[88,.21],[91,.28]].forEach(([m,t])=>tone(mtof(m),.18,'square',.07,t));noise(.25,.08,.2,7000,2000,'highpass')},
   incoming(){tone(110,.3,'sawtooth',.12,0,55);noise(.3,.25,0,600,80)},
@@ -3270,7 +3275,7 @@ function bmStop(now){
   BM.node=null;BM.g=null;try{n.stop(now?0:AC.currentTime+.85)}catch(e){}
 }
 document.addEventListener('visibilitychange',()=>bmRamp([[document.hidden?0:BM.vol,.2]]));
-function bossHitSfx(big){SFX.bossHit(big);bmDuck()}
+function bossHitSfx(big){SFX.bossHit(big);setTimeout(bmDuck,380)}   // 音樂在命中時才讓路
 let BOSS_MAX=16000;const BOSS_PHP=100,BOSS_HIT=5,BOSS_IV=5000;
 let BOSS={on:false,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,atkT:0,cmbT:0,done:false};
 function bossUI(){
