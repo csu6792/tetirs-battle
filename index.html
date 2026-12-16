@@ -718,6 +718,23 @@ body.bossLava #bossStage .ff{background:#ffb347;box-shadow:0 0 8px 2px #ff6a1a;a
 @keyframes bsArmR{50%{transform:rotate(-6deg)}}
 #bossFace.atk .bsArmR{animation:bsSlamR .55s}
 @keyframes bsSlamR{30%{transform:rotate(-38deg)}65%{transform:rotate(14deg)}}
+/* 冰霜巨人場景（雪山、極光） */
+body.bossFrost{--lbg:linear-gradient(#06142a 0%,#0c2c4a 45%,#2a5c80 100%);--lbc:#06142a;--lft:rgba(6,20,42,.5)}
+body.bossFrost #game{background:radial-gradient(ellipse 130% 50% at 50% 0%,rgba(80,255,190,.32) 0%,transparent 60%),radial-gradient(ellipse 90% 40% at 18% 8%,rgba(150,110,255,.3),transparent 65%),linear-gradient(180deg,#06142a 0%,#0c2c4a 45%,#2a5c80 80%,#7fb4d4 100%);overflow:hidden}
+body.bossFrost #game::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(100deg,transparent 18%,rgba(90,255,190,.14) 34%,rgba(120,200,255,.12) 52%,rgba(170,120,255,.14) 68%,transparent 84%);animation:frAur 8s ease-in-out infinite alternate}
+@keyframes frAur{from{transform:translateX(-8%) skewX(-6deg);opacity:.65}to{transform:translateX(8%) skewX(6deg);opacity:1}}
+body.bossFrost #game::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;pointer-events:none!important;z-index:0;background:#eaf6ff;opacity:.28;clip-path:polygon(0 100%,0 58%,12% 36%,22% 56%,34% 20%,44% 46%,56% 12%,66% 44%,78% 26%,88% 52%,100% 34%,100% 100%)}
+body.bossFrost #fall{display:none!important}
+body.bossFrost #bossHud{margin-top:6px}
+body.bossFrost #bossStage{background:radial-gradient(ellipse 80% 50% at 50% 0%,rgba(90,255,190,.45),transparent),radial-gradient(ellipse 60% 40% at 82% 10%,rgba(160,120,255,.35),transparent),linear-gradient(#071a35,#14456a 60%,#8fc4e0);box-shadow:inset 0 0 0 2px rgba(170,230,255,.5),inset 0 0 26px rgba(0,30,60,.55)}
+body.bossFrost #bossStage::before{content:"";position:absolute;left:0;right:0;bottom:0;height:58%;background:#e8f6ff;opacity:.9;clip-path:polygon(0 100%,0 66%,10% 44%,18% 60%,30% 28%,40% 50%,50% 22%,60% 46%,72% 30%,82% 56%,92% 40%,100% 62%,100% 100%)}
+body.bossFrost #bossStage .ff{background:#fff;box-shadow:0 0 6px 2px rgba(190,235,255,.9);animation-name:frSnow}
+@keyframes frSnow{0%{opacity:0;transform:translate(0,-14px)}30%{opacity:1}100%{opacity:0;transform:translate(-8px,34px)}}
+body.bossFrost .bsGlow{fill:#8fe9ff;filter:drop-shadow(0 0 6px #44c8ff)}
+body.bossFrost #bossStage.rage .bsGlow{fill:#c77dff;filter:drop-shadow(0 0 8px #9a3cff)}
+body.bossFrost #bHealMode{display:none}   /* 玩家不扣血，不需要補血模式 */
+.bselc.frost{background:linear-gradient(135deg,#3b9fe0,#1c3f86)}
+.bselp{max-height:calc(100dvh - 32px);overflow:auto}
 .bselp{display:flex;flex-direction:column;gap:10px;align-items:stretch}
 .bselc{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:0;border-radius:16px;color:#fff;cursor:pointer;background:linear-gradient(135deg,#3f9a3a,#1f5a2a);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .bselc.lava{background:linear-gradient(135deg,#e2561e,#7a1a0c)}
@@ -1141,6 +1158,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 <div class="ovl" id="bossSel" hidden><div class="panel wide bselp"><h3 class="gttl">選擇 BOSS</h3>
   <button type="button" class="bselc" data-bt="forest"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><rect x="14" y="24" width="4" height="6" rx="1" fill="#8d6e3b" stroke="#4a3418" stroke-width="1.5"/><path d="M16 3l8 9h-4l6 8H6l6-8H8z" fill="#5bc25a" stroke="#1f6b2c" stroke-width="2" stroke-linejoin="round"/></svg>樹精咕咕</b><span>森林守護者 ・ 血量 16,000</span><em>獎勵：1000 金幣 + 5 張扭蛋券</em></button>
   <button type="button" class="bselc lava" data-bt="lava"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><path d="M3 29L12 11h8l9 18z" fill="#7a4a3a" stroke="#3a1c14" stroke-width="2" stroke-linejoin="round"/><path d="M12 11l2 4 2-2 2 3 2-5z" fill="#ff7a2a" stroke="#c43a10" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="6" r="2.5" fill="#b9b0ac"/><circle cx="17" cy="4" r="2" fill="#d4cdc9"/><path d="M16 15v14" stroke="#ff7a2a" stroke-width="2.5" stroke-linecap="round" opacity=".9"/></svg>熔岩魔龍</b><span>火山霸主 ・ 血量 32,000</span><em>魔龍會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除</em><em>獎勵：2000 金幣 + 10 張扭蛋券</em></button>
+  <button type="button" class="bselc frost" data-bt="frost"><b><svg viewBox="0 0 32 32" width="22" height="22" style="vertical-align:-5px;margin-right:5px" aria-hidden="true"><g fill="none" stroke="#e8f8ff" stroke-width="2.4" stroke-linecap="round"><path d="M16 3v26M5 9.500l22 13M27 9.500L5 22.500"/><path d="M12.500 5.500L16 9l3.500-3.500M12.500 26.500L16 23l3.500 3.500M5 14l5.500 1.500L9 10M27 14l-5.500 1.500L23 10M5 18l5.500-1.500L9 22M27 18l-5.500-1.500L23 22"/></g></svg>冰霜巨人</b><span>極地霸主 ・ 血量 40,000</span><em>每 30 秒凍住棋盤一塊 3×3，10 秒內含凍格的整行／整列消不掉；玩家不會扣血（HP 無限）</em><em>獎勵：2500 金幣 + 12 張扭蛋券</em></button>
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
 <div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gtkp"><span class="gti"></span><span>扭蛋券</span><b id="gTk">0</b></div><div id="gStage"><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll" hidden>全部抽完</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
@@ -1153,7 +1171,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 window.BOSS3D=(function(){
   const URL3='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
   let T,R,scene,cam,boss,body,arms=[],crown,eyes,coreMat,coreLight,flies,raf=0,on=false,loading=null,kind='forest',ex=null,S={},wings=[];
-  const FR={forest:{hh:3.8,hw:4.6,cy:3.35,cam:3.6},lava:{hh:4.4,hw:6.4,cy:3.75,cam:3.9}};
+  const FR={forest:{hh:3.8,hw:4.6,cy:3.35,cam:3.6},lava:{hh:4.4,hw:6.4,cy:3.75,cam:3.9},frost:{hh:4.6,hw:5.6,cy:3.8,cam:3.9}};
   let hitAt=-9,atkAt=-9,dieAt=0,rage=false,last=0,clock=0,barkMats=[];
   const stage=()=>document.getElementById('bossStage');
   const load=()=>loading||(loading=new Promise((ok,no)=>{if(window.THREE)return ok();const s=document.createElement('script');s.src=URL3;s.onload=ok;s.onerror=()=>{loading=null;s.remove();no()};document.head.appendChild(s)}));
@@ -1395,6 +1413,111 @@ window.BOSS3D=(function(){
     wings.length&&0;
   }
 
+  function buildFrost(){
+    initR();arms=[];barkMats=[];ex=null;wings=[];
+    scene=new T.Scene();scene.fog=new T.Fog(0x16324c,26,72);
+    cam=new T.PerspectiveCamera(34,2,.1,100);
+    const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
+    gr.addColorStop(0,'#050c24');gr.addColorStop(.45,'#0f3a5e');gr.addColorStop(.8,'#3c7ea6');gr.addColorStop(1,'#16324c');g.fillStyle=gr;g.fillRect(0,0,4,256);
+    scene.background=new T.CanvasTexture(c);
+    const ramp=new T.DataTexture(new Uint8Array([85,85,85,255,170,170,170,255,255,255,255,255]),3,1);
+    ramp.minFilter=ramp.magFilter=T.NearestFilter;ramp.needsUpdate=true;
+    const toon=c=>new T.MeshToonMaterial({color:c,gradientMap:ramp});
+    const line=new T.MeshBasicMaterial({color:0x0a1a2c,side:T.BackSide});
+    const outline=(m,w=.06)=>{const o=new T.Mesh(m.geometry,line);m.geometry.computeBoundingBox();const s=m.geometry.boundingBox.getSize(new T.Vector3());
+      o.scale.set(1+w*2/Math.max(s.x,.3),1+w*2/Math.max(s.y,.3),1+w*2/Math.max(s.z,.3));m.add(o);return m};
+    const mesh=(geo,mat,x=0,y=0,z=0,p=scene)=>{const m=new T.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m};
+    let seed=23;const rnd=(a,b)=>a+(b-a)*((seed=(seed*16807)%2147483647)/2147483647);
+    scene.add(new T.HemisphereLight(0xa8dcff,0x1a2c40,.7));
+    const key=new T.DirectionalLight(0xeaf6ff,.85);key.position.set(4,8,8);scene.add(key);
+    const rim=new T.DirectionalLight(0x56ffb4,.75);rim.position.set(-5,5,-6);scene.add(rim);
+    const under=new T.PointLight(0x6ad8ff,1.1,14);under.position.set(0,.6,3.5);scene.add(under);
+    // 星星
+    const stars=[];for(let i=0;i<110;i++)stars.push(rnd(-32,32),rnd(6,22),-30);
+    const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(stars,3));
+    scene.add(new T.Points(sg,new T.PointsMaterial({color:0xdff0ff,size:.1,fog:false})));
+    // 極光：三片會擺動的布幕
+    const ac=document.createElement('canvas');ac.width=4;ac.height=128;
+    {const g2=ac.getContext('2d'),gg=g2.createLinearGradient(0,0,0,128);gg.addColorStop(0,'rgba(255,255,255,0)');gg.addColorStop(.3,'rgba(255,255,255,.55)');gg.addColorStop(.8,'rgba(255,255,255,.95)');gg.addColorStop(1,'rgba(255,255,255,0)');g2.fillStyle=gg;g2.fillRect(0,0,4,128)}
+    const atex=new T.CanvasTexture(ac),SEG=48,aur=[];
+    [[0x4dffb0,12.5,-26,.75,0],[0x55c8ff,10.5,-23,.55,2.1],[0xb08bff,13.5,-28,.5,4.2]].forEach(([col,y,z,op,ph])=>{
+      const geo=new T.PlaneGeometry(40,9,SEG,1),m=mesh(geo,new T.MeshBasicMaterial({color:col,map:atex,transparent:true,opacity:op,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,fog:false}),0,y,z);
+      const bx=[],a=geo.attributes.position;for(let i=0;i<a.count;i++)bx.push(a.getX(i));aur.push({geo,bx,z,ph,m})});
+    // 雪山（遠景）：山體＋雪帽
+    const rockM=toon(0x35506e),snowM=toon(0xf0f9ff);
+    const peak=(x,z,h,r)=>{mesh(new T.ConeGeometry(r,h,6),rockM,x,h/2,z);const sh=h*.38;mesh(new T.ConeGeometry(r*.38,sh,6),snowM,x,h-sh/2,z)};
+    peak(0,-27,17,10);peak(-15,-23,11,7);peak(16,-22,12.5,7.5);peak(-28,-18,8,6);peak(29,-17,8.5,6);peak(-7,-20,7,5);peak(8,-19,6,4.6);
+    // 雪地、雪堆、松樹、冰晶
+    const floor=mesh(new T.CircleGeometry(48,40),toon(0xd5e6f2),0,0,0);floor.rotation.x=-Math.PI/2;
+    const drift=toon(0xeef7fd);
+    for(let i=0;i<12;i++){const s=(i%2?1:-1),d=mesh(new T.SphereGeometry(rnd(.8,2),12,8),drift,s*rnd(4,14),0,rnd(-11,1));d.scale.y=.35}
+    const trunk=toon(0x4a3426),leaf=toon(0x1f5a66);
+    const pine=(x,z,s)=>{mesh(new T.CylinderGeometry(.12*s,.16*s,.6*s,6),trunk,x,.3*s,z);for(let i=0;i<3;i++){mesh(new T.ConeGeometry((1.1-i*.28)*s,(1.3-i*.2)*s,7),leaf,x,(.9+i*.7)*s,z);mesh(new T.ConeGeometry((.8-i*.2)*s,.5*s,7),snowM,x,(1.3+i*.7)*s,z)}};
+    [[-7.5,-6,1.3],[8,-7,1.5],[-11,-3,1.1],[11.5,-2,1.2],[-5.5,-11,1.7],[5.5,-12,1.6],[-14,-9,1.9],[14,-10,1.8]].forEach(([x,z,s])=>pine(x,z,s));
+    const crM=new T.MeshBasicMaterial({color:0x9ae8ff,transparent:true,opacity:.7,fog:false});
+    for(let i=0;i<9;i++){const s=(i%2?1:-1),h=rnd(1,2.4),cr=mesh(new T.ConeGeometry(rnd(.2,.4),h,5),crM,s*rnd(3.8,9),h/2,rnd(-6,2));cr.rotation.z=rnd(-.25,.25)}
+    // ----- 冰霜巨人本體 -----
+    boss=new T.Group();scene.add(boss);body=new T.Group();boss.add(body);
+    const ice=toon(0x7cc7ee),iceD=toon(0x3f86c0),fur=toon(0xeaf5fb),dark=toon(0x1d3a5c),spk=toon(0xbfeeff),tusk=toon(0xf4fbff);
+    barkMats=[ice,iceD,fur,dark,spk,tusk];
+    const up=new T.Vector3(0,1,0);
+    const limb=(pts,r0,r1,mat,p)=>{const cv=new T.CatmullRomCurve3(pts.map(v=>new T.Vector3(...v))),N=20,S2=9;
+      const geo=new T.TubeGeometry(cv,N,1,S2,false),a=geo.attributes.position,q=new T.Vector3();
+      for(let i=0;i<=N;i++){const o=cv.getPointAt(i/N),r=r0+(r1-r0)*i/N;for(let j=0;j<=S2;j++){const n=i*(S2+1)+j;q.fromBufferAttribute(a,n).sub(o).multiplyScalar(r).add(o);a.setXYZ(n,q.x,q.y,q.z)}}
+      const m=mesh(geo,mat,0,0,0,p);const ol=geo.clone(),b=ol.attributes.position,nm=geo.attributes.normal;
+      for(let i=0;i<b.count;i++)b.setXYZ(i,b.getX(i)+nm.getX(i)*.05,b.getY(i)+nm.getY(i)*.05,b.getZ(i)+nm.getZ(i)*.05);
+      mesh(ol,line,0,0,0,p);mesh(new T.SphereGeometry(r1,9,7),mat,...pts[pts.length-1],p);return m};
+    const spike=(a,dir,len,r,mat,p)=>{const d=new T.Vector3(...dir).normalize(),m=mesh(new T.ConeGeometry(r,len,7),mat,a[0]+d.x*len/2,a[1]+d.y*len/2,a[2]+d.z*len/2,p);m.quaternion.setFromUnitVectors(up,d);return outline(m,.025)};
+    // 雙腿與腳
+    [-1,1].forEach(s=>{
+      const lg=mesh(new T.CylinderGeometry(.85,1.0,1.8,14),iceD,s*1.0,.95,0,body);outline(lg,.05);
+      const ft=mesh(new T.SphereGeometry(.85,14,10),ice,s*1.05,.28,.55,body);ft.scale.set(1.1,.5,1.5);outline(ft,.04);
+      [-.3,0,.3].forEach(dx=>spike([s*1.05+dx,.3,1.5],[dx*.3,-.1,1],.38,.1,spk,body))});
+    // 軀幹
+    const prof=[[0,1.7],[1.45,1.7],[1.9,2.3],[2.15,3.3],[2.05,4.2],[1.5,4.8],[.8,5.1],[0,5.15]].map(p=>new T.Vector2(p[0],p[1]));
+    const tg=new T.LatheGeometry(prof,28),pos=tg.attributes.position;
+    for(let i=0;i<pos.count;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),k=1+.03*Math.sin(y*8)+.02*Math.sin(Math.atan2(x,z)*7);pos.setX(i,x*k);pos.setZ(i,z*k*.8)}
+    tg.computeVertexNormals();outline(mesh(tg,ice,0,0,0,body),.07);
+    const fb=mesh(new T.SphereGeometry(1,18,12),fur,0,3.1,1.15,body);fb.scale.set(1.15,1.35,.7);outline(fb,.04);
+    const belt=mesh(new T.CylinderGeometry(1.8,1.9,.36,20),dark,0,2.0,0,body);outline(belt,.04);
+    // 胸口冰核
+    coreMat=new T.MeshBasicMaterial({color:0x66d8ff,fog:false});
+    const core=mesh(new T.OctahedronGeometry(.4),coreMat,0,3.65,1.55,body);core.scale.y=1.4;outline(core,.05);
+    coreLight=new T.PointLight(0x66d8ff,1.1,6);coreLight.position.set(0,3.7,2.4);body.add(coreLight);
+    // 肩甲與冰刺
+    [-1,1].forEach(s=>{
+      const sh=mesh(new T.SphereGeometry(.95,16,12),iceD,s*2.15,4.25,0,body);outline(sh,.05);
+      spike([s*2.1,4.9,0],[s*.35,1,0],1.4,.3,spk,body);spike([s*2.7,4.6,0],[s*1,.7,0],1.0,.22,spk,body);spike([s*1.6,5.0,-.2],[-s*.1,1,-.2],1.0,.2,spk,body)});
+    // 手臂（攻擊時揮擊）
+    [-1,1].forEach(s=>{
+      const arm=new T.Group();arm.position.set(s*2.25,4.1,.15);body.add(arm);arms.push({g:arm,s});
+      limb([[0,0,0],[s*.45,-1.2,.35],[s*.55,-2.4,.9]],.62,.5,ice,arm);
+      const fist=mesh(new T.SphereGeometry(.78,14,10),iceD,s*.58,-2.6,1.0,arm);outline(fist,.05);
+      [-.4,0,.4].forEach(dx=>spike([s*.58+dx,-2.5,1.6],[dx*.4,-.2,1],.5,.13,spk,arm))});
+    // 頭、鬍鬚、冰冠
+    crown=new T.Group();crown.position.set(0,5.6,.3);body.add(crown);
+    const skull=mesh(new T.SphereGeometry(1.0,20,14),ice,0,.55,.1,crown);skull.scale.set(1.05,.95,1.0);outline(skull,.06);
+    const brow=mesh(new T.SphereGeometry(.8,14,10),iceD,0,.9,.72,crown);brow.scale.set(1.3,.35,.55);
+    const hole=new T.MeshBasicMaterial({color:0x0a1a2c});
+    eyes=new T.MeshBasicMaterial({color:0x8fe9ff,fog:false});
+    [-1,1].forEach(s=>{
+      const so=mesh(new T.SphereGeometry(.3,16,10),hole,s*.42,.62,.82,crown);so.scale.set(1.2,.6,.5);so.rotation.z=-s*.3;
+      const e=mesh(new T.SphereGeometry(.22,16,10),eyes,s*.42,.62,.93,crown);e.scale.set(1.2,.55,.5);e.rotation.z=-s*.3;
+      limb([[s*.85,.8,0],[s*1.35,1.3,.1],[s*1.5,2.1,.3]],.25,.06,tusk,crown)});
+    const nose=mesh(new T.SphereGeometry(.22,12,8),iceD,0,.28,1.05,crown);nose.scale.set(.9,.8,1.1);
+    const mouth=mesh(new T.SphereGeometry(.3,12,8),hole,0,-.12,.98,crown);mouth.scale.set(1.5,.45,.4);
+    [-.8,-.4,0,.4,.8].forEach(x=>{const len=1.5-Math.abs(x)*.6,m=mesh(new T.ConeGeometry(.34,len,7),fur,x*.9,-.15-len/2,.85-Math.abs(x)*.2,crown);m.rotation.x=Math.PI;outline(m,.03)});
+    [-1,1].forEach(s=>{const mu=mesh(new T.SphereGeometry(.38,12,8),fur,s*.36,.02,1.02,crown);mu.scale.set(1.1,.45,.6)});
+    for(let i=0;i<7;i++){const a=(i/6-.5)*Math.PI*.9;spike([Math.sin(a)*.8,1.2,Math.cos(a)*.1-.1],[Math.sin(a)*.5,1,-.1],.9+Math.cos(a)*.5,.15,spk,crown)}
+    for(let i=0;i<5;i++)spike([0,3.2+i*.5,-1.8],[0,.6,-1],.6,.2,spk,body);
+    // 雪花（緩緩落下）＋極光擺動
+    const N2=140,ep=new Float32Array(N2*3),base=[];for(let i=0;i<N2;i++){const b=[rnd(-12,12),rnd(0,10),rnd(-8,5),rnd(.4,1.1)];base.push(b);ep.set(b.slice(0,3),i*3)}
+    const eg=new T.BufferGeometry();eg.setAttribute('position',new T.BufferAttribute(ep,3));
+    flies=new T.Points(eg,new T.PointsMaterial({color:0xffffff,size:.12,transparent:true,fog:false}));scene.add(flies);
+    ex=t=>{const a=eg.attributes.position;for(let i=0;i<N2;i++){const b=base[i];a.setXYZ(i,b[0]+Math.sin(t*.7+i)*.6,(((b[1]-t*b[3])%10)+10)%10,b[2])}a.needsUpdate=true;
+      aur.forEach(({geo,bx,z,ph})=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=bx[i];p.setZ(i,z+Math.sin(x*.32+t*.55+ph)*2.2)}p.needsUpdate=true})};
+  }
+
   function fit(){
     const el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return false;
     const pr=R.getPixelRatio();if(el.width!==Math.floor(w*pr)||el.height!==Math.floor(h*pr)){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
@@ -1412,7 +1535,7 @@ window.BOSS3D=(function(){
     boss.position.set(x,-d*1.6,z);boss.rotation.set(rx+d*.5,Math.sin(t*.55)*.14,rz+d*.35);
     arms.forEach(({g,s})=>{g.rotation.z=s*(br*.07+Math.max(0,slam)*.95+Math.min(0,slam)*.5);g.rotation.x=-Math.max(0,slam)*.5});
     const flash=h<.15?1:0;barkMats.forEach(m=>m.emissive.setScalar(flash*.55));
-    const col=rage?0xff3a22:0xffd93b;eyes.color.setHex(col);coreMat.color.setHex(rage?0xff4a2a:0xffc93a);
+    const fz=kind==='frost',col=rage?(fz?0xc77dff:0xff3a22):(fz?0x8fe9ff:0xffd93b);eyes.color.setHex(col);coreMat.color.setHex(rage?(fz?0xc77dff:0xff4a2a):(fz?0x66d8ff:0xffc93a));
     coreLight.color.setHex(col);coreLight.intensity=1+Math.sin(t*4*rs)*.35;
     if(ex)ex(t);else{flies.position.set(Math.sin(t*.4)*.5,Math.sin(t*.9)*.25,0);flies.material.opacity=.65+Math.sin(t*3)*.3}
     // 鏡頭：依畫面比例自動退遠，讓角色完整入鏡
@@ -1422,10 +1545,10 @@ window.BOSS3D=(function(){
   }
   return{
     start(k){
-      k=k==='lava'?'lava':'forest';
+      k=(k==='lava'||k==='frost')?k:'forest';
       on=true;hitAt=atkAt=-9;dieAt=0;rage=false;
       {const st=stage();if(st){st.classList.remove('is3d');if(R&&R.domElement.parentNode)R.domElement.remove()}}
-      load().then(()=>{if(!on)return;initR();if(!S[k]){(k==='lava'?buildLava:build)();S[k]=pack()}use(k);const s=stage();s.insertBefore(R.domElement,s.firstChild);s.classList.add('is3d');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)})
+      load().then(()=>{if(!on)return;initR();if(!S[k]){({lava:buildLava,frost:buildFrost}[k]||build)();S[k]=pack()}use(k);const s=stage();s.insertBefore(R.domElement,s.firstChild);s.classList.add('is3d');cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)})
         .catch(e=>console.warn('3D BOSS 無法啟用，使用平面造型',e));
     },
     stop(){on=false;cancelAnimationFrame(raf)},
@@ -1626,7 +1749,7 @@ let me={id:'p'+Math.random().toString(36).slice(2,8),name:''},players={},room=''
 const ITEM_MODE_OPEN=true,ITEM_SHOP_OPEN=true;   // 道具模式／道具購買（設為 false 可關閉）
 let INV={};try{INV=JSON.parse(LS('tb-items')||'{}')||{}}catch(e){INV={}}
 const invSave=()=>SS('tb-items',JSON.stringify(INV));
-const okCfg=c=>({mode:['ko','spr','mara','cube','boss'].includes(c&&c.mode)?c.mode:'surv',dur:[120,180,300].includes(c&&+c.dur)?+c.dur:120,items:ITEM_MODE_OPEN&&!!(c&&c.items),bt:c&&c.bt==='lava'?'lava':'forest'});
+const okCfg=c=>({mode:['ko','spr','mara','cube','boss'].includes(c&&c.mode)?c.mode:'surv',dur:[120,180,300].includes(c&&+c.dur)?+c.dur:120,items:ITEM_MODE_OPEN&&!!(c&&c.items),bt:btKey(c&&c.bt)});
 // 模式：大廳的模式卡決定（mara＝單人，不連線）
 const MODES=[
   {k:'surv',t:['生存','戰'],en:'SURVIVAL',p:'2–4P',c:['#ff9a4a','#f0601a'],d:'2–4 人同房，被方塊堆到頂就淘汰，最後存活的人獲勝'},
@@ -1635,8 +1758,9 @@ const MODES=[
   {k:'mara',t:['馬拉','松'],en:'MARATHON',p:'1P',c:['#ffe46b','#f5b900'],d:'單人闖關共 15 關，每消 10 行升一關，方塊會越掉越快'},
   {k:'cube',t:['魔術','方塊'],en:'GRIDPOP',p:'2–4P',c:['#b86bff','#6a3de8'],d:'2–4 人各自在 8×8 棋盤拖方塊消行，不互相攻擊；沒空間放就淘汰，最後存活的人獲勝'}];
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
-const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'}};
-const btOf=c=>BT[c&&c.bt==='lava'?'lava':'forest'];
+const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'}};
+const btKey=x=>x==='lava'||x==='frost'?x:'forest';
+const btOf=c=>BT[btKey(c&&c.bt)];
 const BOSS_MODE={k:'boss',t:['BOSS','戰'],en:'BOSS RAID',p:'1–4P',c:['#7fd65a','#2f8f3a'],d:'森林 BOSS 戰：魔術方塊協力，切換攻擊／補血，全員準備後一起開打'};
 let bossPick=false;
 const pickMode=()=>bossPick?BOSS_MODE:MODES[LMI];
@@ -2790,7 +2914,7 @@ function beginCube(seed,ids){
   const bossCd=!!(BOSS&&BOSS.on),runCd=()=>{let n=bossCd?3:4;const cd=$('cbCd');cd.hidden=false;cd.textContent='READY?';cd.style.fontSize='56px';ac();SFX.count();clearInterval(cbCdT);
   cbCdT=setInterval(()=>{n--;if(n>0){cd.style.fontSize='92px';cd.textContent=n;SFX.count()}
     else{clearInterval(cbCdT);cd.textContent='GO!';SFX.go();setTimeout(()=>{cd.hidden=true},600);
-      if(phase==='count'){phase='play';cbT0=performance.now();cbGo=true;if(cbReady)cbPost({t:'gp-go'});cbItemsUI()}}},bossCd?700:800)};
+      if(phase==='count'){phase='play';cbT0=performance.now();cbGo=true;if(cbReady)cbPost({t:'gp-go'});cbItemsUI();if(bossCd&&BOSS.bt==='frost')bossFrostStart()}}},bossCd?700:800)};
   if(bossCd)runCd();else cbAskParty(runCd)}   // BOSS 戰不能使用派對模式，不詢問；倒數縮短為約 2 秒
 function cbFreeze(){cbArmed=false;if(G)G.el=performance.now()-cbT0;cbAward();cbPost({t:'gp-stop'})}
 function cbDie(why){if(phase!=='play'||!G||G.dead)return;G.dead=true;G.el=performance.now()-cbT0;cbAward();
@@ -2906,10 +3030,10 @@ function lpPoke(){if(!LP.el)return;LP.run=false;lpSet('idle',2.4);
   if(document.body.dataset.scr==='lobby'){const g=LP.el.querySelector('.lpgo');g.classList.add('on');clearTimeout(LP.goT);LP.goT=setTimeout(()=>g.classList.remove('on'),3200)}}
 function lpCall(px){if(!LP.el)return;const W=Math.max(8,innerWidth-LP.w-8);LP.tx=Math.max(8,Math.min(W,px-LP.w/2));LP.face=LP.tx>=LP.x?1:-1;LP.run=true;lpSet('walk',99)}
 function lpTick(ms){if(!LP.on)return;LP.raf=requestAnimationFrame(lpTick);const dt=Math.min(.05,(ms-LP.last)/1000);LP.last=ms;if(!LP.el)return;
-  if(LP.st==='walk'){const d=LP.tx-LP.x,sp=LP.run?170:(LP.k==='bunny'?85:64),step=Math.sign(d)*Math.min(Math.abs(d),sp*dt);LP.x+=step;
+  LP.spd=0;if(LP.st==='walk'){const d=LP.tx-LP.x,sp=LP.run?170:(LP.k==='bunny'?55:64),step=Math.sign(d)*Math.min(Math.abs(d),sp*dt);LP.spd=sp;LP.x+=step;
     if(Math.abs(LP.tx-LP.x)<1.5){LP.run=false;lpSet(Math.random()<.3?'sleep':'idle',Math.random()<.5?1.2:4)}}
   else{LP.t-=dt;if(LP.t<=0)lpPick()}
-  lpPlace();if(LP.d3)LP.d3.draw(ms/1000,dt,LP.st,LP.face)}
+  lpPlace();if(LP.d3)LP.d3.draw(ms/1000,dt,LP.st,LP.face,LP.spd)}
 function lpSync(id){const eq=PETS.eq&&petLv(PETS.eq)>0?PETS.eq:'',on=!!eq&&(id==='lobby'||id==='wait');document.body.classList.toggle('lpHas',!!eq);
   $('lobPet').classList.toggle('on',on);
   if(on){if(LP.k!==eq||!LP.el)lpBuild(eq);if(!LP.on){LP.on=true;LP.last=performance.now();cancelAnimationFrame(LP.raf);LP.raf=requestAnimationFrame(lpTick)}}
@@ -2946,10 +3070,10 @@ window.PET3D=(function(){
     cv.addEventListener('pointerup',()=>{drag=null;if(moved<6)jp=0});
     ready=true}
 function buildDog(a,b){
-  const wh=M(a),pk=M(0xff9fb2),rb=M(b),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[];g.add(body);
+  const wh=M(a),pk=M(0xff9fb2),rb=M(b),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[],legs=[];g.add(body);
   P(body,wh,0,.95,-.05,.9,.82,1.05);P(body,wh,0,.88,.82,.56,.56,.36,0);
   [-1,1].forEach(s=>P(body,wh,s*.6,.72,-.6,.42,.46,.46,0));
-  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([s,f])=>{const z=f>0?.5:-.55;P(body,wh,s*.42,.36,z,.27,.34,.27);P(body,wh,s*.42,.14,z+.05,.3,.18,.32)});
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([s,f])=>{const z=f>0?.5:-.55,lg=new T.Group();lg.position.set(s*.42,.62,z);body.add(lg);P(lg,wh,0,-.26,0,.27,.34,.27);P(lg,wh,0,-.48,.05,.3,.18,.32);legs.push({g:lg,ph:s*f>0?0:Math.PI})});
   const H=new T.Group();H.position.set(0,2.15,.3);body.add(H);
   P(H,wh,0,0,0,1.2,1.1,1.12);P(H,wh,0,.95,-.05,.6,.42,.55);P(H,wh,-.35,1.05,.1,.42,.34,.4);P(H,wh,.35,1.05,.1,.42,.34,.4);
   P(H,wh,0,-.3,.95,.42,.32,.34);
@@ -2962,14 +3086,15 @@ function buildDog(a,b){
   const Bw=new T.Group();Bw.position.set(.6,.96,.42);Bw.rotation.set(-.7,.25,-.45);H.add(Bw);
   [-1,1].forEach(s=>{P(Bw,rb,s*.3,0,0,.32,.22,.1);const t=P(Bw,rb,s*.1,-.22,0,.09,.2,.05);t.rotation.z=s*.35});P(Bw,rb,0,0,.02,.14,.14,.12);
   const tl=new T.Group();tl.position.set(0,1.1,-1.0);body.add(tl);P(tl,wh,0,.05,-.05,.3,.3,.3);P(tl,wh,0,.4,.05,.26,.28,.26);tails.push(tl);
-  return{g,body,H,eyes,ears,tails,hop:0}}
+  return{g,body,H,eyes,ears,tails,legs,hop:0}}
 
 
 function buildBunny(a,b){
-  const fur=M(a),pk=M(b===0xffffff?0xffc4d4:0xffe4ec),wh=M(0xffffff),ac=M(0xb9a6ff),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[];g.add(body);
+  const fur=M(a),pk=M(b===0xffffff?0xffc4d4:0xffe4ec),wh=M(0xffffff),ac=M(0xb9a6ff),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[],legs=[];g.add(body);
   P(body,fur,0,.85,0,.78,.72,.85);P(body,wh,0,.75,.38,.5,.48,.5,0);
   P(body,wh,0,.82,-.8,.3,.3,.3);
-  [-1,1].forEach(s=>{P(body,fur,s*.35,.3,.55,.2,.26,.2);P(body,wh,s*.35,.1,.62,.22,.12,.24,0);P(body,fur,s*.45,.2,-.3,.3,.2,.5);P(body,wh,s*.45,.08,-.05,.24,.1,.3,0)});
+  [-1,1].forEach(s=>{const fl=new T.Group();fl.position.set(s*.35,.5,.55);body.add(fl);P(fl,fur,0,-.2,0,.2,.26,.2);P(fl,wh,0,-.4,.07,.22,.12,.24,0);legs.push({g:fl,ph:s>0?0:Math.PI});
+    const hl=new T.Group();hl.position.set(s*.45,.4,-.3);body.add(hl);P(hl,fur,0,-.2,0,.3,.2,.5);P(hl,wh,0,-.32,.25,.24,.1,.3,0);legs.push({g:hl,ph:s>0?Math.PI:0})});
   const H=new T.Group();H.position.set(0,2,.25);body.add(H);
   P(H,fur,0,0,0,1.15,1.0,1.05);
   [-1,1].forEach(s=>{
@@ -2983,7 +3108,7 @@ function buildBunny(a,b){
   const cr=new T.Mesh(new T.ConeGeometry(.16,.75,10),M(0xff9a3c));cr.position.set(1.35,.22,.75);cr.rotation.z=-1.35;g.add(cr);
   const co=new T.Mesh(new T.ConeGeometry(.16,.75,10),K);co.scale.setScalar(1.12);cr.add(co);
   [-.12,0,.12].forEach(d=>{const lf=new T.Mesh(new T.ConeGeometry(.06,.3,6),M(0x62c75a));lf.position.set(1.72,.22+d,.75);lf.rotation.z=-1.35+d*1.2;g.add(lf)});
-  return{g,body,H,eyes,ears,tails,hop:1}}
+  return{g,body,H,eyes,ears,tails,legs,hop:1}}
 
   function show(k){if(!ready)return;if(pet)scene.remove(pet.g);pet=(k==='bunny'?buildBunny(0xffffff,0xffffff):buildDog(0xf6efe6,0x6fb8ff));pet.g.rotation.y=ry;scene.add(pet.g)}
   function fit(){const cv=$('petCv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!R)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
@@ -3008,22 +3133,25 @@ function buildBunny(a,b){
     const bn=k==='bunny',dist=bn?9.6:7.6,half=dist*Math.tan(cm.fov*Math.PI/360),cy=half-.25;
     cm.position.set(0,cy+.5,dist);cm.lookAt(0,cy,0);
     const p=bn?buildBunny(0xffffff,0xffffff):buildDog(0xf6efe6,0x6fb8ff);sc.add(p.g);
-    let ry=0,jp=-1;
+    let ry=0,jp=-1,wph=0;
     return{
       jump(){jp=0},
       dispose(){try{r.dispose();r.forceContextLoss()}catch(e){}},
-      draw(t,dt,st,face){
-        const walk=st==='walk',sl=st==='sleep',f=p.hop?5.5:8;
+      draw(t,dt,st,face,spd){
+        const walk=st==='walk',sl=st==='sleep';
+        // 走路：依實際移動速度推進步伐相位，四肢交替擺動；身體只隨步伐輕微起伏
+        wph+=dt*Math.min(22,(spd||0)*(bn?.22:.15));
+        const sw=walk?.75:0;(p.legs||[]).forEach(l=>{l.g.rotation.x+=((walk?Math.sin(wph+l.ph)*sw:0)-l.g.rotation.x)*Math.min(1,dt*14)});
         let tr=walk?face*1.25:face*.55;if(jp>=0)tr=0;
         ry+=(tr-ry)*Math.min(1,dt*8);
         let y=0,sq=1;
         if(jp>=0){jp+=dt*1.7;if(jp>=1)jp=-1;else{y=Math.sin(Math.PI*jp)*1.2;sq=1+Math.cos(Math.PI*jp*2)*.07}}
-        else if(walk)y=Math.abs(Math.sin(t*f))*(p.hop?.55:.18);
+        else if(walk)y=Math.abs(Math.sin(wph))*(bn?.12:.07);
         else if(p.hop&&!sl)y=Math.pow(Math.max(0,Math.sin(t*2.4)),2)*.2;
         const br=sl?Math.sin(t*1.6)*.03-.06:Math.sin(t*2.6)*.015;
         p.g.rotation.y=ry;p.g.position.y=y;
         p.body.scale.set(1/Math.sqrt(sq),sq+br,1/Math.sqrt(sq));
-        p.body.rotation.z=walk?Math.sin(t*f)*.06:0;
+        p.body.rotation.z=walk?Math.sin(wph)*.05:0;
         p.H.rotation.z=Math.sin(t*1.2)*.07;
         p.H.rotation.x=sl?.45:Math.sin(t*2.4)*.03+(jp>=0?-.12:0);
         const bl=sl||(t%3.4)>3.28;p.eyes.forEach(e=>e.scale.y=e.userData.sy*(bl?.1:1));
@@ -3134,9 +3262,9 @@ function bossUI(){
   const r=Math.max(0,BOSS.hp/BOSS_MAX);
   $('bossHpFill').style.transform='scaleX('+r+')';
   $('bossHpTx').textContent=Math.max(0,Math.floor(BOSS.hp)).toLocaleString()+' / '+BOSS_MAX.toLocaleString();
-  const pr=Math.max(0,BOSS.php/BOSS_PHP)*100;
+  const fz=BOSS.bt==='frost',pr=fz?100:Math.max(0,BOSS.php/BOSS_PHP)*100;
   $('myHpFill').style.width=pr+'%';
-  $('myHpTx').textContent=Math.max(0,Math.floor(BOSS.php));
+  $('myHpTx').textContent=fz?'∞':Math.max(0,Math.floor(BOSS.php));
   $('bossCombo').textContent=BOSS.combo>=2?('全隊 COMBO ×'+BOSS.combo):'';
   $('bAtkMode').classList.toggle('on',BOSS.mode==='atk');
   $('bAtkMode').classList.toggle('atk',BOSS.mode==='atk');
@@ -3165,10 +3293,17 @@ function bossSetMode(m){
   bossUI();SFX.hold();
   toast(BOSS.mode==='atk'?'切換為攻擊方塊：消除會對 BOSS 造成傷害':'切換為補血方塊：每消 1 行全隊 +5 HP，可疊全隊 COMBO 加成',1600);
 }
+// 冰霜巨人：開打後每 30 秒凍住每位玩家棋盤上的 3×3 一塊（沿用魔術方塊的「凍結區域」：10 秒內含凍格的整行／整列消不掉）
+function bossFrostStart(){clearInterval(BOSS.frzT);BOSS.frzN=0;
+  BOSS.frzT=setInterval(()=>{if(!BOSS.on||BOSS.done||BOSS.downed||phase!=='play')return;BOSS.frzN++;
+    try{cbPost({t:'gp-freeze'})}catch(e){}
+    try{const f=$('bossFace');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');BOSS3D.atk()}}catch(e){}
+    toast(BOSS.frzN>1?'冰霜巨人又凍住了棋盤！':'冰霜巨人凍住了棋盤！含凍格的整行／整列 10 秒內消不掉',BOSS.frzN>1?1500:3200)},30000)}
 function bossHitPlayers(fromHost){
   if(!BOSS.on||BOSS.done)return;
   if(phase!=='play'&&phase!=='spec')return;
   if(BOSS.php<=0)return;
+  if(BOSS.bt==='frost'){const f=$('bossFace');if(f){f.classList.remove('atk');void f.offsetWidth;f.classList.add('atk');BOSS3D.atk()}return}   // 冰霜巨人：玩家不會扣血，只做出攻擊動作
   BOSS.php=Math.max(0,BOSS.php-BOSS_HIT);
   bossUI();
   const face=$('bossFace');if(face){face.classList.remove('atk');void face.offsetWidth;face.classList.add('atk');BOSS3D.atk()}
@@ -3288,7 +3423,7 @@ function bossApplyAtk(fromId,delta){
   if(BOSS.hp<=0)bossWin();
 }
 function bossWin(){
-  if(BOSS.done)return;BOSS.done=true;BOSS3D.die();bmStop();clearInterval(BOSS.atkT);
+  if(BOSS.done)return;BOSS.done=true;BOSS3D.die();bmStop();clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);
   if(BOSS.host)try{send({t:'bwin'})}catch(e){}
   GT=(GT|0)+btOf(BOSS).tix;gTk&&gTk();if(!G)addCoins(btOf(BOSS).coin);   // 金幣由結算畫面的 payout 發放並顯示
   SFX.win&&SFX.win();vib([40,40,80,40,120]);
@@ -3300,7 +3435,7 @@ function bossWin(){
   },600);
 }
 function bossLose(){
-  if(BOSS.done)return;BOSS.done=true;clearTimeout(BOSS.rvT);bmStop();clearInterval(BOSS.atkT);
+  if(BOSS.done)return;BOSS.done=true;clearTimeout(BOSS.rvT);bmStop();clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);
   SFX.lose&&SFX.lose();vib([60,40,60]);
   phase='over';
   try{cbPost({t:'gp-stop'})}catch(e){}
@@ -3311,9 +3446,9 @@ function bossLose(){
 }
 function bossTeardown(){
   BOSS3D.stop();bmStop(true);
-  clearInterval(BOSS.atkT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
+  clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
   BOSS.on=false;BOSS.done=false;BOSS.combo=0;
-  document.body.classList.remove('bossForest','bossLava');bossSkin('forest');BOSS_MAX=BT.forest.max;
+  document.body.classList.remove('bossForest','bossLava','bossFrost');bossSkin('forest');BOSS_MAX=BT.forest.max;
   $('game')&&$('game').classList.remove('mboss');
   const layer=$('bossDmgLayer');if(layer)layer.innerHTML='';
 }
@@ -3338,11 +3473,38 @@ const LAVA_SVG='<svg class="bsSvg" viewBox="0 -8 360 208" preserveAspectRatio="x
 +'<path d="M214 62L188 70C190 77 200 79 207 75C212 72 214 68 214 62Z" fill="#120403"/><path class="bsGlow" d="M211 65L191 71C193 75 200 76 205 73C208 71 210 68 211 65Z"/>'
 +'<path d="M162 100C170 106 190 106 198 100L194 112C186 116 174 116 166 112Z" fill="#240805" stroke="#1c0806" stroke-width="2"/><path d="M166 101l3 7l3-6l4 8l3-8l4 8l3-8l4 7l3-6l3 7" fill="none" stroke="#fff0d0" stroke-width="2" stroke-linejoin="round"/>'
 +'</g></svg>';
+const FROST_SVG='<svg class="bsSvg" viewBox="0 -8 360 208" preserveAspectRatio="xMidYMax meet" aria-label="BOSS 冰霜巨人"><defs>'
++'<linearGradient id="bfIce" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4f4ff"/><stop offset=".5" stop-color="#6fb9e6"/><stop offset="1" stop-color="#2a5f9a"/></linearGradient>'
++'<linearGradient id="bfFur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cbe3f2"/></linearGradient>'
++'</defs>'
++'<ellipse cx="180" cy="195" rx="124" ry="8" fill="#0a2038" opacity=".45"/>'
++'<g class="bsBody">'
++'<rect x="138" y="150" width="34" height="44" rx="12" fill="url(#bfIce)" stroke="#12304f" stroke-width="3"/><rect x="188" y="150" width="34" height="44" rx="12" fill="url(#bfIce)" stroke="#12304f" stroke-width="3"/>'
++'<ellipse cx="152" cy="193" rx="24" ry="8" fill="#5fa9d8" stroke="#12304f" stroke-width="3"/><ellipse cx="208" cy="193" rx="24" ry="8" fill="#5fa9d8" stroke="#12304f" stroke-width="3"/>'
++'<path d="M122 104C140 90 220 90 238 104C250 130 242 156 228 166L132 166C118 156 110 130 122 104Z" fill="url(#bfIce)" stroke="#12304f" stroke-width="3" stroke-linejoin="round"/>'
++'<path d="M144 112C160 104 200 104 216 112C222 136 210 156 180 158C150 156 138 136 144 112Z" fill="url(#bfFur)" stroke="#12304f" stroke-width="2.5"/>'
++'<rect x="132" y="150" width="96" height="11" rx="4" fill="#1d3a5c" stroke="#0a1a2c" stroke-width="2"/>'
++'<path class="bsGlow bsCore" d="M180 116L191 131L180 146L169 131Z" stroke="#0a1a2c" stroke-width="3" stroke-linejoin="round"/>'
++'<circle cx="120" cy="106" r="21" fill="#3f86c0" stroke="#12304f" stroke-width="3"/><circle cx="240" cy="106" r="21" fill="#3f86c0" stroke="#12304f" stroke-width="3"/>'
++'<path d="M112 92L104 60L124 86Z M126 88L128 56L138 90Z M248 92L256 60L236 86Z M234 88L232 56L222 90Z" fill="#d9f6ff" stroke="#12304f" stroke-width="2.5" stroke-linejoin="round"/>'
++'</g>'
++'<g class="bsArm l"><path d="M108 112C90 122 82 144 88 166C96 178 114 172 116 160C114 144 120 130 128 120Z" fill="url(#bfIce)" stroke="#12304f" stroke-width="3" stroke-linejoin="round"/><circle cx="101" cy="172" r="15" fill="#3f86c0" stroke="#12304f" stroke-width="3"/><path d="M90 178l-6 10l12-4zM101 186l0 10l8-8zM112 178l8 8l-2-12z" fill="#d9f6ff" stroke="#12304f" stroke-width="2" stroke-linejoin="round"/></g>'
++'<g class="bsArmR"><path d="M252 112C270 122 278 144 272 166C264 178 246 172 244 160C246 144 240 130 232 120Z" fill="url(#bfIce)" stroke="#12304f" stroke-width="3" stroke-linejoin="round"/><circle cx="259" cy="172" r="15" fill="#3f86c0" stroke="#12304f" stroke-width="3"/><path d="M270 178l6 10l-12-4zM259 186l0 10l-8-8zM248 178l-8 8l2-12z" fill="#d9f6ff" stroke="#12304f" stroke-width="2" stroke-linejoin="round"/></g>'
++'<g class="bsCrown">'
++'<path d="M152 46L144 16L168 38Z M166 38L166 6L182 36Z M178 36L182 0L194 36Z M192 36L198 6L212 40Z M206 40L218 16L210 50Z" fill="#d9f6ff" stroke="#12304f" stroke-width="2.5" stroke-linejoin="round"/>'
++'<path d="M154 62C140 50 134 34 140 24C146 38 154 44 160 46Z M206 62C220 50 226 34 220 24C214 38 206 44 200 46Z" fill="#f4fbff" stroke="#12304f" stroke-width="2.5" stroke-linejoin="round"/>'
++'<circle cx="180" cy="68" r="29" fill="url(#bfIce)" stroke="#12304f" stroke-width="3"/>'
++'<path d="M154 58C166 50 194 50 206 58L204 64C192 58 168 58 156 64Z" fill="#3f86c0" stroke="#12304f" stroke-width="2.5" stroke-linejoin="round"/>'
++'<path d="M158 63L174 68C173 74 166 75 162 72Z M202 63L186 68C187 74 194 75 198 72Z" fill="#0a1a2c"/><path class="bsGlow" d="M161 65L172 68C171 72 166 73 163 71Z M199 65L188 68C189 72 194 73 197 71Z"/>'
++'<ellipse cx="180" cy="78" rx="6" ry="5" fill="#3f86c0" stroke="#12304f" stroke-width="2"/>'
++'<path d="M148 82C148 108 162 124 180 126C198 124 212 108 212 82C204 94 194 98 180 98C166 98 156 94 148 82Z" fill="url(#bfFur)" stroke="#12304f" stroke-width="2.5" stroke-linejoin="round"/>'
++'<path d="M156 108l4 12l6-12M170 114l4 14l6-14M184 114l4 14l6-14M198 108l4 12l6-12" fill="url(#bfFur)" stroke="#12304f" stroke-width="2" stroke-linejoin="round"/>'
++'</g></svg>';
 function bossSkin(bt){
   const f=$('bossFace'),nm=document.querySelector('#bossStage .bhName');if(!f)return;
   if(!window._forestFace)window._forestFace=f.innerHTML;
-  f.innerHTML=bt==='lava'?LAVA_SVG:window._forestFace;
-  if(nm){const T=BT[bt==='lava'?'lava':'forest'];nm.innerHTML=T.name+'<small>'+T.sub+'</small>'}
+  f.innerHTML=bt==='lava'?LAVA_SVG:bt==='frost'?FROST_SVG:window._forestFace;
+  if(nm){const T=BT[btKey(bt)];nm.innerHTML=T.name+'<small>'+T.sub+'</small>'}
 }
 // 房主離開 BOSS 戰：由房間裡下一位接手，戰鬥照常繼續（不會因為對手離開就判勝利）
 function bossHostLeft(f){if(!BOSS.on||BOSS.done||!BOSS.order)return;f=String(f);BOSS.gone.add(f);
@@ -3356,9 +3518,9 @@ function bossHostLeft(f){if(!BOSS.on||BOSS.done||!BOSS.order)return;f=String(f);
 function beginBoss(seed,ids){
   // 多人／單人：接房間 roster，全員準備後由 start 進來
   ids=ids&&ids.length?ids:[me.id];
-  const bt=MC.bt==='lava'?'lava':'forest';BOSS_MAX=BT[bt].max;
+  const bt=btKey(MC.bt);BOSS_MAX=BT[bt].max;
   BOSS={on:true,order:ids.map(String),gone:new Set(),hostId:String(ids[0]),bt:bt,atkN:0,hp:BOSS_MAX,php:BOSS_PHP,mode:'atk',combo:0,lastSc:0,lastLines:0,atkT:0,cmbT:0,done:false,alive:new Set(ids.map(String)),host:String(ids[0])===String(me.id)};
-  document.body.classList.add(bt==='lava'?'bossLava':'bossForest');bossSkin(bt);
+  document.body.classList.add({lava:'bossLava',frost:'bossFrost'}[bt]||'bossForest');bossSkin(bt);
   beginCube(seed|0,ids);
   $('game').classList.add('mboss');
   const cp=$('cbPlay');if(cp){cp.hidden=false;cp.style.pointerEvents='auto'}
@@ -3369,7 +3531,7 @@ function beginBoss(seed,ids){
   if(BOSS.host){
     BOSS.atkT=setInterval(()=>{if(!BOSS.on||BOSS.done)return;send({t:'batk'});bossHitPlayers(true)},BOSS_IV);
   }
-  toast(BT[bt].place+' BOSS 戰：'+BT[bt].name+'！全員協力，切換攻擊／補血',2600);
+  toast(bt==='frost'?'雪山 BOSS 戰：冰霜巨人！玩家不會扣血，專心輸出，小心每 30 秒的冰凍':BT[bt].place+' BOSS 戰：'+BT[bt].name+'！全員協力，切換攻擊／補血',2600);
 }
 function lobbyStartBoss(){
   // 從大廳 BOSS 按鈕：帶入 BOSS 模式並進入建房流程
@@ -3388,7 +3550,7 @@ function lobbyStartBoss(){
   art.setAttribute('viewBox','80 0 200 200');art.removeAttribute('aria-label');art.setAttribute('aria-hidden','true');
   b.innerHTML='<div class="bbico miniBoss"></div><span class="bbl">BOSS</span>';b.firstChild.appendChild(art);
   b.onclick=()=>{SFX.hold&&SFX.hold();$('bossSel').hidden=false};
-  $('bossSel').querySelectorAll('.bselc').forEach(x=>x.onclick=()=>{CFG={...CFG,bt:x.dataset.bt==='lava'?'lava':'forest'};$('bossSel').hidden=true;SFX.hold&&SFX.hold();lobbyStartBoss()});
+  $('bossSel').querySelectorAll('.bselc').forEach(x=>x.onclick=()=>{CFG={...CFG,bt:btKey(x.dataset.bt)};$('bossSel').hidden=true;SFX.hold&&SFX.hold();lobbyStartBoss()});
   $('bossSelX').onclick=()=>{$('bossSel').hidden=true};
 })();
 $('bAtkMode')&&($('bAtkMode').onclick=()=>bossSetMode('atk'));
