@@ -3013,8 +3013,11 @@ function lpBuild(k){const h=$('lobPet');if(LP.d3){LP.d3.dispose();LP.d3=null}
   lpSet('idle',1);lpPlace();
   if(LP.d3){LP.d3.dispose();LP.d3=null}
   const el=LP.el;
-  if(window.PET3D&&PET3D.lobLoad)PET3D.lobLoad().then(()=>{if(LP.el!==el)return;const cv=document.createElement('canvas');cv.className='lp3';el.appendChild(cv);
-    try{LP.d3=PET3D.lobMake(cv,k);el.classList.add('d3')}catch(e){cv.remove();LP.d3=null}}).catch(()=>{})}
+  const try3=(n)=>{if(LP.el!==el)return;if(!window.PET3D||!PET3D.lobLoad){if(n<20)setTimeout(()=>try3(n+1),300);return}
+    PET3D.lobLoad().then(()=>{if(LP.el!==el||LP.d3)return;const cv=document.createElement('canvas');cv.className='lp3';el.appendChild(cv);
+      try{LP.d3=PET3D.lobMake(cv,k);el.classList.add('d3')}catch(e){console.warn('lobMake',e);cv.remove();LP.d3=null}})
+    .catch(e=>{console.warn('lobLoad',e);if(n<4)setTimeout(()=>try3(n+1),2500*(n+1))})};
+  try3(0)}
 function lpPlace(){if(!LP.el)return;LP.el.style.transform='translate3d('+LP.x.toFixed(1)+'px,0,0)';LP.el.classList.toggle('fl',LP.face<0)}
 function lpSet(st,t){LP.st=st;LP.t=t;if(!LP.el)return;LP.el.classList.toggle('walk',st==='walk');LP.el.classList.toggle('zz',st==='sleep')}
 function lpPick(){const W=Math.max(0,innerWidth-LP.w-8),r=Math.random();LP.run=false;
