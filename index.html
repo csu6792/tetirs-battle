@@ -827,6 +827,8 @@ body.bossFrost #bHealMode{display:none}   /* 玩家不扣血，不需要補血�
 #bossHud .bmode .cbi{padding:5px 9px;font-size:12px;border-radius:10px;white-space:nowrap}
 body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 #game.mboss #cbItems{position:relative;z-index:6}
+/* 手機瀏覽器網址列收合時，讓遊戲畫面跟著可視範圍滿版（避免底部露出一條底色） */
+#game{position:fixed;inset:0}
 /* 方塊區佔滿剩下的高度 */
 #game.mboss #cbPlay{position:relative!important;inset:auto!important;flex:1 1 0;width:min(100%,480px);min-height:0;display:flex!important;flex-direction:column;z-index:5;pointer-events:auto}
 #game.mboss #cbFrame{flex:1 1 0;width:100%;min-height:0;border:0;border-radius:14px;position:relative;z-index:5;background:#111}
@@ -2810,7 +2812,7 @@ function releaseGpBlob(){
 function loadGPFrame(seed){
   const html=getGPHtml();
   if(!html)return;
-  const inj='<script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc)+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&BOSS.bt==='lava'?1:0)+';'+cbSkinJs()+'<\/script>';
+  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc)+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&BOSS.bt==='lava'?1:0)+';'+cbSkinJs()+'<\/script>';
   const full=html.replace('</head>',inj+'</head>');
   releaseGpBlob();
   try{
