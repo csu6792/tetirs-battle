@@ -847,6 +847,15 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 #bossDmgLayer .bd.heal{color:#3ddc84;-webkit-text-stroke-color:#063a18;text-shadow:0 4px 0 #063a18}
 #bossDmgLayer .bd.boss{color:#ffd21f;font-size:28px;-webkit-text-stroke-color:#5a3a00;text-shadow:0 3px 0 #5a3a00}
 #bossDmgLayer .bd.cmb{color:#ff6fd8;font-size:32px;-webkit-text-stroke-color:#3a0030;text-shadow:0 3px 0 #3a0030}
+/* BOSS 戰：消除方塊 → 彗星攻擊特效 */
+#bossDmgLayer .bxf{position:absolute;left:0;top:0;width:0;height:0;opacity:0;will-change:transform}
+#bossDmgLayer .bxf i{position:absolute;left:calc(var(--sz)/-2);top:calc(var(--sz)/-2);width:var(--sz);height:var(--sz);border-radius:50%;
+  background:radial-gradient(circle,#fff 0 28%,var(--c) 60%,transparent 72%);box-shadow:0 0 12px 4px var(--c),0 0 28px 9px var(--c)}
+#bossDmgLayer .bxf b{position:absolute;left:-84px;top:calc(var(--sz)/-4);width:84px;height:calc(var(--sz)/2);border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--c) 65%,#fff);filter:blur(1.2px);opacity:.9}
+#bossDmgLayer .bxr{position:absolute;width:40px;height:40px;border-radius:50%;border:4px solid var(--c);box-shadow:0 0 16px var(--c),inset 0 0 14px var(--c);opacity:0}
+#bossDmgLayer .bxs{position:absolute;width:20px;height:5px;border-radius:3px;background:linear-gradient(90deg,transparent,var(--c) 40%,#fff);box-shadow:0 0 8px var(--c);opacity:0}
+#bossDmgLayer .bxl{position:absolute;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--c) 32%,transparent 70%);opacity:0;mix-blend-mode:screen}
 @keyframes bdFly{0%{transform:translate(-50%,0) scale(.4);opacity:0}15%{transform:translate(-50%,-10px) scale(1.25);opacity:1}100%{transform:translate(-50%,-90px) scale(.9);opacity:0}}
 
 
@@ -2046,7 +2055,7 @@ function onMsg(topic,s){let m;try{m=JSON.parse(s)}catch(e){return}if(!m||typeof 
         showMarq(nameOf(f),CHAT_MSGS[i],PCOL[mi]||'#f0601a');SFX.hold()}}break;
     case'batksc':if(BOSS.on&&BOSS.host&&!BOSS.done&&m.mode==='atk')bossApplyAtk(f,m.delta|0);break;
     case'bhp':if(BOSS.on&&!BOSS.done&&f!==me.id){BOSS.hp=Math.max(0,m.hp|0);BOSS.combo=m.combo|0;bossUI();
-        if(m.dmg){const face=$('bossFace');if(face){face.classList.remove('hit');void face.offsetWidth;face.classList.add('hit');BOSS3D.hit()}bossFloat(m.dmg|0,'');if((m.combo|0)>=2)bossFloat(m.combo,'cmb');bossHitSfx((m.dmg|0)/(1+Math.max(0,(m.combo|0)-1)*.15)>=10)}
+        if(m.dmg){const face=$('bossFace');if(face){face.classList.remove('hit');void face.offsetWidth;face.classList.add('hit');BOSS3D.hit()}bossFloat(m.dmg|0,'');bossAtkFx(m.from||f,(m.dmg|0)/(1+Math.max(0,(m.combo|0)-1)*.15),m.combo);if((m.combo|0)>=2)bossFloat(m.combo,'cmb');bossHitSfx((m.dmg|0)/(1+Math.max(0,(m.combo|0)-1)*.15)>=10)}
         if(BOSS.hp<=0)bossWin()}break;
     case'bcombo':if(BOSS.on){BOSS.combo=m.c|0;bossUI()}break;
     case'batk':if(BOSS.on&&!BOSS.host)bossHitPlayers(false);break;
@@ -3421,6 +3430,40 @@ function bossApplyHeal(fromId,lines){
   if(fromId&&fromId!==me.id)toast(nameOf(fromId)+' 為全隊補了 '+heal+' HP',1400);
   if(BOSS.host)send({t:'bhealres',heal:heal,combo:BOSS.combo,php:BOSS.php,from:fromId});
 }
+function bossAtkFx(fromId,delta,combo){
+  try{
+    const layer=$('bossDmgLayer'),stg=$('bossStage'),fr=$('cbFrame');
+    if(!layer||!stg||!fr||!layer.animate||layer.childElementCount>90)return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+    const a=fr.getBoundingClientRect(),b=stg.getBoundingClientRect();
+    if(!a.width||!b.width)return;
+    const big=delta>=10,mine=String(fromId)===String(me.id),cmb=combo|0,rainbow=cmb>=4;
+    const pal={lava:['#ffd23a','#ff5a1f'],mini:['#ffd23a','#ff5a1f'],frost:['#e6fbff','#3ab4ff']}[BOSS.bt]||['#eaff7a','#5ad65a'];
+    const k=big?Math.min(8,3+Math.floor(delta/20)+(cmb>=2?1:0)):1;
+    const x0=mine?a.left+a.width/2:a.left+a.width*(Math.random()<.5?.1:.9),y0=mine?a.top+a.height*.36:a.top+a.height*.5;
+    const x1=b.left+b.width/2,y1=b.top+b.height*.55,dx=x1-x0,dy=y1-y0,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
+    const add=(cls,x,y,c)=>{const d=document.createElement('div');d.className=cls;d.style.setProperty('--c',c);d.style.left=x+'px';d.style.top=y+'px';layer.appendChild(d);return d};
+    const colOf=i=>rainbow?'hsl('+Math.round((i*47+Date.now()/6)%360)+' 100% 62%)':(i%2?pal[1]:pal[0]);
+    const ring=(x,y,c,r,dur)=>{const d=add('bxr',x,y,c);d.animate([{transform:'translate(-50%,-50%) scale(.15)',opacity:.95},{transform:'translate(-50%,-50%) scale('+r/20+')',opacity:0}],{duration:dur,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>d.remove()};
+    const sparks=(x,y,c,n,v)=>{for(let i=0;i<n;i++){const d=add('bxs',x,y,c),an=Math.random()*6.283,r=v*(.5+Math.random()*.7);
+      d.animate([{transform:'translate(-50%,-50%) rotate('+an+'rad) translateX(0) scaleX(1)',opacity:1},{transform:'translate(-50%,-50%) rotate('+an+'rad) translateX('+r+'px) scaleX(.2)',opacity:0}],{duration:380+Math.random()*260,easing:'cubic-bezier(.1,.7,.3,1)'}).onfinish=()=>d.remove()}};
+    ring(x0,y0,pal[0],big?72:44,360);
+    for(let i=0;i<k;i++){
+      const c=colOf(i),spread=(i-(k-1)/2)*Math.min(38,len*.1),lift=Math.min(170,50+len*.25)*(.8+Math.random()*.5);
+      const cx=(x0+x1)/2+nx*spread*1.6,cy=(y0+y1)/2+ny*spread*1.6-lift;
+      const el=add('bxf',0,0,c);el.style.setProperty('--sz',(big?22:14)+'px');el.innerHTML='<b></b><i></i>';
+      const N=18,kf=[],pt=t=>{const u=1-t;return[u*u*x0+2*u*t*cx+t*t*x1,u*u*y0+2*u*t*cy+t*t*y1]};
+      for(let j=0;j<=N;j++){const t=j/N,e=Math.pow(t,1.6),[x,y]=pt(e),[xa,ya]=pt(Math.min(1,e+.02)),[xb,yb]=pt(Math.max(0,e-.02)),ang=Math.atan2(ya-yb,xa-xb)*180/Math.PI,sc=.7+.5*Math.sin(Math.PI*Math.min(1,t*1.15));
+        kf.push({transform:'translate('+x+'px,'+y+'px) rotate('+ang+'deg) scale('+sc+')',opacity:j===0?0:1})}
+      el.animate(kf,{duration:480+Math.random()*100,delay:i*60,easing:'linear',fill:'both'}).onfinish=()=>{
+        el.remove();
+        const jx=x1+(Math.random()-.5)*36,jy=y1+(Math.random()-.5)*28;
+        ring(jx,jy,c,big?64:38,400);sparks(jx,jy,c,big?10:5,big?90:55);
+        if(i===k-1&&big){const f=add('bxl',x1,y1,pal[0]);f.animate([{transform:'translate(-50%,-50%) scale(.3)',opacity:.95},{transform:'translate(-50%,-50%) scale('+(1+Math.min(1,k/6))+')',opacity:0}],{duration:420,easing:'ease-out'}).onfinish=()=>f.remove();
+          if(k>=3)stg.animate([{transform:'translate(0,0)'},{transform:'translate(-5px,3px)'},{transform:'translate(5px,-3px)'},{transform:'translate(-3px,2px)'},{transform:'none'}],{duration:280})}
+      }}
+  }catch(e){}
+}
 function bossApplyAtk(fromId,delta){
   if(!BOSS.on||BOSS.done)return;
   BOSS.combo=Math.min(99,(BOSS.combo|0)+1);
@@ -3432,6 +3475,7 @@ function bossApplyAtk(fromId,delta){
   bossUI();
   const face=$('bossFace');if(face){face.classList.remove('hit');void face.offsetWidth;face.classList.add('hit');BOSS3D.hit()}
   bossFloat(dmg,'');
+  bossAtkFx(fromId,delta,BOSS.combo);
   if(BOSS.combo>=2)bossFloat(BOSS.combo,'cmb');
   bossHitSfx(delta>=10);   // 消行＝重擊
   // 廣播血量與這次傷害
