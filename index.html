@@ -872,6 +872,10 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 @keyframes gspinbg{to{transform:rotate(360deg)}}
 #gMachine{position:absolute;left:55px;top:12px;width:150px;height:195px}#gMachine svg{display:block}
 #gCapW{position:absolute;inset:0;pointer-events:none}
+#gStage.g3{width:100%;height:340px;background:radial-gradient(circle at 50% 36%,#fffaf0,#ffe3c6 62%,#ffcf9f)}
+#gMachine.g3{left:0;top:0;width:100%;height:100%}
+#gStage.g3 #gCapW{display:none}
+#lobby>#gachaBtn img{transform-origin:50% 90%;animation:gbob 3.2s ease-in-out infinite}#gachaBtn img{display:block;margin:auto;pointer-events:none}
 .gcap{position:absolute;left:115px;top:104px;width:86px;height:86px;opacity:0}
 .gcap svg{overflow:visible;display:block}.gcap .ct,.gcap .cb{transform-box:fill-box;transform-origin:50% 100%}.gcap .cb{transform-origin:50% 0}
 .gcap.drop{animation:gcdrop .75s ease-in forwards}
@@ -1015,6 +1019,14 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 #gachaBtn .gbl{font-weight:700;color:#fff;letter-spacing:1px;text-shadow:0 0 3px #c2561a,0 0 3px #c2561a,0 2px 0 #c2561a;line-height:1.2}
 #lobby>#bossBtn{right:auto;left:calc(env(safe-area-inset-left) + 124px);top:calc(env(safe-area-inset-top) + 64px);width:54px}
 #lobby>#bossBtn .bbico,#lobby>#bossBtn .bsSvg{width:46px;height:46px}
+/* 大廳三顆入口（寵物／扭蛋／BOSS）統一：同高度、同尺寸的圓角圖示底、同樣的標籤樣式，只有顏色主題不同 */
+#lobby>#petBtn,#lobby>#gachaBtn,#lobby>#bossBtn{top:calc(env(safe-area-inset-top) + 64px);width:54px;height:auto;display:flex;flex-direction:column;align-items:center;gap:2px}
+#lobby>#petBtn{--bc:#b8456f}#lobby>#gachaBtn{--bc:#c2561a}#lobby>#bossBtn{--bc:#1a5a22}
+#lobby>#petBtn .pbico,#lobby>#gachaBtn .gbico,#lobby>#bossBtn .bbico{width:46px;height:46px;border-radius:14px;position:relative;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12),0 4px 0 var(--bc)}
+#gachaBtn .gbico{display:flex;align-items:center;justify-content:center;background:linear-gradient(#ffe2b8,#ffb066)}
+#gachaBtn .gbico svg,#gachaBtn .gbico img{width:auto;height:42px;display:block}
+#gachaBtn .gbico #gachaN{right:-5px;top:-5px}
+#lobby>#petBtn .pbl,#lobby>#gachaBtn .gbl,#lobby>#bossBtn .bbl{font-size:10px;font-weight:700;color:#fff;letter-spacing:1px;line-height:1.2;text-shadow:0 0 3px var(--bc),0 0 3px var(--bc),0 2px 0 var(--bc)}
 body.ingame #toast{bottom:auto;top:calc(env(safe-area-inset-top) + 8px);transform:translate(-50%,-20px);padding:5px 12px;font-size:12px;max-width:92vw;overflow:hidden;text-overflow:ellipsis;background:rgba(20,22,27,.7);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
 body.ingame #toast.on{transform:translate(-50%,0)}
 #lobPet .lpgo{position:absolute;left:50%;bottom:100%;margin-bottom:30px;padding:5px 12px;border:0;border-radius:14px;background:linear-gradient(#ffd6e6,#ffb3cf);color:#8a2d52;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 2px #fff,0 3px 0 2px #b8456f;opacity:0;transform:translate(-50%,6px) scale(.7);pointer-events:none;transition:.18s;cursor:pointer}
@@ -3190,6 +3202,245 @@ function buildBunny(a,b){
 const GTICKET='<svg viewBox="0 0 40 28" width="28" height="20"><path d="M4 2h32a2 2 0 0 1 2 2v6a4 4 0 0 0 0 8v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a4 4 0 0 0 0-8V4a2 2 0 0 1 2-2z" fill="#ffd23f" stroke="#fff" stroke-width="2"/><path d="M27 5v18" stroke="#c98a00" stroke-width="2" stroke-dasharray="3 3"/><circle cx="14" cy="14" r="5" fill="#ff9f1c" stroke="#fff" stroke-width="1.6"/></svg>';
 const gCapSvg=(c,rb)=>'<svg viewBox="0 0 60 60" width="86" height="86">'+(rb?'<defs><linearGradient id="gcR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".25" stop-color="#ffd23f"/><stop offset=".5" stop-color="#3ddc84"/><stop offset=".75" stop-color="#2ec4f1"/><stop offset="1" stop-color="#b86bff"/></linearGradient></defs>':'')+'<g class="ct"><path d="M6 30a24 24 0 0 1 48 0z" fill="'+(rb?'url(#gcR)':c)+'" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M14 22q4-9 14-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/></g><g class="cb"><path d="M6 30a24 24 0 0 0 48 0z" fill="#f5f7fa" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M13 36q7 13 27 14" fill="none" stroke="#cfd6e0" stroke-width="3" stroke-linecap="round"/></g></svg>';
 const GCOL={reroll:'#2ec4a0',bomb:'#ff7a3a',freeze:'#3aa8ff',party:'#ff6fb5',revive:'#7dff9a',coin:'#ffc21f'};
+// ===== 3D 扭蛋機（WebGL／three.js）：機身、玻璃球內會滾動碰撞的扭蛋、搖桿、出口；three.js 載入或 WebGL 失敗時自動退回平面版 =====
+window.G3D=(function(){
+  const URL3='https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js';
+  const MAXP=900,CR=.33,DCY=3.7,DRAD=1.72,FLOOR=2.55+CR,NCAP=20,REST_Y=.4+CR;
+  const CAPC=['#ff5a5f','#ffd23f','#3ddc84','#2ec4f1','#b86bff','#ff9f1c','#ff6fb5'];
+  let T,R=null,cv=null,S=null,P=null,host=null,stageEl=null,raf=0,last=0,time=0,bad=false,loading=null,mounted=false,Wc=0,Hc=0;
+  let hero=null,charging=false,kick=0,kickAcc=0,shake=0,nudgeT=1.5,heroHue=0;
+  const tws=[],rnd=(a,b)=>a+Math.random()*(b-a),lerp=(a,b,t)=>a+(b-a)*t;
+  const ez={out:u=>1-Math.pow(1-u,3),in:u=>u*u,io:u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2};
+  function tw(dur,fn,done,delay){tws.push({t:-(delay||0),dur,fn,done})}
+  const ensure=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((ok,no)=>{const s=document.createElement('script');s.src=URL3;s.onload=ok;s.onerror=()=>{loading=null;s.remove();no()};document.head.appendChild(s)})));
+
+  // ---------- 模型 ----------
+  const ph=(c,sh,sp)=>new T.MeshPhongMaterial({color:c,shininess:sh==null?60:sh,specular:sp==null?0x555555:sp});
+  function ol(m,k){const o=new T.Mesh(m.geometry,ol.M||(ol.M=new T.MeshBasicMaterial({color:0x3a1a0a,side:T.BackSide})));o.scale.setScalar(k||1.04);m.add(o);return m}
+  function mkCap(color){
+    const g=new T.Group(),hs=(a,b)=>new T.SphereGeometry(CR,24,14,0,Math.PI*2,a,b);
+    const mt=ph(color,90,0xffffff),mb=ph(0xffffff,90,0xffffff);mb.color.set(color).lerp(new T.Color(0xffffff),.6);mt.side=mb.side=T.DoubleSide;
+    const top=new T.Group(),bot=new T.Group();
+    top.add(ol(new T.Mesh(hs(0,Math.PI/2),mt),1.07));bot.add(ol(new T.Mesh(hs(Math.PI/2,Math.PI/2),mb),1.07));
+    const rim=new T.Mesh(new T.TorusGeometry(CR,.016,6,30),ph(0x9aa4b2,40));rim.rotation.x=Math.PI/2;
+    g.add(top,bot,rim);
+    g.userData={top,bot,rim,mt,mb,v:new T.Vector3(),w:new T.Vector3(rnd(-3,3),rnd(-3,3),rnd(-3,3))};
+    return g}
+  function shadowTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,62);
+    gr.addColorStop(0,'rgba(70,30,6,.55)');gr.addColorStop(1,'rgba(70,30,6,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)}
+  function makeScene(){
+    const sc=new T.Scene(),cam=new T.PerspectiveCamera(30,1,.1,80);
+    cam.position.set(0,3.4,13.2);cam.lookAt(0,2.45,0);
+    sc.add(new T.AmbientLight(0xffffff,.62));
+    const key=new T.DirectionalLight(0xfff0dc,.95);key.position.set(4,8,7);sc.add(key);
+    const fill=new T.DirectionalLight(0xbcd6ff,.42);fill.position.set(-6,3,4);sc.add(fill);
+    const rim=new T.DirectionalLight(0xffffff,.5);rim.position.set(0,5,-8);sc.add(rim);
+    const glowL=new T.PointLight(0xffffff,0,14);sc.add(glowL);
+    const mach=new T.Group();sc.add(mach);
+    // 地面陰影
+    const sh=new T.Mesh(new T.PlaneGeometry(6.4,6.4),new T.MeshBasicMaterial({map:shadowTex(),transparent:true,depthWrite:false}));
+    sh.rotation.x=-Math.PI/2;sh.position.set(.2,-.39,.5);mach.add(sh);
+    // 底座／機身／金屬環
+    const plinth=ol(new T.Mesh(new T.CylinderGeometry(1.95,2.05,.4,48),ph(0x8a4a1f,30)),1.03);plinth.position.y=-.2;mach.add(plinth);
+    const cab=ol(new T.Mesh(new T.CylinderGeometry(1.55,1.75,2.55,48),ph(0xe5412b,70,0xffb09a)),1.025);cab.position.y=1.275;mach.add(cab);
+    const band=new T.Mesh(new T.TorusGeometry(1.6,.17,14,64),ph(0xffc21f,100,0xffffff));band.rotation.x=Math.PI/2;band.position.y=2.56;mach.add(band);
+    const band2=new T.Mesh(new T.TorusGeometry(1.74,.11,12,64),ph(0xffc21f,100,0xffffff));band2.rotation.x=Math.PI/2;band2.position.y=.2;mach.add(band2);
+    // 操作面板
+    const panel=ol(new T.Mesh(new T.BoxGeometry(2.3,1.9,.7),ph(0xffe6c8,40)),1.03);panel.position.set(0,1.1,1.45);mach.add(panel);
+    const crank=new T.Group();crank.position.set(-.55,1.62,1.82);mach.add(crank);
+    const r1=new T.Mesh(new T.CylinderGeometry(.46,.46,.14,32),ph(0xffc21f,100,0xffffff));r1.rotation.x=Math.PI/2;
+    const r2=new T.Mesh(new T.CylinderGeometry(.33,.33,.2,32),ph(0xff5a5f,80));r2.rotation.x=Math.PI/2;
+    const bar=new T.Mesh(new T.BoxGeometry(.95,.18,.16),ph(0xb35f00,50));bar.position.z=.12;
+    const kn=new T.Mesh(new T.SphereGeometry(.15,16,12),ph(0xffe05a,100,0xffffff));kn.position.set(.42,0,.2);
+    crank.add(r1,r2,bar,kn);
+    const plate=new T.Mesh(new T.CylinderGeometry(.3,.3,.05,28),ph(0xffc21f,90,0xffffff));plate.rotation.x=Math.PI/2;plate.position.set(.62,1.66,1.82);mach.add(plate);
+    const slot=new T.Mesh(new T.BoxGeometry(.4,.09,.07),ph(0x2a0a04,10));slot.position.set(.62,1.66,1.86);mach.add(slot);
+    // 出口小門＋托盤
+    const door=new T.Mesh(new T.BoxGeometry(1.1,.74,.08),ph(0x2a0a04,10));door.position.set(.35,.74,1.83);mach.add(door);
+    const yt=ph(0xffc21f,90,0xffffff);
+    [[0,.37,1.2,.07],[0,-.37,1.2,.07],[-.57,0,.07,.74],[.57,0,.07,.74]].forEach(([x,y,w,h])=>{const t=new T.Mesh(new T.BoxGeometry(w,h,.1),yt);t.position.set(.35+x,.74+y,1.84);mach.add(t)});
+    const shelf=ol(new T.Mesh(new T.BoxGeometry(1.4,.12,.95),ph(0xffc21f,80,0xffffff)),1.04);shelf.position.set(.35,.34,2.25);mach.add(shelf);
+    // 玻璃球
+    const dome=new T.Mesh(new T.SphereGeometry(1.75,40,28),new T.MeshPhongMaterial({color:0xbfe6ff,transparent:true,opacity:.15,shininess:150,specular:0xffffff,side:T.DoubleSide,depthWrite:false}));
+    dome.position.y=DCY;dome.renderOrder=5;mach.add(dome);
+    const hl=new T.Mesh(new T.SphereGeometry(1.79,12,6,.35,.55,.55,.55),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.42,depthWrite:false}));
+    hl.position.y=DCY;hl.renderOrder=6;mach.add(hl);
+    const lid=new T.Mesh(new T.SphereGeometry(.24,16,12),ph(0xffc21f,100,0xffffff));lid.position.y=DCY+1.74;mach.add(lid);
+    // 玻璃球裡的扭蛋
+    const caps=[];
+    for(let i=0;i<NCAP;i++){const c=mkCap(CAPC[i%CAPC.length]);c.position.set(rnd(-.8,.8),rnd(2.9,4.2),rnd(-.8,.8));mach.add(c);caps.push(c)}
+    for(let i=0;i<140;i++)physics(caps,1/60);
+    return{sc,cam,mach,crank,dome,caps,glowL}}
+
+  // ---------- 玻璃球內的簡易物理：重力、球殼與地板反彈、扭蛋互撞 ----------
+  function physics(caps,dt){
+    const mx=DRAD-CR;
+    for(const c of caps){
+      const p=c.position,v=c.userData.v,w=c.userData.w;
+      v.y-=10*dt;p.addScaledVector(v,dt);
+      let onFloor=false;
+      if(p.y<FLOOR){p.y=FLOOR;if(v.y<0)v.y*=-.32;v.x*=.985;v.z*=.985;onFloor=true}
+      const dx=p.x,dy=p.y-DCY,dz=p.z,d=Math.hypot(dx,dy,dz);
+      if(d>mx){const nx=dx/d,ny=dy/d,nz=dz/d,vn=v.x*nx+v.y*ny+v.z*nz;p.set(nx*mx,DCY+ny*mx,nz*mx);if(vn>0){v.x-=1.35*vn*nx;v.y-=1.35*vn*ny;v.z-=1.35*vn*nz}}
+      v.multiplyScalar(1-.25*dt);
+      if(onFloor){w.x+=((v.z/CR)*.6-w.x)*Math.min(1,6*dt);w.z+=((-v.x/CR)*.6-w.z)*Math.min(1,6*dt)}
+      c.rotation.x+=w.x*dt;c.rotation.y+=w.y*dt;c.rotation.z+=w.z*dt;w.multiplyScalar(Math.max(0,1-1.2*dt))}
+    for(let i=0;i<caps.length;i++)for(let j=i+1;j<caps.length;j++){
+      const a=caps[i].position,b=caps[j].position,dx=a.x-b.x,dy=a.y-b.y,dz=a.z-b.z,d=Math.hypot(dx,dy,dz),mn=2*CR;
+      if(d<mn&&d>1e-4){const nx=dx/d,ny=dy/d,nz=dz/d,push=(mn-d)/2;a.x+=nx*push;a.y+=ny*push;a.z+=nz*push;b.x-=nx*push;b.y-=ny*push;b.z-=nz*push;
+        const va=caps[i].userData.v,vb=caps[j].userData.v,rv=(va.x-vb.x)*nx+(va.y-vb.y)*ny+(va.z-vb.z)*nz;
+        if(rv<0){const im=-(1.35)*rv/2;va.x+=nx*im;va.y+=ny*im;va.z+=nz*im;vb.x-=nx*im;vb.y-=ny*im;vb.z-=nz*im;
+          caps[i].userData.w.x+=rnd(-1,1);caps[j].userData.w.z+=rnd(-1,1)}}}
+  }
+  function impulse(caps,s){for(const c of caps){const v=c.userData.v;v.y+=rnd(2,5)*s;v.x+=rnd(-3,3)*s;v.z+=rnd(-3,3)*s;c.userData.w.set(rnd(-8,8),rnd(-8,8),rnd(-8,8))}}
+
+  // ---------- 粒子（世界座標、加色發光） ----------
+  function initParticles(){
+    const f=()=>new Float32Array(MAXP);
+    P={pos:new Float32Array(MAXP*3),col:new Float32Array(MAXP*4),siz:f(),vel:new Float32Array(MAXP*3),life:f(),ml:new Float32Array(MAXP).fill(1),s0:f(),s1:f(),a0:f(),dr:f(),gr:f(),cr:f(),cg:f(),cb:f(),head:0};
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.BufferAttribute(P.pos,3));geo.setAttribute('aColor',new T.BufferAttribute(P.col,4));geo.setAttribute('aSize',new T.BufferAttribute(P.siz,1));
+    P.geo=geo;
+    P.mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{uS:{value:600}},
+      vertexShader:'attribute float aSize;attribute vec4 aColor;varying vec4 vC;uniform float uS;void main(){vC=aColor;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=min(aSize*uS/max(-mv.z,.1),480.);gl_Position=projectionMatrix*mv;}',
+      fragmentShader:'varying vec4 vC;void main(){vec2 p=gl_PointCoord-.5;float d=length(p)*2.;if(d>1.)discard;float a=pow(1.-d,2.);float core=pow(1.-d,6.);vec3 c=mix(vC.rgb,vec3(1.),core*.85);gl_FragColor=vec4(c*1.5,a*vC.a);}'});
+    P.pts=new T.Points(geo,P.mat);P.pts.frustumCulled=false;P.pts.renderOrder=10;S.sc.add(P.pts)}
+  const rgb=h=>{const n=parseInt(String(h).replace('#',''),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]};
+  function emit(x,y,z,vx,vy,vz,lf,s0,s1,c,dr,gr,a0){
+    const i=P.head;P.head=(P.head+1)%MAXP;
+    P.pos[i*3]=x;P.pos[i*3+1]=y;P.pos[i*3+2]=z;P.vel[i*3]=vx;P.vel[i*3+1]=vy;P.vel[i*3+2]=vz;
+    P.life[i]=lf;P.ml[i]=lf;P.s0[i]=s0;P.s1[i]=s1;P.a0[i]=a0==null?1:a0;P.dr[i]=dr||0;P.gr[i]=gr||0;P.cr[i]=c[0];P.cg[i]=c[1];P.cb[i]=c[2];P.siz[i]=s0}
+  function burst(p,tier){
+    const n=tier===2?170:80,cols=CAPC.concat(['#ffffff','#ffe35a']).map(rgb);
+    emit(p.x,p.y,p.z,0,0,0,.4,tier===2?5:3.4,.6,[1,1,1],0,0,.95);
+    for(let i=0;i<n;i++){const a=Math.random()*6.283,b=Math.acos(rnd(-1,1)),sp=rnd(3,tier===2?11:8.5);
+      emit(p.x,p.y,p.z,Math.sin(b)*Math.cos(a)*sp,Math.cos(b)*sp+1.5,Math.sin(b)*Math.sin(a)*sp,rnd(.8,1.5),rnd(.22,.42),.05,cols[i%cols.length],1.1,-4.5,1)}
+    const m=tier===2?56:34;for(let i=0;i<m;i++){const a=i/m*6.283;emit(p.x,p.y,p.z,Math.cos(a)*9,Math.sin(a)*9,0,.55,.24,.05,[1,.86,.3],3.4,0,1)}}
+
+  // ---------- 主迴圈 ----------
+  function size(){
+    const w=cv.clientWidth||cv.parentNode&&cv.parentNode.clientWidth||260,h=cv.clientHeight||cv.parentNode&&cv.parentNode.clientHeight||300;
+    if(w===Wc&&h===Hc)return;Wc=w;Hc=h;R.setSize(w,h,false);S.cam.aspect=w/h;S.cam.updateProjectionMatrix();
+    P.mat.uniforms.uS.value=h*(R.getPixelRatio?R.getPixelRatio():1)/(2*Math.tan(15*Math.PI/180));
+    // 視窗比較窄時把鏡頭拉遠，確保整台機器入鏡
+    S.cam.position.z=13.2*Math.max(1,4.8/(7.07*(w/h)))}
+  function frame(now){
+    raf=requestAnimationFrame(frame);
+    const dt=Math.max(.001,Math.min(.04,(now-last)/1000||.016));last=now;time+=dt;
+    size();
+    physics(S.caps,dt/2);physics(S.caps,dt/2);
+    if(kick>0){kick-=dt;kickAcc+=dt;if(kickAcc>.09){kickAcc=0;impulse(S.caps,.9)}}
+    nudgeT-=dt;if(nudgeT<=0){nudgeT=rnd(1.4,2.6);const c=S.caps[Math.floor(Math.random()*S.caps.length)];if(c){c.userData.v.y+=rnd(1.5,3);c.userData.v.x+=rnd(-1,1);c.userData.w.set(rnd(-4,4),rnd(-4,4),rnd(-4,4))}}
+    for(let i=tws.length-1;i>=0;i--){const k=tws[i];k.t+=dt;if(k.t<0)continue;const u=Math.min(1,k.t/k.dur);k.fn(u);if(u>=1){tws.splice(i,1);k.done&&k.done()}}
+    S.mach.rotation.y=Math.sin(time*.55)*.1;
+    S.mach.position.x=shake>0?Math.sin(time*70)*shake:0;
+    if(charging&&hero){heroHue=(heroHue+dt*2.2)%1;const c=new T.Color().setHSL(heroHue,1,.55);
+      hero.userData.mt.emissive.copy(c).multiplyScalar(.42);hero.userData.mb.emissive.copy(c).multiplyScalar(.2);S.glowL.color.copy(c);
+      const hp=hero.position;for(let k=0;k<3;k++){const a=Math.random()*6.283,b=Math.acos(rnd(-1,1)),r=rnd(2,3.2),x=hp.x+Math.sin(b)*Math.cos(a)*r,y=hp.y+Math.cos(b)*r,z=hp.z+Math.sin(b)*Math.sin(a)*r;
+        emit(x,y,z,(hp.x-x)*2.6,(hp.y-y)*2.6,(hp.z-z)*2.6,.8,.2,.05,[c.r,c.g,c.b],0,0,.9)}}
+    // 粒子
+    for(let i=0;i<MAXP;i++){
+      if(P.life[i]<=0){P.siz[i]=0;continue}
+      P.life[i]-=dt;if(P.life[i]<=0){P.siz[i]=0;P.col[i*4+3]=0;continue}
+      const t=1-P.life[i]/P.ml[i],d=Math.exp(-P.dr[i]*dt);
+      P.vel[i*3]*=d;P.vel[i*3+1]=P.vel[i*3+1]*d+P.gr[i]*dt;P.vel[i*3+2]*=d;
+      P.pos[i*3]+=P.vel[i*3]*dt;P.pos[i*3+1]+=P.vel[i*3+1]*dt;P.pos[i*3+2]+=P.vel[i*3+2]*dt;
+      P.siz[i]=P.s0[i]+(P.s1[i]-P.s0[i])*t;
+      P.col[i*4]=P.cr[i];P.col[i*4+1]=P.cg[i];P.col[i*4+2]=P.cb[i];P.col[i*4+3]=P.a0[i]*Math.pow(1-t,1.3)}
+    P.geo.attributes.position.needsUpdate=P.geo.attributes.aColor.needsUpdate=P.geo.attributes.aSize.needsUpdate=true;
+    R.render(S.sc,S.cam)}
+
+  // ---------- 抽獎動畫（由 gachaPull 的時間軸呼叫） ----------
+  function pull(){
+    if(!S)return;
+    kick=.85;kickAcc=0;
+    tw(.75,u=>{shake=(1-u)*.06;S.crank.rotation.z=-ez.io(u)*Math.PI*3},()=>{shake=0})}
+  function spawn(){
+    const c=mkCap(CAPC[Math.floor(Math.random()*CAPC.length)]);c.position.set(rnd(-.3,.3),5.2,rnd(-.3,.3));S.mach.add(c);S.caps.push(c)}
+  function drop(color){
+    if(!S||hero)return;
+    let best=null,bs=1e9;
+    for(const c of S.caps){const s=Math.hypot(c.position.x-.3,c.position.z-.45)+(c.position.y-FLOOR)*.6;if(s<bs){bs=s;best=c}}
+    if(!best)return;hero=best;S.caps.splice(S.caps.indexOf(hero),1);
+    hero.userData.mt.color.set(color);hero.userData.mb.color.set(color).lerp(new T.Color(0xffffff),.6);
+    const p0=hero.position.clone(),V=new T.Vector3(.3,2.75,.45);
+    tw(.14,u=>{hero.position.lerpVectors(p0,V,ez.out(u));hero.rotation.set(hero.rotation.x*(1-u),hero.rotation.y*(1-u),hero.rotation.z*(1-u))},()=>{
+      tw(.2,u=>hero.position.set(.3,lerp(2.75,REST_Y+.2,ez.in(u)),lerp(.45,.9,u)),()=>{
+        tw(.3,u=>{const e=ez.out(u);hero.position.set(.35,REST_Y+Math.sin(Math.PI*u)*.09,lerp(1.2,2.25,e));hero.rotation.set(e*5.5,0,0)},()=>{hero.rotation.set(0,0,0);hero.position.y=REST_Y})})})}
+  function center(){
+    if(!S||!hero)return;
+    S.sc.attach(hero);
+    const p0=hero.position.clone();
+    tw(.55,u=>{const e=ez.out(u);
+      hero.position.set(lerp(p0.x,0,e),lerp(p0.y,2.5,e)+Math.sin(Math.PI*u)*1.6,lerp(p0.z,6.3,e));
+      hero.scale.setScalar(lerp(1,2.9,e));hero.rotation.set(0,u*Math.PI*2,0);
+      S.mach.scale.setScalar(lerp(1,.92,e));S.mach.position.z=lerp(0,-.8,e)})}
+  function wob(){
+    if(!S||!hero)return;
+    tw(.8,u=>{hero.rotation.z=Math.sin(u*Math.PI*6)*.3*(1-u*.4);hero.rotation.x=Math.sin(u*Math.PI*4)*.15;hero.scale.setScalar(2.9+Math.sin(u*Math.PI*6)*.08);S.glowL.intensity=Math.sin(u*Math.PI)*.8;S.glowL.position.copy(hero.position).z+=1.5})}
+  function charge(){
+    if(!S||!hero)return;
+    charging=true;const base=hero.position.clone();
+    tw(1.1,u=>{const a=.015+.07*u;hero.position.set(base.x+rnd(-a,a),base.y+rnd(-a,a),base.z);hero.rotation.z=Math.sin(time*40)*.08*u;
+      hero.scale.setScalar(2.9+u*.3);S.glowL.intensity=.3+.8*u;S.glowL.position.copy(hero.position).z+=1.5},()=>{hero.position.copy(base)})}
+  function open(color,tier){
+    if(!S||!hero)return;
+    charging=false;const h=hero,tp=h.userData.top,bt=h.userData.bot,wp=h.position.clone();
+    h.userData.mt.emissive.setRGB(0,0,0);h.userData.mb.emissive.setRGB(0,0,0);
+    S.glowL.color.set(color);S.glowL.intensity=2.2;h.userData.rim.visible=false;
+    burst(wp,tier);
+    tw(.6,u=>{const e=ez.out(u);tp.position.set(e*.35,e*1.1,0);tp.rotation.z=-e*1.1;bt.position.set(0,-e*.55,0);bt.rotation.z=e*.4;S.glowL.intensity=2.2*(1-u)});
+    tw(.45,u=>{h.scale.setScalar(2.9*(1-ez.in(u)))},()=>{
+      h.parent&&h.parent.remove(h);hero=null;S.glowL.intensity=0;
+      // 機器回到原位，並補一顆新的扭蛋掉進玻璃球
+      spawn();
+      tw(.7,u=>{const e=ez.out(u);S.mach.scale.setScalar(lerp(.92,1,e));S.mach.position.z=lerp(-.8,0,e)})},.85)}
+  function reset(){
+    tws.length=0;charging=false;kick=0;shake=0;
+    if(!S)return;
+    if(hero){hero.parent&&hero.parent.remove(hero);hero=null;spawn()}
+    S.mach.scale.setScalar(1);S.mach.position.set(0,0,0);S.crank.rotation.z=0;S.glowL.intensity=0;
+    if(P)for(let i=0;i<MAXP;i++){P.life[i]=0;P.siz[i]=0}}
+
+  // ---------- 掛載／卸載 ----------
+  function lost(){bad=true;mounted=false;cancelAnimationFrame(raf);raf=0;
+    if(host){host.classList.remove('g3');stageEl&&stageEl.classList.remove('g3');try{host.innerHTML=window.gachaSvg?gachaSvg(150,195,'gm'):''}catch(e){}}}
+  function mount(stage,hostEl){
+    return ensure().then(()=>{
+      if(bad)return false;
+      const pn=stage.closest&&stage.closest('#gacha');if(pn&&pn.hidden)return false;   // 載入期間若已關閉面板就不掛上去
+      T=window.THREE;
+      if(!R){
+        cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;display:block';
+        R=new T.WebGLRenderer({canvas:cv,alpha:true,antialias:true,powerPreference:'low-power'});
+        R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setClearColor(0,0);
+        S=makeScene();initParticles();
+        cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lost()})}
+      stage.classList.add('g3');hostEl.classList.add('g3');hostEl.innerHTML='';hostEl.appendChild(cv);
+      stageEl=stage;host=hostEl;mounted=true;Wc=Hc=0;
+      cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);return true})
+    .catch(e=>{console.warn('G3D',e);bad=true;R=null;try{stage.classList.remove('g3');hostEl.classList.remove('g3')}catch(_){}return false})}
+  function unmount(){
+    cancelAnimationFrame(raf);raf=0;mounted=false;reset();
+    if(host){host.classList.remove('g3');if(cv&&cv.parentNode===host)host.removeChild(cv)}
+    if(stageEl)stageEl.classList.remove('g3')}
+  const on=()=>mounted&&!bad&&!!S;
+
+  // ---------- 大廳按鈕圖示：把 3D 機器拍成一張圖 ----------
+  function icon(btn){
+    ensure().then(()=>{
+      if(bad)return;T=window.THREE;
+      const w=108,h=140,c=document.createElement('canvas');c.width=w;c.height=h;
+      const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,preserveDrawingBuffer:true});
+      r.setPixelRatio(1);r.setSize(w,h,false);r.setClearColor(0,0);
+      const s=makeScene();s.cam.aspect=w/h;s.cam.position.z=13.2*Math.max(1,4.8/(7.07*(w/h)));s.cam.updateProjectionMatrix();s.mach.rotation.y=-.38;
+      r.render(s.sc,s.cam);const url=c.toDataURL('image/png');
+      try{r.dispose();r.forceContextLoss()}catch(e){}
+      const svg=btn.querySelector('svg');
+      if(svg&&url&&url.length>200){const im=new Image();im.src=url;im.width=54;im.height=70;im.alt='';im.draggable=false;svg.replaceWith(im)}
+    }).catch(()=>{})}
+  return{mount,unmount,on,pull,drop,center,wob,charge,open,reset,icon,_dbg:()=>({S,P,hero,tws})};
+})();
 function gachaUI(){const n=$('gachaN');if(n){n.textContent=GT>99?'99+':GT;n.style.display=GT>0?'grid':'none'}
   if($('gTk'))$('gTk').textContent=GT;
   const ti=document.querySelector('#gacha .gti');if(ti&&!ti.firstChild)ti.innerHTML=GTICKET;
@@ -3209,7 +3460,7 @@ function gFullFx(itemKey){gFullOff();const k=itemKey&&ITSVG[itemKey]?itemKey:'pa
     e.style.cssText='background:'+(i%3===0?'#ffe35a':cols[i%7])+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;top:46%;animation-duration:1.3s;'+(i%2&&i%3?'border-radius:50%':'');o.appendChild(e)}
   o.onclick=gFullOff;document.body.appendChild(o);gFullT=setTimeout(gFullOff,4600);
   SFX.win();setTimeout(()=>SFX.win(),300);setTimeout(()=>SFX.win(),650);vib([80,50,80,50,160])}
-function gReset(){gFullOff();gTm.forEach(clearTimeout);gTm=[];$('gCapW').innerHTML='';$('gReveal').className='';$('gFlash').className='';$('gStage').classList.remove('legend');$('gBanner').className='';$('gBanner').textContent='';$('gacha').querySelector('.gpanel').classList.remove('shk');$('gStage').querySelectorAll('.gpt').forEach(e=>e.remove())}
+function gReset(){try{G3D.reset()}catch(e){}gFullOff();gTm.forEach(clearTimeout);gTm=[];$('gCapW').innerHTML='';$('gReveal').className='';$('gFlash').className='';$('gStage').classList.remove('legend');$('gBanner').className='';$('gBanner').textContent='';$('gacha').querySelector('.gpanel').classList.remove('shk');$('gStage').querySelectorAll('.gpt').forEach(e=>e.remove())}
 function gBurst(n,far,stars){const st=$('gStage'),cols=['#ff5a5f','#ffd23f','#3ddc84','#2ec4f1','#b86bff','#ff9f1c','#ff6fb5'];
   for(let i=0;i<n;i++){const e=document.createElement('i');e.className='gpt'+(stars&&i%3===0?' st':'');const a=Math.PI*2*i/n+Math.random()*.3,d=far*(.55+Math.random()*.6);
     e.style.cssText='background:'+(stars&&i%3===0?'#ffe35a':cols[i%cols.length])+';--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;'+(i%2&&!(stars&&i%3===0)?'border-radius:50%':'');st.appendChild(e);setTimeout(()=>e.remove(),1000)}}
@@ -3220,16 +3471,20 @@ function gachaPull(all){if(gBusy||GT<1)return;gBusy=true;gReset();
   GT-=cnt;['bomb','freeze','reroll','party','revive'].forEach(k=>{if(got[k])INV[k]=(INV[k]|0)+got[k]});invSave();gTk();
   const svg=$('gMachine').firstChild;svg.classList.remove('pull');void svg.getBoundingClientRect();svg.classList.add('pull');
   SFX.hold();vib([20,40,20,40]);
-  const cap=document.createElement('div');cap.className='gcap';cap.innerHTML=gCapSvg(GCOL[top],tier===2);$('gCapW').appendChild(cap);
-  gAt(700,()=>{cap.className='gcap drop';SFX.hold();vib(15)});
-  gAt(1450,()=>{cap.className='gcap center';SFX.count()});
-  gAt(1950,()=>{cap.className='gcap wob';SFX.count();vib([25,40,25,40,25])});
-  let tOpen=2800;
+  const g3=!!(window.G3D&&G3D.on());   // 有 3D 扭蛋機就用 WebGL 動畫，否則走原本的平面動畫
+  const cap=document.createElement('div');cap.className='gcap';
+  if(g3)G3D.pull();else{cap.innerHTML=gCapSvg(GCOL[top],tier===2);$('gCapW').appendChild(cap)}
+  const cs=c=>{if(g3){if(c==='drop')G3D.drop(GCOL[top]);else if(c==='center')G3D.center();else if(c==='wob')G3D.wob();else if(c==='charge')G3D.charge();else if(c==='open')G3D.open(GCOL[top],tier)}else cap.className='gcap '+c};
+  const tD=700,tC=g3?1650:1450,tW=g3?2150:1950,t0=g3?3100:2800;
+  gAt(tD,()=>{cs('drop');SFX.hold();vib(15)});
+  gAt(tC,()=>{cs('center');SFX.count()});
+  gAt(tW,()=>{cs('wob');SFX.count();vib([25,40,25,40,25])});
+  let tOpen=t0;
   if(tier===2){   // 大獎演出：舞台變暗、扭蛋發光蓄力、彩虹扭蛋
-    tOpen=3900;
-    gAt(2800,()=>{$('gStage').classList.add('legend');cap.className='gcap charge';SFX.count();vib([40,60,40])});
-    gAt(3150,()=>{SFX.count();vib(30)});gAt(3500,()=>{SFX.count();vib([40,40,40])})}
-  gAt(tOpen,()=>{cap.className='gcap open';$('gStage').classList.remove('legend');$('gFlash').className=tier===2?'on gold':'on';
+    tOpen=t0+1100;
+    gAt(t0,()=>{$('gStage').classList.add('legend');cs('charge');SFX.count();vib([40,60,40])});
+    gAt(t0+350,()=>{SFX.count();vib(30)});gAt(t0+700,()=>{SFX.count();vib([40,40,40])})}
+  gAt(tOpen,()=>{cs('open');$('gStage').classList.remove('legend');$('gFlash').className=tier===2?'on gold':'on';
     if(tier===2){gBurst(46,150,true);gAt(220,()=>gBurst(30,110,true));const pn=$('gacha').querySelector('.gpanel');pn.classList.remove('shk');void pn.offsetWidth;pn.classList.add('shk');
       $('gBanner').textContent='大獎';$('gBanner').className='on';gFullFx(top);gAt(260,()=>SFX.win());vib([60,40,60,40,120])}
     else{gBurst(22,tier?110:95,false);if(tier){$('gBanner').textContent='稀有';$('gBanner').className='on r1'}tier?SFX.win():SFX.buy();vib([30,30,80])}});
@@ -3241,10 +3496,12 @@ function gachaPull(all){if(gBusy||GT<1)return;gBusy=true;gReset();
     ['bomb','freeze','reroll','party','revive'].forEach(k=>{if(got[k]){const c=document.createElement('span');c.className='rch';c.innerHTML=ITSVG[k];const b=document.createElement('b');b.style.fontWeight=400;b.textContent=ITNAME[k]+' ×'+got[k];c.appendChild(b);tx.appendChild(c)}});
     if(coins){const c=document.createElement('span');c.className='rch';c.innerHTML=coinSvg();const b=document.createElement('b');b.style.fontWeight=400;b.textContent='金幣 +'+coins;c.appendChild(b);tx.appendChild(c)}
     gBusy=false;gachaUI()})}
-function gachaOpen(){SFX.hold();gReset();$('gMachine').innerHTML=gachaSvg(150,195,'gm');gBusy=false;$('gacha').hidden=false;gachaUI()}
-$('gachaBtn').innerHTML=gachaSvg(54,70,'gb')+'<span class="gbl">扭蛋</span><b id="gachaN"></b>';
+function gachaOpen(){SFX.hold();gReset();$('gMachine').innerHTML=gachaSvg(150,195,'gm');gBusy=false;$('gacha').hidden=false;gachaUI();
+  try{G3D.mount($('gStage'),$('gMachine'))}catch(e){}}   // 3D 掛上去之前先顯示平面版，three.js 就緒後會無縫換成 3D
+$('gachaBtn').innerHTML='<span class="gbico">'+gachaSvg(54,70,'gb')+'<b id="gachaN"></b></span><span class="gbl">扭蛋</span>';
 $('gachaBtn').onclick=gachaOpen;
-const gClose=()=>{if(gBusy)return;SFX.hold();gReset();$('gacha').hidden=true};
+try{G3D.icon($('gachaBtn'))}catch(e){}   // 大廳按鈕：three.js 載入後換成 3D 機器的圖
+const gClose=()=>{if(gBusy)return;SFX.hold();gReset();try{G3D.unmount()}catch(e){}$('gacha').hidden=true};
 $('gClose').onclick=gClose;
 $('gPull').onclick=()=>gachaPull(false);$('gAll').onclick=()=>gachaPull(true);
 $('gReveal').onclick=()=>{if(!gBusy)$('gReveal').className=''};
