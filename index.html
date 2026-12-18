@@ -2348,7 +2348,7 @@ const MODES=[
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
 const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'},mini:{name:'小熔岩魔龍',sub:'火山幼龍',max:3000,coin:200,tix:0,place:'火山'}};
 // ===== 暴風高塔（每週挑戰）：每層王「雷雲魔像」血量 = 1000×層數；玩家 HP 無限；每 10 秒雷雲遮住 3×3 棋盤 5 秒 =====
-const TW_MAX=99,TW_HP=1000,TW_COIN=200,TW_TIX=2,TW_REPEAT_COIN=10,TW_CLOUD_IV=10000,TW_CLOUD_MS=5000;
+const TW_MAX=99,TW_HP=1000,TW_COIN=200,TW_TIX=2,TW_REPEAT_COIN=10,TW_BONUS_COIN=5000,TW_BONUS_TIX=10,TW_CLOUD_IV=10000,TW_CLOUD_MS=5000;
 const twMon=()=>{const d=new Date(),k=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k)};   // 本週一 00:00（本機時間）
 const twWeek=()=>{const m=twMon();return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate()};
 const twDone=()=>{try{const o=JSON.parse(LS(K.tower)||'null');return o&&o.w===twWeek()?Math.max(0,Math.min(TW_MAX,o.d|0)):0}catch(e){return 0}};   // 本週已通關到第幾層（換週自動歸零）
@@ -2361,8 +2361,8 @@ const btKey=x=>x==='lava'||x==='frost'||x==='mini'||x==='tower'?x:'forest';
 // 暴風高塔的王與獎勵依「層數」與「這層我是否已通關」而變：已通關過的層只拿 10 金幣、沒有扭蛋券
 const btOf=c=>{const k=btKey(c&&c.bt);if(k!=='tower')return BT[k];
   const fl=flOf(c),rep=c&&c.rep!=null?!!c.rep:twDone()>=fl;
-  return{name:'雷雲魔像',sub:'暴風高塔 第 '+fl+' 層',max:TW_HP*fl,coin:rep?TW_REPEAT_COIN:TW_COIN,tix:rep?0:TW_TIX,place:'暴風高塔',fl:fl,rep:rep}};
-const twDesc=c=>{const b=btOf(c);return '暴風高塔 第 '+flOf(c)+' 層：雷雲魔像（血量 '+b.max.toLocaleString()+'）。玩家 HP 無限；雷雲每 10 秒出現一次，遮住一塊棋盤 5 秒，雲下的格子放不了方塊。通關每人 '+TW_COIN+' 金幣 + '+TW_TIX+' 張扭蛋券；這層已通關過的隊員只拿 '+TW_REPEAT_COIN+' 金幣。以房主的進度為準。'+(b.rep?'（你已通關這層，只能拿 '+TW_REPEAT_COIN+' 金幣）':'')};
+  return{name:'雷雲魔像',sub:'暴風高塔 第 '+fl+' 層',max:TW_HP*fl,coin:rep?TW_REPEAT_COIN:TW_COIN+(fl%10===0?TW_BONUS_COIN:0),tix:rep?0:TW_TIX+(fl%10===0?TW_BONUS_TIX:0),place:'暴風高塔',fl:fl,rep:rep}};
+const twDesc=c=>{const b=btOf(c);return '暴風高塔 第 '+flOf(c)+' 層：雷雲魔像（血量 '+b.max.toLocaleString()+'）。玩家 HP 無限；雷雲每 10 秒出現一次，遮住一塊棋盤 5 秒，雲下的格子放不了方塊。通關每人 '+TW_COIN+' 金幣 + '+TW_TIX+' 張扭蛋券；這層已通關過的隊員只拿 '+TW_REPEAT_COIN+' 金幣。每 10 層（10、20、30…）首次通關額外 +'+TW_BONUS_COIN+' 金幣 + '+TW_BONUS_TIX+' 張扭蛋券。以房主的進度為準。'+(b.rep?'（你已通關這層，只能拿 '+TW_REPEAT_COIN+' 金幣）':'')};
 const BOSS_MODE={k:'boss',t:['BOSS','戰'],en:'BOSS RAID',p:'1–4P',c:['#7fd65a','#2f8f3a'],d:'森林 BOSS 戰：魔術方塊協力，切換攻擊／補血，全員準備後一起開打'};
 let bossPick=false;
 const pickMode=()=>bossPick?BOSS_MODE:MODES[LMI];
@@ -3175,7 +3175,7 @@ function addCoins(n){COIN.n=Math.max(0,COIN.n+n);SS(K.coins,String(COIN.n));coin
 function payout(o){if(!G)return null;if(G.paid)return G.earn;G.paid=1;const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
   if(md==='mara'){P.push(['消行',G.lines*2],['關卡',(G.lv-1)*6]);if(o.cls==='win')P.push(['破關',150])}
   else if(md==='cube'){P.push(['得分',Math.floor((G.score||0)/100)*10]);if(pl===1)P.push(['參加',10],['勝利',40])}
-  else if(md==='boss'){if(o.cls==='win')P.push([MC.bt==='tower'?(MC.rep?'暴風高塔第 '+MC.fl+' 層（已通關）金幣':'通關暴風高塔第 '+MC.fl+' 層 金幣'):'擊破 '+btOf(MC).name+' 金幣',btOf(MC).coin]);else P.push(['參加',10])}
+  else if(md==='boss'){if(o.cls==='win')P.push([MC.bt==='tower'?(MC.rep?'暴風高塔第 '+MC.fl+' 層（已通關）金幣':'通關暴風高塔第 '+MC.fl+' 層 金幣'+(MC.fl%10===0?'（含每 10 層額外 '+TW_BONUS_COIN+'）':'')):'擊破 '+btOf(MC).name+' 金幣',btOf(MC).coin]);else P.push(['參加',10])}
   else{P.push(['參加',10]);const pb=pl===1?40:pl===2&&n>2?20:pl===3&&n>3?10:0;P.push(['名次',pb]);
     if(md==='ko')P.push(['KO',(KOS[me.id]||0)*8]);
     if(md==='spr')P.push(['消行',Math.floor(Math.min(SPR_N,G.lines)/2)]);else P.push(['攻擊',Math.min(30,G.sent)])}
