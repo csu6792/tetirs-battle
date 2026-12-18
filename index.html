@@ -2064,12 +2064,12 @@ TB.boss3D=window.BOSS3D=(function(){
   }
 
   // ---------- 主迴圈與 API ----------
-  let throttle=15,qN=0,qAcc=0,qPrev=0,qDone=false;
+  let throttle=15,qN=0,qAcc=0,qPrev=0,qDone=false,qRe=0;   // 每 20 秒重新量一次幀時間，玩久了手機過熱降頻時會自動再降畫質
   function use(k){cur=S[k];kind=k}
   function frame(ms){
     if(!on)return;raf=requestAnimationFrame(frame);
     if(ms-last<throttle||!fit())return;last=ms;
-    if(!qDone){if(qPrev){if(qN>3)qAcc+=ms-qPrev;qN++;if(qN>54){qDone=true;const avg=qAcc/Math.max(1,qN-4);if(avg>30)throttle=30;if(avg>26&&R.getPixelRatio()>1)R.setPixelRatio(1)}}qPrev=ms}
+    if(!qDone){if(qPrev){if(qN>3)qAcc+=ms-qPrev;qN++;if(qN>54){qDone=true;const avg=qAcc/Math.max(1,qN-4);if(avg>30)throttle=30;if(avg>26&&R.getPixelRatio()>1)R.setPixelRatio(1);if(avg>45&&throttle<45)throttle=45;qRe=ms+20000}}qPrev=ms}else if(ms>qRe){qN=0;qAcc=0;qPrev=0;qDone=false}
     const t=clock=ms/1000,h=t-hitAt,a=t-atkAt,d=dieAt?Math.min(1,(t-dieAt)/.9):0;
     const st={t,h,a,d,rage,rs:rage?2.0:1,flash:(h>=0&&h<.14)?1-h/.14:0,shake:0,slam:0};
     cur.animate(t,st);
