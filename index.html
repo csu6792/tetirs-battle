@@ -2493,7 +2493,7 @@ const allIds=()=>[me.id,...Object.keys(players)].sort((a,b)=>jtOf(a)-jtOf(b)||(a
 const hostId=()=>allIds()[0];
 const lvOf=id=>id===me.id?myLv():(players[id]&&players[id].lv)||(OP[id]&&OP[id].lv)||1;
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop','pets'].forEach(s=>$(s).classList.toggle('on',s===id));if(id!=='pets'&&window.PET3D)PET3D.stop();document.body.classList.toggle('ingame',id==='game');if(id==='game')wakeLoop();sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'||id==='pets'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id);try{lpSync(id)}catch(e){}}
+function show(id){if(id==='lobby'){try{audioReset()}catch(e){}}if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop','pets'].forEach(s=>$(s).classList.toggle('on',s===id));if(id!=='pets'&&window.PET3D)PET3D.stop();document.body.classList.toggle('ingame',id==='game');if(id==='game')wakeLoop();sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'||id==='pets'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id);try{lpSync(id)}catch(e){}}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS(K.name,me.name);SS(K.url,url);
@@ -2505,6 +2505,7 @@ function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代�
 function clearMatch(){cbTeardown();for(const id in players)players[id].shop=false;OPS.forEach(o=>o.el.f.remove());OP={};OPS=[];roster=[];alive=new Set();lastAtkBy=null;target=null;myPlace=0}
 function leave(){$('over').classList.remove('twAuto');twAuto=false;clearTimeout(twAutoT);twAutoT=0;if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);phase='lobby';players={};for(const id in CAM)if(id!==me.id)camDrop(id);clearMatch();$('over').hidden=true;show('lobby');lmsg('')}
 function updateWait(){const ids=allIds(),box=$('slots');
+  if(phase==='wait'&&CFG.mode==='boss'&&CFG.bt==='tower'&&ids[0]===me.id){const f=Math.min(TW_MAX,twDone()+1);if(CFG.fl!==f){CFG={...CFG,fl:f};try{send({t:'cfg',cfg:CFG})}catch(e){}}}   // 房主：等待室顯示並廣播自己的下一層，其他人一律跟房主
   const prev=new Set([...(box._ids||[])]);
   $('code').innerHTML=[...room].map(d=>'<b>'+d+'</b>').join('');box.innerHTML='';box._ids=ids.slice();
   const emptyLine=['等個人一起來…','座位還空著','快叫朋友進來','房間暖機中'];
@@ -2602,6 +2603,7 @@ function tryStart(){
     if(ids2.length<need||ids2[0]!==me.id)return;
     if(!ids2.every(id=>id===me.id?!!myReady:!!(players[id]&&players[id].ready)))return;
     const seed=Math.floor(Math.random()*2e9);
+    if(CFG.mode==='boss'&&CFG.bt==='tower')CFG={...CFG,fl:Math.min(TW_MAX,twDone()+1)};   // 暴風高塔：開戰前一律以房主自己的進度（已通關層數＋1）為準
     send({t:'start',seed,ids:ids2,cfg:CFG});
     begin(seed,ids2,CFG);
   };
@@ -4161,8 +4163,14 @@ gachaUI();
 const BM={src:'boss.mp3',tracks:{tower:'tower.mp3'},vol:.1,cache:{},node:null,g:null,on:false,warned:false};
 const bmLoad=(src,c)=>BM.cache[src]||(BM.cache[src]=fetch(src).then(r=>{if(!r.ok)throw r.status;return r.arrayBuffer()})
   .then(b=>new Promise((ok,no)=>c.decodeAudioData(b,ok,no))).catch(e=>{delete BM.cache[src];throw e}));
+function audioReset(){try{   // 打完 BOSS 回大廳：釋放解碼後的大音檔，並重建 AudioContext，避免音效延遲累積
+  if(!BM.used)return;BM.used=false;BM.cache={};
+  try{if(BM.node)BM.node.stop(0)}catch(e){}BM.node=null;BM.g=null;
+  const o=AC;if(!o)return;AC=null;MG=null;SFX._pw=null;BGM.g=null;
+  try{o.close()}catch(e){}
+  if(BGM.a&&BGM.a._ws)bgmEl(BGM.blob||BGM.src)}catch(e){}}
 function bmStart(){
-  BM.on=true;bmStop(true);BM.on=true;
+  BM.used=true;BM.on=true;bmStop(true);BM.on=true;
   const c=ac();if(!c||!BGM.on)return;
   const want=BM.tracks[BOSS.bt]||BM.src;
   bmLoad(want,c).catch(e=>{if(want===BM.src)throw e;console.warn(want+' 載入失敗，改播 '+BM.src,e);return bmLoad(BM.src,c)})
