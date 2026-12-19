@@ -1502,7 +1502,7 @@ TB.boss3D=window.BOSS3D=(function(){
     let hdr=false;try{hdr=R.capabilities.isWebGL2&&(hasExt('EXT_color_buffer_float')||hasExt('EXT_color_buffer_half_float'))}catch(e){}
     const type=hdr?T.HalfFloatType:T.UnsignedByteType;
     const mk=(depth,samples)=>new T.WebGLRenderTarget(2,2,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type,depthBuffer:depth,stencilBuffer:false,samples:samples||0});
-    const P={hdr,rtA:mk(true,(R.capabilities.isWebGL2&&hdr)?4:0),rt1:mk(false,0),rt2:mk(false,0),w2:1,h2:1};
+    const P={hdr,rtA:mk(true,(R.capabilities.isWebGL2&&hdr&&R.getPixelRatio()<1.25)?2:0),sh:1,lite:false,rt1:mk(false,0),rt2:mk(false,0),w2:1,h2:1};
     const sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2),null);quad.frustumCulled=false;sc.add(quad);
     const mat=(fs,un)=>new T.ShaderMaterial({vertexShader:PASS_VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false});
     P.bright=mat(BRIGHT_FS,{tD:{value:null},thr:{value:.82}});
@@ -1518,27 +1518,27 @@ TB.boss3D=window.BOSS3D=(function(){
     const b=P.blur.uniforms;
     b.tD.value=P.rt1.texture;b.dir.value.set(1.0/P.w2,0);P.pass(P.blur,P.rt2);
     b.tD.value=P.rt2.texture;b.dir.value.set(0,1.0/P.h2);P.pass(P.blur,P.rt1);
-    b.tD.value=P.rt1.texture;b.dir.value.set(2.2/P.w2,0);P.pass(P.blur,P.rt2);
-    b.tD.value=P.rt2.texture;b.dir.value.set(0,2.2/P.h2);P.pass(P.blur,P.rt1);
+    if(!P.lite){b.tD.value=P.rt1.texture;b.dir.value.set(2.2/P.w2,0);P.pass(P.blur,P.rt2);
+    b.tD.value=P.rt2.texture;b.dir.value.set(0,2.2/P.h2);P.pass(P.blur,P.rt1)}
     P.comp.uniforms.tScene.value=P.rtA.texture;P.comp.uniforms.tBloom.value=P.rt1.texture;P.comp.uniforms.uTime.value=clock;
     P.pass(P.comp,null);
   }
   function fit(){
     const el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return false;
-    const cap=Math.max(.75,Math.min(2,devicePixelRatio||1,Math.sqrt(1.5e6/(w*h))));if(R.getPixelRatio()>cap+.01)R.setPixelRatio(cap);   // iPad 等大螢幕：限制 3D 總像素（約 150 萬），避免 GPU/主執行緒過載拖慢音效
+    const cap=Math.max(.75,Math.min(2,devicePixelRatio||1,Math.sqrt(1.1e6/(w*h))));if(R.getPixelRatio()>cap+.01)R.setPixelRatio(cap);   // iPad 等大螢幕：限制 3D 總像素（約 150 萬），避免 GPU/主執行緒過載拖慢音效
     const pr=R.getPixelRatio(),dw=Math.floor(w*pr),dh=Math.floor(h*pr);
     if(el.width!==dw||el.height!==dh){
       R.setSize(w,h,false);cur.cam.aspect=w/h;cur.cam.updateProjectionMatrix();
-      if(post){post.rtA.setSize(dw,dh);post.w2=Math.max(1,dw>>1);post.h2=Math.max(1,dh>>1);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}
+      if(post){post.rtA.setSize(dw,dh);post.w2=Math.max(1,dw>>post.sh);post.h2=Math.max(1,dh>>post.sh);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}
     }
     return true;
   }
   function initR(){
     T=window.THREE;if(R)return;
     R=new T.WebGLRenderer({antialias:innerWidth*innerHeight<6e5,powerPreference:'high-performance'});
-    R.setPixelRatio(Math.min(2,devicePixelRatio||1));
+    R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));   // 3D 背景不需要 2x，像素量減約 44%
     R.domElement.id='boss3d';
-    R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+    R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;   // 陰影改為隔幀更新
     R.toneMapping=T.NoToneMapping;R.outputEncoding=T.LinearEncoding;
     initTex();post=mkPost();
   }
@@ -2176,12 +2176,21 @@ TB.boss3D=window.BOSS3D=(function(){
   }
 
   // ---------- 主迴圈與 API ----------
-  let throttle=15,qN=0,qAcc=0,qPrev=0,qDone=false,qRe=0;   // 每 20 秒重新量一次幀時間，玩久了手機過熱降頻時會自動再降畫質
+  // 畫質自適應：基礎 30fps；持續量測，玩久過熱降頻時逐級降畫質（只降不升，避免來回抖動）
+  let throttle=30,qN=0,qAcc=0,qPrev=0,QL=0,fc=0;
+  function applyQL(){
+    if(QL>=1&&R.getPixelRatio()>1)R.setPixelRatio(1);
+    if(QL>=2&&post){post.lite=true;if(post.sh<2){post.sh=2;const dw=R.domElement.width,dh=R.domElement.height;post.w2=Math.max(1,dw>>2);post.h2=Math.max(1,dh>>2);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}}
+    if(QL>=3)throttle=40;
+    if(QL>=4)throttle=55;
+  }
   function use(k){cur=S[k];kind=k}
   function frame(ms){
     if(!on)return;raf=requestAnimationFrame(frame);
     if(ms-last<throttle||!fit())return;last=ms;
-    if(!qDone){if(qPrev){if(qN>3)qAcc+=ms-qPrev;qN++;if(qN>54){qDone=true;const avg=qAcc/Math.max(1,qN-4);if(avg>30)throttle=30;if(avg>26&&R.getPixelRatio()>1)R.setPixelRatio(1);if(avg>45&&throttle<45)throttle=45;qRe=ms+20000}}qPrev=ms}else if(ms>qRe){qN=0;qAcc=0;qPrev=0;qDone=false}
+    if(qPrev){const dt=ms-qPrev;if(dt<400){qAcc+=dt;qN++}}qPrev=ms;
+    if(qN>=40){const avg=qAcc/qN;qN=0;qAcc=0;if(avg>throttle*1.35+4&&QL<4){QL++;applyQL()}}
+    if(QL<3&&((fc++)&1)===0)R.shadowMap.needsUpdate=true;
     const t=clock=ms/1000,h=t-hitAt,a=t-atkAt,d=dieAt?Math.min(1,(t-dieAt)/.9):0;
     const st={t,h,a,d,rage,rs:rage?2.0:1,flash:(h>=0&&h<.14)?1-h/.14:0,shake:0,slam:0};
     cur.animate(t,st);
@@ -2192,7 +2201,7 @@ TB.boss3D=window.BOSS3D=(function(){
   return{
     start(k){
       k=(k==='lava'||k==='frost'||k==='mini'||k==='tower')?k:'forest';
-      on=true;hitAt=atkAt=-9;dieAt=0;rage=false;throttle=15;qN=0;qAcc=0;qPrev=0;qDone=false;
+      on=true;hitAt=atkAt=-9;dieAt=0;rage=false;throttle=30;qN=0;qAcc=0;qPrev=0;QL=0;fc=0;if(post){post.lite=false;post.sh=1;const dw=R.domElement.width,dh=R.domElement.height;post.w2=Math.max(1,dw>>1);post.h2=Math.max(1,dh>>1);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}if(R){R.setPixelRatio(Math.min(1.5,devicePixelRatio||1))}
       {const st=stage();if(st){st.classList.remove('is3d');if(R&&R.domElement.parentNode)R.domElement.remove()}}
       load().then(()=>{if(!on)return;initR();
         if(!S[k])S[k]=({lava:buildLava,frost:buildFrost,tower:buildStorm,mini:buildMini}[k]||buildForest)();
