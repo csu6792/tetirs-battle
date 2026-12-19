@@ -899,6 +899,18 @@ body.bossStorm #bHealMode{display:none}
 #bossHud .bhName{position:absolute;left:8px;top:7px;text-align:left;font-size:13px;line-height:1.2;color:#ffe9a8;letter-spacing:1px;text-shadow:0 2px 0 #000,0 0 6px #000}
 #bossHud .bhName small{display:block;font-size:10px;color:#bfe8b0}
 #bossHud .bcombo{position:absolute;right:8px;bottom:6px;font-size:16px;color:#ffd21f;text-shadow:0 2px 0 #5a3a00,0 0 6px #000}
+#apBuff{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#apBuff[hidden]{display:none}
+#apBuff .apC{position:relative;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff8e2,#ffd27a);box-shadow:0 0 0 3px #ffb21f,0 0 14px rgba(255,110,40,.9);display:grid;place-items:center;overflow:hidden}
+#apBuff .apI{display:block;position:relative;z-index:1}#apBuff .apI svg{width:34px;height:34px;display:block}
+#apBuff .apClk{position:absolute;inset:0;z-index:2;border-radius:50%;background:conic-gradient(rgba(14,10,40,.72) calc(var(--p,0)*360deg),transparent 0)}
+#apBuff .apTx{font-size:11px;font-weight:400;color:#fff;background:rgba(0,0,0,.7);padding:0 7px;border-radius:8px;line-height:15px;white-space:nowrap}
+#apBuff .apX{position:absolute;top:-5px;right:-12px;font-style:normal;font-size:10px;line-height:14px;padding:0 5px;border-radius:7px;background:#ff3f8e;color:#fff;box-shadow:0 1px 0 #a3125a}
+#apBuff.low .apC{animation:apblink .55s ease-in-out infinite alternate}
+@keyframes apblink{to{box-shadow:0 0 0 3px #ff3f3f,0 0 20px rgba(255,40,40,1)}}
+#apBuff.idle .apC{filter:grayscale(.75);opacity:.8;box-shadow:0 0 0 3px #8a8aa0}#apBuff.idle .apClk,#apBuff.idle .apX{display:none}
+.twpot{display:flex;align-items:center;gap:10px}.twpot .tpI svg{width:40px;height:40px;display:block}.twpot .tpT{flex:1;line-height:1.3}.twpot .tpT small{display:block;font-size:12px;color:#4a4f7a}
+.twpot .btn.sm{padding:6px 14px;font-size:14px;min-width:64px}.twpot .btn[disabled]{opacity:.45}
 #bossHud .bhBar{position:relative;height:18px;border-radius:9px;background:#140d0a;box-shadow:0 0 0 2px #8a7038;overflow:hidden}
 #bossHud .bhBar>i{display:block;height:100%;width:100%;transform-origin:left center;background:linear-gradient(#ff8a6a,#e0141f 45%,#8a0a12);transition:transform .25s}
 #bossHud .bhBar>b{position:absolute;inset:0;display:grid;place-items:center;font-size:11px;color:#fff;letter-spacing:1px;text-shadow:0 1px 2px #000}
@@ -1303,6 +1315,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 </g></svg></div>
       <div class="bhName">樹精咕咕<small>森林守護者</small></div>
       <div class="bcombo" id="bossCombo"></div>
+      <div id="apBuff" hidden><div class="apC"><span class="apI"></span><i class="apClk"></i></div><b class="apTx"></b><em class="apX">×2</em></div>
     </div>
     <div class="bhBar"><i id="bossHpFill"></i><b id="bossHpTx">16,000 / 16,000</b></div>
     <div class="php"><span class="lab">我的 HP</span><div class="bar"><i id="myHpFill"></i></div><span class="hn" id="myHpTx">100</span></div>
@@ -1331,6 +1344,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 <div class="ovl" id="towerSel" hidden><div class="panel wide bselp"><h3 class="gttl">暴風高塔</h3>
   <div class="twcard"><div class="twtop"><b id="twFl"></b><span id="twRs"></span></div><div class="twbar"><i id="twBar"></i></div><div id="twInfo"></div></div>
   <div class="twcard twrule">每層的王「雷雲魔像」血量 = 1,000 × 層數，最高 100 層<br>玩家 HP 無限；每 10 秒召喚雷雲，遮住一塊棋盤 5 秒（雲下的格子放不了方塊）<br>每層獎勵 200 金幣 + 2 張扭蛋券，已通關的層不能再打<br>每 10 層首次通關額外獎勵：5,000 金幣 + 10 張扭蛋券 × （層數 ÷ 10）<br>組隊時以房主的進度為準；你已通關的層只能拿 10 金幣<br>每週一 00:00 重置進度</div>
+  <div class="twcard twpot"><span class="tpI" id="twPotI"></span><div class="tpT"><b>攻擊藥水</b><small id="twPotS"></small></div><button type="button" class="btn sm" id="twPotB">使用</button></div>
   <button type="button" class="bselc tower" id="twGo"><b id="twGoT"></b><span id="twGoS"></span></button>
   <button type="button" class="btn ghost" id="towerSelX">取消</button></div></div>
 <div class="ovl" id="bag" hidden><div class="panel bagP"><button class="gx" id="bagX" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">背包</h3><div class="bcoin" id="bagCoin"></div><div class="shelf" id="bagShelf"></div><div class="bdet hid" id="bagDet"></div></div></div>
@@ -2150,7 +2164,7 @@ const DEF_URL='wss://mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
 const fixUrl=u=>(u||'').trim().replace(/:\/\/broker\.mqttgo\.io/i,'://mqttgo.io');
 // ===== 模組：本機儲存（localStorage／sessionStorage 鍵集中管理） =====
 TB.store=(()=>{
-  const KEY={mute:'tb-mute',items:'tb-items',tower:'tb-tower',mode:'tb-mode',dur:'tb-dur',best:'tb-best',name:'tb-name',url:'tb-url',ctl:'tb-c-',bgm:'tb-bgm',cam:'tb-cam',coins:'tb-coins',xp:'tb-xp',own:'tb-own',bgexp:'tb-bgexp',skt:'tb-skt',skin:'tb-skin',bg:'tb-bg',deco:'tb-deco',gacha:'tb-gacha',pets:'tb-pets',updated:'tb-updated',rejoin:'tb-rejoin'};
+  const KEY={mute:'tb-mute',items:'tb-items',tower:'tb-tower',mode:'tb-mode',dur:'tb-dur',best:'tb-best',name:'tb-name',url:'tb-url',ctl:'tb-c-',bgm:'tb-bgm',cam:'tb-cam',coins:'tb-coins',xp:'tb-xp',own:'tb-own',bgexp:'tb-bgexp',skt:'tb-skt',skin:'tb-skin',bg:'tb-bg',deco:'tb-deco',gacha:'tb-gacha',pets:'tb-pets',updated:'tb-updated',rejoin:'tb-rejoin',potion:'tb-potion'};
   const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const getJSON=(k,d)=>{try{const v=JSON.parse(LS(k));return v==null?d:v}catch(e){return d}};
   const setJSON=(k,v)=>SS(k,JSON.stringify(v));
@@ -2377,6 +2391,35 @@ let me={id:'p'+Math.random().toString(36).slice(2,8),name:''},players={},room=''
 const ITEM_MODE_OPEN=true,ITEM_SHOP_OPEN=true;   // 道具模式／道具購買（設為 false 可關閉）
 let INV={};try{INV=JSON.parse(LS(K.items)||'{}')||{}}catch(e){INV={}}
 const invSave=()=>SS(K.items,JSON.stringify(INV));
+// ===== 攻擊藥水：使用後 10 分鐘內，暴風高塔攻擊輸出 ×2（以現實時間計算，可疊加續時）=====
+const POT_MS=600000,POT_MUL=2,
+POTSVG='<svg viewBox="0 0 64 64" width="56" height="56"><path d="M26 15h12v12c9 4 15 11 15 20a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9c0-9 6-16 15-20z" fill="#eaf6ff" stroke="#4a6a8a" stroke-width="3" stroke-linejoin="round"/>'
+ +'<path d="M12.3 41.5h39.4c.8 1.8 1.3 3.7 1.3 5.5a9 9 0 0 1-9 9H20a9 9 0 0 1-9-9c0-1.9.5-3.7 1.3-5.5z" fill="#f0384a"/><ellipse cx="32" cy="41.5" rx="19.7" ry="3" fill="#ff8a7a"/>'
+ +'<path d="M32 43.5v10M28.5 47h7M32 43.5l-2 2.2h4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+ +'<rect x="24.5" y="5" width="15" height="10" rx="3" fill="#c98543" stroke="#6a3f1a" stroke-width="3"/><path d="M26 10h12" stroke="#8a5a2b" stroke-width="2" stroke-linecap="round"/>'
+ +'<ellipse cx="19.5" cy="46" rx="2.6" ry="6" transform="rotate(12 19.5 46)" fill="#fff" opacity=".55"/><circle cx="43" cy="49" r="2" fill="#fff" opacity=".7"/><circle cx="25" cy="53" r="1.4" fill="#fff" opacity=".7"/>'
+ +'<path d="M54 8l1.8 4.2 4.2 1.8-4.2 1.8L54 20l-1.8-4.2-4.2-1.8 4.2-1.8z" fill="#ffc83d" stroke="#e08a00" stroke-width="1"/></svg>',
+potExp=()=>+(LS(K.potion)||0)||0,potLeft=()=>Math.max(0,potExp()-Date.now()),potOn=()=>potLeft()>0,
+mmss=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+let apWas=false;
+function drinkPotion(){
+  if((INV.apotion|0)<=0){SFX.rotFail();toast('沒有攻擊藥水，可到商店購買（1,000 金幣）',1800);return false}
+  INV.apotion=(INV.apotion|0)-1;invSave();SS(K.potion,String(Math.max(Date.now(),potExp())+POT_MS));
+  SFX.hold();vib(30);toast('攻擊藥水生效！暴風高塔攻擊 ×'+POT_MUL+'（剩 '+mmss(potLeft())+'）',2200);apUI();return true}
+function apUI(){
+  const on=potOn(),have=INV.apotion|0;
+  if(apWas&&!on){apWas=false;toast('攻擊藥水效果結束',1800)}else if(on)apWas=true;
+  const el=$('apBuff');
+  if(el){const inT=!!(BOSS&&BOSS.on&&BOSS.bt==='tower'),show=inT&&(on||have>0);el.hidden=!show;
+    if(show){const ic=el.querySelector('.apI');if(!ic.firstChild)ic.innerHTML=POTSVG;
+      el.classList.toggle('idle',!on);el.classList.toggle('low',on&&potLeft()<60000);
+      el.style.setProperty('--p',on?String(1-potLeft()/POT_MS):'0');
+      el.querySelector('.apTx').textContent=on?mmss(potLeft()):'點擊飲用 ×'+have}}
+  const ts=$('twPotS');
+  if(ts){const ti=$('twPotI');if(ti&&!ti.firstChild)ti.innerHTML=POTSVG;
+    ts.textContent=(on?'效果中・剩 '+mmss(potLeft())+'・':'')+'擁有 '+have+' 瓶（暴風高塔攻擊 ×'+POT_MUL+'，10 分鐘）';
+    const b=$('twPotB');b.disabled=have<=0;b.textContent=on?'續杯':'使用'}}
+setInterval(()=>{try{apUI()}catch(e){}},500);
 const okCfg=c=>({mode:['ko','spr','mara','cube','boss'].includes(c&&c.mode)?c.mode:'surv',dur:[120,180,300].includes(c&&+c.dur)?+c.dur:120,items:ITEM_MODE_OPEN&&!!(c&&c.items),bt:btKey(c&&c.bt),fl:flOf(c)});
 // 模式：大廳的模式卡決定（mara＝單人，不連線）
 const MODES=[
@@ -3367,6 +3410,7 @@ function renderItems(box){
     {k:'freeze',n:'凍結區域',ic:'<svg viewBox="0 0 64 64" width="56" height="56" fill="none" stroke="#3aa8ff" stroke-width="4.5" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 10l6 6 6-6M26 54l6-6 6 6M8 27l8 2-2 8M56 37l-8-2 2-8M8 37l8-2-2-8M56 27l-8 2 2 8" stroke-width="3.5"/><circle cx="32" cy="32" r="5" fill="#e8f6ff" stroke="#3aa8ff" stroke-width="3"/></svg>',d:'凍結最高分對手 3×3 區域 10 秒',p:500},
     {k:'reroll',n:'重抽方塊',ic:'<svg viewBox="0 0 64 64" width="56" height="56" fill="none"><path d="M12 30a20 20 0 0 1 34-14" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round"/><path d="M52 34a20 20 0 0 1-34 14" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round"/><path d="M48 6v14H34" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 58V44h14" stroke="#2ec4a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><rect x="22" y="22" width="9" height="9" rx="2" fill="#ff5a5f" stroke="#fff" stroke-width="2"/><rect x="33" y="22" width="9" height="9" rx="2" fill="#ffd23f" stroke="#fff" stroke-width="2"/><rect x="22" y="33" width="9" height="9" rx="2" fill="#3ddc84" stroke="#fff" stroke-width="2"/><rect x="33" y="33" width="9" height="9" rx="2" fill="#4d7cfe" stroke="#fff" stroke-width="2"/></svg>',d:'換掉目前還沒放的方塊',p:300},
     {k:'previve',n:'BOSS個人復活書',ic:ITSVG.revive.replace(/#7dff9a/g,'#ffb04a').replace(/#2fbf6e/g,'#ff7a3a').replace(/#1a8a4a/g,'#b44f00').replace(/#e8fff0/g,'#fff1e0'),d:'BOSS 戰倒下時復活自己，每場不限次數（每次用 1 本）',p:200},
+    {k:'apotion',n:'攻擊藥水',ic:POTSVG,d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍',p:1000},
     {k:'gem',n:'寶石',ic:GEMSVG,d:'養寵物用：解鎖每隻寵物需要 20 顆',p:20000},
     {k:'gticket',n:'扭蛋券',ic:GTICKET,d:'大廳右上角扭蛋機抽獎用，可抽道具與金幣',p:400}];
   IT.forEach(it=>{const d=document.createElement('div');d.className='sitem itm';
@@ -4787,6 +4831,8 @@ $('bHealMode')&&($('bHealMode').onclick=()=>bossSetMode('heal'));
   b.onclick=()=>{SFX.hold&&SFX.hold();fill();$('towerSel').hidden=false};
   $('towerSelX').onclick=()=>{$('towerSel').hidden=true};
   $('twGo').onclick=()=>{if(twDone()>=TW_MAX)return;CFG={...CFG,bt:'tower',fl:Math.min(TW_MAX,twDone()+1)};$('towerSel').hidden=true;SFX.hold&&SFX.hold();lobbyStartBoss()};
+  $('twPotB').onclick=()=>drinkPotion();
+  $('apBuff').onclick=()=>{if(!potOn())drinkPotion();else toast('攻擊藥水效果中，剩 '+mmss(potLeft()),1200)};
 })();
 
 function cbAward(){if(!G||G.tkDone)return;G.tkDone=true;const n=Math.floor((G.score|0)/500);if(n>0){GT+=n;gTk();setTimeout(()=>toast('獲得扭蛋券 ×'+n+'（大廳右上角的扭蛋機可使用）',2800),1700)}}
@@ -4816,7 +4862,8 @@ addEventListener('message',e=>{if(!cbOn||e.source!==$('cbFrame').contentWindow)r
   else if(d.t==='gp-ready'){cbReady=true;if(cbGo)cbPost({t:'gp-go'});cbPost({t:'gp-hudreq'});
     if(cbPendCd)cbPendCd()}
   else if(d.t==='gp-st'){if(!G||G.dead||typeof d.s!=='string'||!/^[0-8]{64}$/.test(d.s))return;
-    G.score=Math.floor((d.sc|0)*(1+myLv()*0.002));G.lines=d.l|0;G.sent=d.a|0;G.el=performance.now()-cbT0;if(BOSS.on)bossOnScore(G.score,G.lines);send({t:'cb',s:d.s,sc:G.score,l:G.lines,a:G.sent})}
+    {const base=Math.floor((d.sc|0)*(1+myLv()*0.002));if(BOSS.on&&BOSS.bt==='tower'&&potOn()){const dl=base-(G.pbase|0);if(dl>0)G.pb=(G.pb|0)+dl*(POT_MUL-1)}   // 藥水：只加倍「藥水期間新增」的分數，已累積的不會被回溯
+      G.pbase=base;G.score=base+(G.pb|0)}G.lines=d.l|0;G.sent=d.a|0;G.el=performance.now()-cbT0;if(BOSS.on)bossOnScore(G.score,G.lines);send({t:'cb',s:d.s,sc:G.score,l:G.lines,a:G.sent})}
   else if(d.t==='gp-item'){if(d.k==='reroll'){INV.reroll=Math.max(0,(INV.reroll|0)-1);invSave();cbUsed.reroll=true;cbItemsUI();SFX.hold()}
     if(d.k==='bomb'){INV.bomb=Math.max(0,(INV.bomb|0)-1);invSave();cbUsed.bomb=true;cbArmed=false;cbItemsUI()}}
   else if(d.t==='gp-idle'){bossIdle()}
