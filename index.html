@@ -2210,11 +2210,12 @@ window.addEventListener('focus',()=>{if(AC&&AC.state!=='running')try{AC.resume()
 function sfxVol(){return AU.mute?0:document.body.classList.contains('ingame')?.7:1}
 function sfxSync(){if(MG)try{MG.gain.value=sfxVol()}catch(e){}}
 const mtof=m=>440*Math.pow(2,(m-69)/12);
-function tone(f,d,type,v,dl,f2){if(!live())return;const t=AC.currentTime+Math.max(0,dl||0),o=AC.createOscillator(),g=AC.createGain();
+let _vc=0;const _vcAdd=ms=>{_vc++;setTimeout(()=>{_vc--},ms)};   // 同時發聲數上限：多人連擊時避免音訊執行緒過載、延遲越積越多
+function tone(f,d,type,v,dl,f2){if(!live()||_vc>28)return;_vcAdd(((dl||0)+(d||.2)+.15)*1000);const t=AC.currentTime+Math.max(0,dl||0),o=AC.createOscillator(),g=AC.createGain();
   o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
   o.connect(g);g.connect(MG);o.start(t);o.stop(t+d+.03)}
-function noise(d,v,dl,f,f2,type){if(!live())return;const t=AC.currentTime+Math.max(0,dl||0),s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
+function noise(d,v,dl,f,f2,type){if(!live()||_vc>28)return;_vcAdd(((dl||0)+(d||.2)+.15)*1000);const t=AC.currentTime+Math.max(0,dl||0),s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();
   s.buffer=NOISE;fl.type=type||'lowpass';fl.frequency.setValueAtTime(f||1200,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(MG);s.start(t,Math.random()*.5);s.stop(t+d+.03)}
 const SFX={
@@ -2264,7 +2265,7 @@ const SFX={
   hit(){noise(.14,.22,0,2500,300)},
   // RPG 打怪音效：出手破空 → 0.46 秒命中（清脆切裂＋悶厚肉擊＋低頻震爆＋怪物悶吼），消行重擊追加深層震爆、長吼與衝擊波
   bossHit(big){if(!live())return;const A=AC,t0=A.currentTime,d=.46,th=t0+d,v=big?1:.72,dur=big?.5:.28;
-    const sat=k=>{SFX._cur=SFX._cur||{};let c=SFX._cur[k];if(!c){const n=1024;c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}SFX._cur[k]=c}const w=A.createWaveShaper();w.curve=c;w.oversample='2x';return w};
+    const sat=k=>{SFX._cur=SFX._cur||{};let c=SFX._cur[k];if(!c){const n=1024;c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*k)/Math.tanh(k)}SFX._cur[k]=c}const w=A.createWaveShaper();w.curve=c;w.oversample='none';return w};
     // 揮擊破空：帶都卜勒感的氣流
     noise(.24,.2*v,0,420,big?2600:2100,'bandpass');tone(300,.22,'triangle',.05*v,0,900);
     // 命中瞬間：高頻切裂＋肉體擠壓
@@ -2474,7 +2475,7 @@ function koRespawn(){const by=lastAtkBy&&alive.has(lastAtkBy)?lastAtkBy:null;sen
 function timeUp(){phase='tup';$('cd').innerHTML='<span class="s">TIME UP!</span>';SFX.go();
   const host=roster.filter(id=>id===me.id||(OP[id]&&!OP[id].left))[0]===me.id;
   if(host)setTimeout(()=>{send({t:'end',kos:KOS});finishKO()},700);else endT=setTimeout(()=>finishKO(),2600)}
-const sentOf=id=>id===me.id?(G?G.sent:0):(OP[id]?OP[id].a:0),dOf=id=>id===me.id?(G?G.deaths:0):(OP[id]?OP[id].d||0:0);
+const scoreOf=id=>id===me.id?(G?G.score|0:0):(OP[id]?OP[id].sc||0:0),sentOf=id=>id===me.id?(G?G.sent:0):(OP[id]?OP[id].a:0),dOf=id=>id===me.id?(G?G.deaths:0):(OP[id]?OP[id].d||0:0);
 function koRank(){return roster.filter(id=>id===me.id||(OP[id]&&!OP[id].left)).sort((a,b)=>(KOS[b]||0)-(KOS[a]||0)||sentOf(b)-sentOf(a)||dOf(a)-dOf(b))}
 function finishKO(kos){if(phase==='over')return;clearTimeout(endT);if(kos&&typeof kos==='object')roster.forEach(id=>{KOS[id]=Math.max(0,kos[id]|0)});
   phase='over';if(G)G.dead=true;clearInterval(cdT);myReady=false;for(const id in players)players[id].ready=false;$('fMe').classList.remove('danger');
@@ -2515,7 +2516,7 @@ function showResult(o){$('over').classList.remove('twAuto');const rt=$('rt');rt.
           setTimeout(()=>{set(x.b1);jump('0%');bar.style.width=fr(x.b1);hd.textContent='LEVEL UP!　'+lvTitle(x.b1.l);reflow(d,'up');SFX.lvl();vib([20,30,20]);{const nu=[...SKINS,...BGS,...DECOS].filter(it=>it.lv>x.b0.l&&it.lv<=x.b1.l).map(it=>it.n);if(nu.length)setTimeout(()=>toast('商店解鎖：'+nu.join('、'),3200),500)}},650)}
         else{bar.style.width=fr(x.b1);set(x.b1)}},900)}}
   if(o.rank&&o.rank.length>2||o.ko||o.spr)(o.rank||[]).forEach((id,i)=>{const d=document.createElement('div');d.className='rk'+(id===me.id?' me':'');d.style.setProperty('--pc',PCOL[roster.indexOf(id)]);
-    d.innerHTML='<b>#'+(i+1)+'</b><i></i><span></span>'+(o.ko?'<em>KO<u>'+(KOS[id]||0)+'</u></em>':'')+(o.spr?'<em>LINES<u>'+Math.min(SPR_N,linesOf(id))+'</u></em>':'<em>SENT<u>'+sentOf(id)+'</u></em>');d.querySelector('span').textContent=nameOf(id);rs.querySelector('.rank').appendChild(d)});
+    d.innerHTML='<b>#'+(i+1)+'</b><i></i><span></span>'+(o.ko?'<em>KO<u>'+(KOS[id]||0)+'</u></em>':'')+(o.spr?'<em>LINES<u>'+Math.min(SPR_N,linesOf(id))+'</u></em>':MC.mode==='cube'?'<em>SCORE<u>'+scoreOf(id)+'</u></em>':'<em>SENT<u>'+sentOf(id)+'</u></em>');d.querySelector('span').textContent=nameOf(id);rs.querySelector('.rank').appendChild(d)});
   const g=G||{lines:0,sent:0,el:0,score:0,lv:1},lpm=g.el>0?Math.round(g.lines/(g.el/60000)):0;
   (o.mara?[['SCORE',g.score],['LINES',g.lines],['LEVEL',g.lv],['TIME',clock(g.el)]]
    :o.spr?[['LINES',Math.min(SPR_N,g.lines)],['TIME',clock(g.el)],['LPM',lpm],['RANK','#'+(myPlace||'-')]]
@@ -2532,7 +2533,7 @@ const allIds=()=>[me.id,...Object.keys(players)].sort((a,b)=>jtOf(a)-jtOf(b)||(a
 const hostId=()=>allIds()[0];
 const lvOf=id=>id===me.id?myLv():(players[id]&&players[id].lv)||(OP[id]&&OP[id].lv)||1;
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id==='lobby'){try{audioReset()}catch(e){}}if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop','pets'].forEach(s=>$(s).classList.toggle('on',s===id));if(id!=='pets'&&window.PET3D)PET3D.stop();document.body.classList.toggle('ingame',id==='game');if(id==='game')wakeLoop();sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'||id==='pets'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id);try{lpSync(id)}catch(e){}}
+function show(id){if(id==='lobby'||id==='wait'){try{audioReset()}catch(e){}}if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop','pets'].forEach(s=>$(s).classList.toggle('on',s===id));if(id!=='pets'&&window.PET3D)PET3D.stop();document.body.classList.toggle('ingame',id==='game');if(id==='game')wakeLoop();sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'||id==='pets'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id);try{lpSync(id)}catch(e){}}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS(K.name,me.name);SS(K.url,url);
