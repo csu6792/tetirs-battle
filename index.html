@@ -1188,6 +1188,53 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 #lobPet .lpgo svg{display:inline-block}
 #lobPet .lpgo.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto}
 @media (prefers-reduced-motion:reduce){#lobPet *{animation-duration:0s!important}}
+
+/* ===== 房間 UI 重新設計：頂列／2×2 玩家卡／設定區＋準備 ===== */
+#wait .rm{width:min(94vw,420px);display:flex;flex-direction:column;gap:14px;flex:none;text-align:left}
+#wait .rmWin{border-radius:22px;overflow:hidden;background:linear-gradient(#ffffff,#fff4ea);box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb27d,0 8px 0 6px #d9743a,0 18px 24px rgba(150,70,20,.3)}
+#wait .rmTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;padding:0 4px;background:linear-gradient(#ffe9d2,#ffdcbc);box-shadow:inset 0 -3px 0 rgba(217,116,58,.35)}
+#wait .rmTop .rtCell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 14px;min-height:38px;background:none;box-shadow:none;border-radius:0;color:var(--ink);font-family:inherit}
+#wait .rmTop .rtCell+.rtCell::before{content:"";position:absolute;left:0;top:8px;bottom:8px;border-left:2px dashed rgba(217,116,58,.35)}
+#wait .rmTop small{font-size:11px;letter-spacing:2px;color:#c2561a;line-height:1}
+#wait .rmTop .digits{gap:2px}
+#wait .rmTop .digits b{width:auto;height:auto;font-size:20px;line-height:1.1;background:none;box-shadow:none;border-radius:0;color:#ee6a14;letter-spacing:2px}
+#wait .rmTop .mpill{flex:none;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0;background:none;box-shadow:none;text-shadow:none;border-radius:0;
+  font-size:20px;line-height:1.1;letter-spacing:1px;color:var(--ink);text-align:left}
+#wait .rmTop .rtMode{align-items:flex-start}
+#wait .rmTop .rtLeave{flex-direction:row;align-items:center;justify-content:center;gap:6px;font-size:17px;color:#d4301f;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#wait .rmTop .rtLeave svg{width:20px;height:20px}
+#wait .rmTop .rtLeave:active{opacity:.6}
+#wait .slots{gap:12px;grid-auto-rows:1fr;padding:14px 12px 14px;width:auto}
+#wait .slot{min-height:156px;padding:12px 9px 9px;gap:6px;justify-content:space-between;border-radius:18px}
+#wait .slot .av{width:clamp(56px,19vw,76px);height:clamp(56px,19vw,76px);border-radius:16px;font-size:clamp(28px,9vw,38px);margin-top:6px}
+#wait .slot .nm{font-size:15px;line-height:1.2;padding:0 2px}
+#wait .slot.rdy{background:linear-gradient(#fff,#e9fff1)}
+#wait .slot .crown{position:absolute;left:8px;top:8px;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:linear-gradient(#ffe066,#ffb21f);color:#4a2600;box-shadow:0 2px 0 #a8681a,inset 0 0 0 2px rgba(255,255,255,.6)}
+#wait .slot .crown svg{width:16px;height:16px;fill:currentColor}
+#wait .slot .you{position:absolute;right:8px;top:8px;font-size:10px;letter-spacing:1px;line-height:13px;padding:2px 7px;border-radius:6px;background:var(--pc);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+#wait .slot .ft{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;padding-top:7px;border-top:2px dashed rgba(217,116,58,.28)}
+#wait .slot .st{display:inline-flex;align-items:center;gap:3px;font-size:13px;line-height:16px;padding:3px 9px;border-radius:999px;background:#ecd8c6;color:#8a5a3a;white-space:nowrap}
+#wait .slot .st svg{width:13px;height:13px;fill:currentColor}
+#wait .slot .st.rd{background:#2fbf6e;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+#wait .slot .st.shp{background:#8fdcff;color:#0a3a6a}
+#wait .slot .lv{font-size:13px;line-height:16px;color:#fff;padding:3px 8px;border-radius:8px;white-space:nowrap;background:linear-gradient(#c7a6ff,#6a3fe0);box-shadow:0 2px 0 #3d1f99;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+#wait .slot.empty{justify-content:center;gap:8px}
+#wait .rmStat{width:100%}
+#wait .rmStat .mascot.sm{width:44px;height:50px}
+#wait .rmStat .bubble{padding:7px 12px}
+#wait .rmStat .status{font-size:13px;min-height:0}
+#wait .rmBot{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:stretch}
+#wait .rmBot .cfg{padding:10px 10px 12px;gap:8px}
+#wait .rmBot .cfg .ttl{font-size:13px;letter-spacing:4px;color:#c2561a}
+#wait .rmBot .cfgrow{flex-direction:column;align-items:stretch;gap:4px}
+#wait .rmBot .cfgrow .lab2{width:auto;font-size:11px}
+#wait .rmBot .seg button{font-size:13px;padding:8px 2px}
+#wait .cfgnone{font-size:12px;color:#b88c68;padding:6px 2px}#wait .cfgnone[hidden]{display:none}
+#wait #bReady{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:118px;padding:10px 6px;font-size:26px;border-radius:18px}
+#wait #bReady svg{width:36px;height:36px}
+#wait .rmBot .cfgdesc,#wait .rm>.cfgdesc{font-size:12px;line-height:1.5;padding:0 4px}
+#wait .rm .msg{text-align:center}
+@media (max-height:760px){#wait .slot{min-height:136px}#wait .slot .av{width:54px;height:54px;font-size:26px}}
 </style>
 </head>
 <body>
@@ -1216,7 +1263,6 @@ body.ingame #toast.on{transform:translate(-50%,0)}
     <div class="panel wide">
       <label class="fld"><span>PLAYER NAME</span><input id="name" maxlength="8" placeholder="輸入你的名字"></label>
       <label class="fld" id="fRoom"><span>ROOM CODE</span><input id="room" inputmode="numeric" maxlength="4" placeholder="加入朋友房間才需要填"></label>
-      <div class="camrow"><div class="pav camprev" id="camPrev"></div><div class="camtx"><b>鏡頭頭像</b><small id="camSt"></small></div><button class="sw" id="bCamL" role="switch" aria-checked="false" aria-label="鏡頭頭像"><i></i></button></div>
       <div class="playrow"><button class="btn go" id="bJoin">加入房間</button><button class="btn alt" id="bRand" data-ic="plus">建立房間</button></div>
       <details><summary>伺服器設定</summary><input id="url" placeholder="wss://mqttgo.io:8084/mqtt"></details>
       <div id="lmsg" class="msg"></div>
@@ -1224,28 +1270,37 @@ body.ingame #toast.on{transform:translate(-50%,0)}
     </div>
   </div>
 </div>
+<div id="camHold" hidden><div class="camrow"><div class="pav camprev" id="camPrev"></div><div class="camtx"><b>鏡頭頭像</b><small id="camSt"></small></div><button class="sw" id="bCamL" role="switch" aria-checked="false" aria-label="鏡頭頭像"><i></i></button></div></div>
 <div id="wait" class="scr">
-  <div class="banner">BATTLE ROOM</div>
-  <div class="panel wide">
-    <div class="codebox"><span class="lab2">ROOM CODE</span><div id="code" class="digits"></div>
-      <button class="btn alt sm" id="bShare" data-ic="share">複製邀請連結</button></div>
-    <div id="slots" class="slots"></div>
-    <div class="cfg">
-      <div class="cfgrow"><span class="lab2">MODE</span><div class="mpill" id="wMode"></div></div>
-      <div class="cfgrow" id="rowDur"><span class="lab2">TIME</span><div class="seg" id="segDur"><button data-k="dur" data-v="120">2 分</button><button data-k="dur" data-v="180">3 分</button><button data-k="dur" data-v="300">5 分</button></div></div>
-      <div class="cfgrow" id="rowItem" hidden><span class="lab2">ITEMS</span><div class="seg" id="segItem"><button data-v="0">道具關閉</button><button data-v="1">道具開啟</button></div></div>
-      <div class="cfgdesc" id="cfgDesc"></div>
+  <div class="rm">
+    <!-- 頂列：房號 ／ 模式 ／ 離開 -->
+    <div class="rmWin">
+    <div class="rmTop">
+      <div class="rtCell codebox" title="房號"><div id="code" class="digits"></div></div>
+      <div class="rtCell rtMode"><div class="mpill" id="wMode"></div></div>
+      <button class="rtCell rtLeave" id="bLeave" data-ic="exit">離開</button>
     </div>
-    <div class="mrow"><div class="mascot sm" data-mascot></div><div class="bubble"><div id="wst2" class="status"></div></div></div>
+    <!-- 2×2 玩家卡 -->
+    <div id="slots" class="slots"></div>
+    </div>
+    <div class="mrow rmStat"><div class="mascot sm" data-mascot></div><div class="bubble"><div id="wst2" class="status"></div></div></div>
+    <!-- 設定區 ／ 準備 -->
+    <div class="rmBot">
+      <div class="cfg">
+        <span class="lab2 ttl">設定區</span>
+        <div class="cfgrow" id="rowDur"><span class="lab2">TIME</span><div class="seg" id="segDur"><button data-k="dur" data-v="120">2 分</button><button data-k="dur" data-v="180">3 分</button><button data-k="dur" data-v="300">5 分</button></div></div>
+        <div class="cfgrow" id="rowItem" hidden><span class="lab2">ITEMS</span><div class="seg" id="segItem"><button data-v="0">道具關閉</button><button data-v="1">道具開啟</button></div></div>
+        <div class="cfgnone" id="cfgNone">此模式沒有可調整項目</div>
+      </div>
+      <button class="btn go" id="bReady"></button>
+    </div>
+    <div class="cfgdesc" id="cfgDesc"></div>
     <div class="chatbar" id="chatBar">
       <button type="button" data-c="0">要開啟道具賽!</button>
       <button type="button" data-c="1">趕快準備!</button>
       <button type="button" data-c="2">稍等一下</button>
       <button type="button" data-c="3">第一名是我</button>
     </div>
-    <button class="btn ghost sm" id="bCamW"></button>
-    <button class="btn go" id="bReady"></button>
-    <button class="btn ghost" id="bLeave" data-ic="exit">離開房間</button>
     <div id="wst" class="msg"></div>
   </div>
 </div>
@@ -2333,6 +2388,7 @@ const vib=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 // ===== 向量圖示（不使用 emoji） =====
 const IC={
   play:'<path d="M7 4l13 8-13 8z"/>',
+  pause:'<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/>',
   plus:'<path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/>',
   share:'<path d="M14 3h7v7h-3V8.1l-6.4 6.4-2.1-2.1L15.9 6H14zM5 5h6v3H7v9h9v-4h3v7H4V5z"/>',
   exit:'<path d="M4 3h9v3H7v12h6v3H4zM15 7l5 5-5 5v-3.5H9v-3h6z"/>',
@@ -2595,16 +2651,13 @@ function updateWait(){const ids=allIds(),box=$('slots');
     const justIn=!prev.has(id);
     d.className='slot'+(p.ready?' rdy':'')+(justIn?' enter':'');
     d.style.setProperty('--pc',PCOL[i]);
-    d.innerHTML='<div class="av"></div><i class="online"></i><div class="nm"></div><div class="tags"></div><div class="mood"></div>';
+    d.innerHTML='<div class="av"></div><div class="nm"></div><div class="ft"></div>';
     setAv(d.querySelector('.av'),id,[...p.name][0]||'?');
-    d.querySelector('.nm').textContent=p.name+(id===me.id?'（你）':'');
-    let t='';if(i===0)t+='<span class="tag host">'+svg('crown')+'HOST</span>';if(id===me.id)t+='<span class="tag you">YOU</span>';
-    t+=p.shop?'<span class="tag shp">逛商店中</span>':'';
-    t+=p.ready?'<span class="tag rd">'+svg('check')+'READY</span>':(p.shop?'':'<span class="tag">WAITING</span>');
-    d.querySelector('.tags').innerHTML=t;
-    const mood=p.ready?'準備好了！':p.shop?'在逛商店…':(id===me.id?'調整好就按準備':'在線等待中');
-    d.querySelector('.mood').textContent=mood;
-    d.insertAdjacentHTML('beforeend','<span class="slv">LV '+lvOf(id)+'</span>');
+    d.querySelector('.nm').textContent=p.name;
+    if(i===0)d.insertAdjacentHTML('afterbegin','<span class="crown" title="房主">'+svg('crown')+'</span>');
+    if(id===me.id)d.insertAdjacentHTML('afterbegin','<span class="you">YOU</span>');
+    const st=p.ready?'<span class="st rd">'+svg('check')+'準備</span>':p.shop?'<span class="st shp">逛商店</span>':'<span class="st">等待中</span>';
+    d.querySelector('.ft').innerHTML=st+'<span class="lv">LV.'+lvOf(id)+'</span>';
     box.appendChild(d)}
   const n=ids.length,rd=ids.filter(id=>id===me.id?myReady:players[id]&&players[id].ready).length;
   const alone=n<2,allReady=n>=2&&rd===n;
@@ -2622,13 +2675,13 @@ function updateWait(){const ids=allIds(),box=$('slots');
   const mr=$('wait').querySelector('.mrow');if(mr)mr.classList.toggle('hot',allReady);
 
   const host=ids[0]===me.id;[['segDur','dur']].forEach(([id,k])=>{const sg=$(id);sg.classList.toggle('ro',!host);[...sg.children].forEach(x=>x.classList.toggle('on',String(CFG[k])===x.dataset.v))});
-  {const mo=CFG.mode==='boss'?BOSS_MODE:MODES.find(m=>m.k===CFG.mode)||MODES[0],wm=$('wMode');wm.textContent=MN[CFG.mode]+' · '+mo.en;wm.style.setProperty('--mc','linear-gradient('+mo.c[0]+','+mo.c[1]+')')}
+  {const mo=CFG.mode==='boss'?BOSS_MODE:MODES.find(m=>m.k===CFG.mode)||MODES[0],wm=$('wMode');wm.textContent=MN[CFG.mode];wm.title=mo.en;wm.style.setProperty('--mc','linear-gradient('+mo.c[0]+','+mo.c[1]+')')}
   $('rowDur').hidden=CFG.mode!=='ko';
-  $('rowItem').hidden=CFG.mode!=='cube';{const sg=$('segItem');sg.classList.toggle('ro',!host);[...sg.children].forEach(x=>x.classList.toggle('on',(CFG.items?'1':'0')===x.dataset.v))}
+  $('rowItem').hidden=CFG.mode!=='cube';$('cfgNone').hidden=CFG.mode==='ko'||CFG.mode==='cube';{const sg=$('segItem');sg.classList.toggle('ro',!host);[...sg.children].forEach(x=>x.classList.toggle('on',(CFG.items?'1':'0')===x.dataset.v))}
   $('cfgDesc').textContent=(CFG.mode==='ko'?'限時 '+CFG.dur/60+' 分鐘。被 K.O. 會立刻重生，最後攻擊你的人得 1 次 KO，KO 最多的人獲勝（同分比攻擊行數）。'
     :CFG.mode==='cube'?'每人各自在 8×8 棋盤拖方塊、湊滿整行整列消除；不會互相攻擊，沒空間放方塊就淘汰，最後存活的人獲勝。每 100 分可得 10 金幣 + 10 經驗，第一名另有額外獎勵。'+(CFG.items?'道具模式：可使用商店購買的道具（炸彈、凍結），每種道具每場限用 1 次。':'')
     :CFG.mode==='spr'?'所有人同時開跑、不互相攻擊，最先消掉 40 行的人獲勝；堆到頂就出局。':CFG.mode==='boss'?(CFG.bt==='tower'?twDesc(CFG):btOf(CFG).name+' BOSS 戰（魔術方塊，血量 '+btOf(CFG).max.toLocaleString()+'）。切換攻擊／補血方塊；攻擊與補血皆可疊全隊 COMBO（補血基礎每行 +5，COMBO 會加成）。'+(CFG.bt==='mini'?'玩家 HP 無限，不會倒下。':'BOSS 每 5 秒攻擊全隊 -5 HP。')+(CFG.bt==='lava'||CFG.bt==='mini'?'魔龍每 20 秒會在棋盤丟下熔岩石佔位，消掉含石頭的行才能清除。':'')+'擊破 BOSS 每人 '+btOf(CFG).coin+' 金幣'+(btOf(CFG).tix?' + '+btOf(CFG).tix+' 張扭蛋券':'')+'。'):'被方塊堆到頂就淘汰，最後存活的人獲勝。')+(host?'':'　模式由 HOST 在大廳選定。');
-  const b=$('bReady');b.className='btn '+(myReady?'ghost':'go');b.innerHTML=svg(myReady?'x':'check')+(myReady?'取消準備':'準備！')}
+  const b=$('bReady');b.className='btn '+(myReady?'ghost':'go');b.innerHTML=svg(myReady?'pause':'play')+(myReady?'取消準備':'準備！')}
 const CHAT_MSGS=['要開啟道具賽!','趕快準備!','稍等一下','第一名是我'];
 let chatCd=0;
 function showMarq(name,msg,pc){
@@ -3148,7 +3201,6 @@ function camStat(){if(CAMS.msg)return CAMS.msg;if(!CAMS.on)return '關閉：只�
   if(!CAMS.ok)return '等待鏡頭授權…';if(CAMS.det)return CAMS.face?'已偵測到人臉，自動置中':'找不到人臉，顯示畫面中央';
   return '鏡頭已開啟'+(CAMS.detTry&&!CAMS.det?'（人臉偵測載入中…）':'')}
 function camUI(){const on=CAMS.on;$('bCamL').classList.toggle('on',on);$('bCamL').setAttribute('aria-checked',on?'true':'false');
-  $('bCamW').innerHTML=svg(on?'cam':'camoff')+(on?'鏡頭頭像：開':'鏡頭頭像：關');
   $('bCam').innerHTML='<svg viewBox="0 0 24 24">'+IC[on?'cam':'camoff']+'</svg>';
   $('camSt').textContent=camStat();refreshAv(me.id)}
 function camVideo(){if(!CAMS.v){const v=document.createElement('video');v.setAttribute('playsinline','');v.muted=true;v.autoplay=true;
@@ -3223,10 +3275,10 @@ function onCam(u){if(!u||u.length<3||u.length>4200)return;const ty=u[0],il=u[1];
   CAM[id]={src:URL.createObjectURL(new Blob([j],{type:'image/jpeg'})),t:now,rev:1,fo};refreshAv(id)}
 setInterval(()=>{const n=performance.now();for(const id in CAM)if(id!==me.id&&n-CAM[id].t>=CAM_STALE)camDrop(id)},2000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&CAMS.on&&CAMS.ok&&CAMS.stream){const t=CAMS.stream.getVideoTracks()[0];if(!t||t.readyState==='ended'){camStop();camStart()}}});
-$('bCamL').onclick=$('bCamW').onclick=$('bCam').onclick=()=>{if(!CAMS.busy)camSet(!CAMS.on)};
+$('bCamL').onclick=$('bCam').onclick=()=>{if(!CAMS.busy)camSet(!CAMS.on)};
 setAv($('camPrev'),me.id,'','cam');camUI();
 // 預設開啟，但等到第一次點擊／按鍵才跳權限詢問（避免載入頁面就彈窗）
-{const evs=['pointerdown','keydown'],go=e=>{if(e.target&&e.target.closest&&e.target.closest('#bCamL,#bCamW,#bCam'))return;evs.forEach(t=>window.removeEventListener(t,go,true));if(CAMS.on&&!CAMS.ok&&!CAMS.busy)camStart()};
+{const evs=['pointerdown','keydown'],go=e=>{if(e.target&&e.target.closest&&e.target.closest('#bCamL,#bCam'))return;evs.forEach(t=>window.removeEventListener(t,go,true));if(CAMS.on&&!CAMS.ok&&!CAMS.busy)camStart()};
   evs.forEach(t=>window.addEventListener(t,go,true))}
 
 // ===== 金幣與商店（資料存在本機 localStorage） =====
@@ -3389,9 +3441,11 @@ function skinAnim(b){cancelAnimationFrame(cpvRaf);const{cm,ch,cn,s,CW,CH}=b,B=CH
     if(st.ph==='f')for(let i=0;i<4;i++)blk(g,7,px[i]*s,(st.y+py[i])*s,s,null,sk);
     if(st.ph==='c'){g.fillStyle='rgba(255,255,255,'+Math.max(0,st.life)+')';g.fillRect(0,B*s,CW*s,s)}};
   cpvRaf=requestAnimationFrame(tick)}
-function renderCtl(){const box=$('sgrid');box.innerHTML='';
+function camPark(){const r=document.querySelector('.camrow');if(r&&r.parentNode!==$('camHold'))$('camHold').appendChild(r)}
+function renderCtl(){const box=$('sgrid');camPark();box.innerHTML='';
   {const pv=document.createElement('div');pv.className='cpv';const b=pvBoard();pv.appendChild(b.root);
     pv.insertAdjacentHTML('beforeend','<div class="cph">即時預覽：調整後馬上套用</div>');box.appendChild(pv);cpvRun(b)}
+  box.appendChild(document.querySelector('.camrow'));
   CTLN.forEach(([k,n])=>{const d=document.createElement('div');d.className='crow';
     d.innerHTML='<div class="cn1"></div><div class="cbar"><button class="cb">−</button><div class="cp"></div><button class="cb">+</button></div>';
     d.firstChild.textContent=n;const cp=d.querySelector('.cp'),bs=d.querySelectorAll('.cb');
@@ -3428,7 +3482,7 @@ function renderPetItems(box){
     d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis">即將開放</button>';
     d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d;
     d.children[3].onclick=()=>{SFX.rotFail();toast(it.n+'尚未開放購買，敬請期待',1800)};box.appendChild(d)})}
-function renderShop(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');box.innerHTML='';
+function renderShop(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');camPark();box.innerHTML='';
   [...$('segShop').children].forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));{const sg=$('segShop'),ab=sg.querySelector('.on');if(ab)sg.scrollLeft=ab.offsetLeft-(sg.clientWidth-ab.offsetWidth)/2}
   box.style.gridTemplateColumns=SHT==='ctl'?'1fr':'';document.querySelector('#shop .shint').hidden=SHT==='ctl';if(SHT==='ctl')return renderCtl();if(SHT==='item')return renderItems(box);if(SHT==='pet')return renderPetItems(box);
   let topCv=null;if(SHT==='skin'){const pv=document.createElement('div');pv.className='cpv';topCv=pvBoard();pv.appendChild(topCv.root);
@@ -4902,7 +4956,6 @@ $('bAgain').onclick=()=>{$('over').hidden=true;if(MC.mode==='mara')return startS
   if(MC.mode==='boss'&&MC.bt==='tower'){const isH=allIds()[0]===me.id;if(isH&&twDone()>=TW_MAX){toast('本週暴風高塔已全部通關，下週再來！',2600);return leave()}
     if(isH){CFG={...CFG,fl:Math.min(TW_MAX,twDone()+1)};send({t:'cfg',cfg:CFG})}}   // 再來一局：房主換成自己的下一層，並通知隊友
   clearMatch();phase='wait';show('wait');updateWait();setReady(false)};
-$('bShare').onclick=()=>{const u=location.href.split('#')[0]+'#'+room;try{navigator.clipboard.writeText(u).then(()=>{$('wst').textContent='邀請連結已複製！'},()=>{$('wst').textContent=u})}catch(e){$('wst').textContent=u}};
 const sndUI=()=>{const h='<svg viewBox="0 0 24 24">'+IC[AU.mute?'mute':'snd']+'</svg>';$('bSnd').innerHTML=h;$('bSndL').innerHTML=h;$('bSndL').classList.toggle('off',AU.mute)};
 $('bSnd').onclick=$('bSndL').onclick=()=>{AU.mute=!AU.mute;SS(K.mute,AU.mute?'1':'0');ac();sfxSync();sndUI()};
 sndUI();
