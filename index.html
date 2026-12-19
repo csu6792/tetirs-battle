@@ -1191,7 +1191,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 
 /* ===== 房間 UI 重新設計：頂列／2×2 玩家卡／設定區＋準備 ===== */
 #wait .rm{width:min(94vw,420px);display:flex;flex-direction:column;gap:14px;flex:none;text-align:left}
-#wait .rmWin{border-radius:22px;overflow:hidden;background:linear-gradient(#ffffff,#fff4ea);box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb27d,0 8px 0 6px #d9743a,0 18px 24px rgba(150,70,20,.3)}
+#wait .rmWin{border-radius:4px;overflow:hidden;background:linear-gradient(#ffffff,#fff4ea);box-shadow:0 0 0 3px #fff,0 0 0 6px #ffb27d,0 8px 0 6px #d9743a,0 18px 24px rgba(150,70,20,.3)}
 #wait .rmTop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;padding:0 4px;background:linear-gradient(#ffe9d2,#ffdcbc);box-shadow:inset 0 -3px 0 rgba(217,116,58,.35)}
 #wait .rmTop .rtCell{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:0 14px;min-height:38px;background:none;box-shadow:none;border-radius:0;color:var(--ink);font-family:inherit}
 #wait .rmTop .rtCell+.rtCell::before{content:"";position:absolute;left:0;top:8px;bottom:8px;border-left:2px dashed rgba(217,116,58,.35)}
@@ -1204,6 +1204,8 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 #wait .rmTop .rtLeave{flex-direction:row;align-items:center;justify-content:center;gap:6px;font-size:17px;color:#d4301f;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #wait .rmTop .rtLeave svg{width:20px;height:20px}
 #wait .rmTop .rtLeave:active{opacity:.6}
+#wait .rmFoot .chatbar{gap:5px;margin:0;flex-wrap:nowrap}#wait .rmFoot .chatbar button{flex:1;padding:7px 4px;font-size:12px;white-space:nowrap}#wait .rmFoot .msg{min-height:0}#wait .rmFoot .msg:empty{display:none}
+#wait .rmFoot{display:flex;flex-direction:column;gap:12px;padding:12px 12px 12px;border-top:3px dashed rgba(217,116,58,.35)}
 #wait .slots{gap:12px;grid-auto-rows:1fr;padding:14px 12px 14px;width:auto}
 #wait .slot{min-height:156px;padding:12px 9px 9px;gap:6px;justify-content:space-between;border-radius:18px}
 #wait .slot .av{width:clamp(56px,19vw,76px);height:clamp(56px,19vw,76px);border-radius:16px;font-size:clamp(28px,9vw,38px);margin-top:6px}
@@ -1282,7 +1284,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
     </div>
     <!-- 2×2 玩家卡 -->
     <div id="slots" class="slots"></div>
-    </div>
+    <div class="rmFoot">
     <div class="mrow rmStat"><div class="mascot sm" data-mascot></div><div class="bubble"><div id="wst2" class="status"></div></div></div>
     <!-- 設定區 ／ 準備 -->
     <div class="rmBot">
@@ -1302,6 +1304,8 @@ body.ingame #toast.on{transform:translate(-50%,0)}
       <button type="button" data-c="3">第一名是我</button>
     </div>
     <div id="wst" class="msg"></div>
+    </div>
+    </div>
   </div>
 </div>
 <div id="shop" class="scr">
