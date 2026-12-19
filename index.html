@@ -1452,6 +1452,7 @@ TB.boss3D=window.BOSS3D=(function(){
   }
   function fit(){
     const el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return false;
+    const cap=Math.max(.75,Math.min(2,devicePixelRatio||1,Math.sqrt(1.5e6/(w*h))));if(R.getPixelRatio()>cap+.01)R.setPixelRatio(cap);   // iPad 等大螢幕：限制 3D 總像素（約 150 萬），避免 GPU/主執行緒過載拖慢音效
     const pr=R.getPixelRatio(),dw=Math.floor(w*pr),dh=Math.floor(h*pr);
     if(el.width!==dw||el.height!==dh){
       R.setSize(w,h,false);cur.cam.aspect=w/h;cur.cam.updateProjectionMatrix();
@@ -1461,7 +1462,7 @@ TB.boss3D=window.BOSS3D=(function(){
   }
   function initR(){
     T=window.THREE;if(R)return;
-    R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+    R=new T.WebGLRenderer({antialias:innerWidth*innerHeight<6e5,powerPreference:'high-performance'});
     R.setPixelRatio(Math.min(2,devicePixelRatio||1));
     R.domElement.id='boss3d';
     R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
