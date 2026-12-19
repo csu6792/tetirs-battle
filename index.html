@@ -3489,7 +3489,7 @@ function releaseGpBlob(){
 function loadGPFrame(seed){
   const html=getGPHtml();
   if(!html)return;
-  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc)+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
+  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc+(BOSS.on&&BOSS.bt==='tower'?PETB().tw:0))+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
   const full=html.replace('</head>',inj+'</head>');
   releaseGpBlob();
   try{
@@ -3574,7 +3574,7 @@ function cbTeardown(){try{bossTeardown()}catch(e){}if($('cbPlay'))$('cbPlay').cl
   clearTimeout(window._gpReleaseT);
   window._gpReleaseT=setTimeout(function(){if(!cbOn){releaseGpBlob();try{$('cbFrame').removeAttribute('src');$('cbFrame').srcdoc=''}catch(e){}}},12000)}
 function beginCube(seed,ids){
-  {const b=PETB();if(b.l){const p=PET_DEF.find(x=>x.k===b.k);setTimeout(()=>toast(p.n+' 出戰！分數 +'+pct(b.sc)+'・經驗 +'+pct(b.xp),2200),900)}}
+  {const b=PETB();if(b.l){const p=PET_DEF.find(x=>x.k===b.k);if(b.tw){if(MC.mode==='boss'&&MC.bt==='tower')setTimeout(()=>toast(p.n+' 出戰！暴風高塔分數 +'+pct(b.tw),2200),900)}else setTimeout(()=>toast(p.n+' 出戰！分數 +'+pct(b.sc)+'・經驗 +'+pct(b.xp),2200),900)}}
   roster=[...new Set(ids)];alive=new Set(roster);cbOn=true;cbGo=false;cbReady=false;
   $('game').classList.remove('mko','mspr','mmara');document.body.classList.remove('mko');
   {const d=$('meBox').querySelector('.res');if(d)d.remove()}
@@ -3629,20 +3629,21 @@ const gAt=(ms,f)=>gTm.push(setTimeout(f,ms));
 // ===== 寵物系統：狗、貓。解鎖要 20 寶石；基礎 分數／經驗 +0.2%，每升 1 級再 +0.2%，升級 1 萬金幣 =====
 const GEMSVG='<svg viewBox="0 0 40 40"><path d="M8 15l6-8h12l6 8-12 18z" fill="#5ad8ff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><path d="M8 15h24M14 7l6 26M26 7l-6 26" stroke="#1c8fd0" stroke-width="1.6" fill="none"/></svg>';
 ITSVG.gem=GEMSVG.replace('<svg ','<svg width="64" height="64" ');
-const PET_DEF=[{k:'dog',n:'小白',sp:'比熊犬',d:'蓬鬆又愛撒嬌的比熊犬，圓圓的大頭像棉花糖。'},{k:'bunny',n:'兔兔',sp:'小白兔',d:'耳朵長長的小白兔，心情好的時候會原地蹦蹦跳。'}],PET_GEM=20,PET_UP=10000,PET_MAX=30,PET_STEP=.002;
+const PET_DEF=[{k:'dog',n:'小白',sp:'比熊犬',d:'蓬鬆又愛撒嬌的比熊犬，圓圓的大頭像棉花糖。'},{k:'bunny',n:'兔兔',sp:'小白兔',d:'耳朵長長的小白兔，心情好的時候會原地蹦蹦跳。'},{k:'capy',n:'水豚君',sp:'水豚',d:'悠哉又穩重的水豚，天塌下來也不慌，頭上還頂著一顆柚子。',tw:.005}],PET_GEM=20,PET_UP=10000,PET_MAX=30,PET_STEP=.002;
 let PETS={own:{},eq:''};try{const o=JSON.parse(LS(K.pets)||'{}');if(o&&typeof o==='object')PETS={own:o.own||{},eq:o.eq||''};if(PETS.own.cat){PETS.own.bunny=Math.max(PETS.own.bunny|0,PETS.own.cat);delete PETS.own.cat}if(PETS.eq==='cat')PETS.eq='bunny'}catch(e){}
 const petSave=()=>SS(K.pets,JSON.stringify(PETS)),petLv=k=>PETS.own[k]|0,pct=v=>(Math.round(v*1000)/10).toFixed(1)+'%';
-function PETB(){const l=PETS.eq?petLv(PETS.eq):0;return{k:PETS.eq,l,sc:l*PET_STEP,xp:l*PET_STEP}}
+function PETB(){const l=PETS.eq?petLv(PETS.eq):0,d=PET_DEF.find(x=>x.k===PETS.eq),tw=d&&d.tw;   // 水豚：只在暴風高塔加成（每級 +0.5%），其他模式與經驗都沒有
+  return{k:PETS.eq,l,sc:tw?0:l*PET_STEP,xp:tw?0:l*PET_STEP,tw:tw?l*tw:0}}
 let PSEL='dog';
 function petUI(){
   $('petGem').innerHTML=GEMSVG+'<b>'+(INV.gem|0)+'</b>';$('petCoin').innerHTML=coinSvg()+'<b>'+COIN.n.toLocaleString()+'</b>';
   const tb=$('petTabs');tb.innerHTML='';
   PET_DEF.forEach(p=>{const b=document.createElement('button');b.className=p.k===PSEL?'on':'';b.textContent=p.n+(petLv(p.k)?' Lv.'+petLv(p.k):'');b.onclick=()=>{PSEL=p.k;PET3D.set(p.k);petUI()};tb.appendChild(b)});
-  const p=PET_DEF.find(x=>x.k===PSEL),lv=petLv(PSEL),eq=PETS.eq===PSEL,cur=lv*PET_STEP,nx=Math.min(PET_MAX,lv+1)*PET_STEP;
+  const p=PET_DEF.find(x=>x.k===PSEL),lv=petLv(PSEL),eq=PETS.eq===PSEL,stp=p.tw||PET_STEP,cur=lv*stp,nx=Math.min(PET_MAX,lv+1)*stp;
   const val=(lv?'+'+pct(cur):'未解鎖')+(lv&&lv<PET_MAX?' → +'+pct(nx):'');
   $('petInfo').innerHTML='<h3>'+p.n+'<small>'+p.sp+(eq?' ・ 出戰中':'')+'</small></h3><p>'+p.d+'</p>'
-    +'<div class="pst"><span>魔術方塊／BOSS 戰　分數加成</span><b>'+val+'</b></div><div class="pst"><span>經驗加成</span><b>'+val+'</b></div>'
-    +(lv?'':'<p>解鎖後為 Lv.1：分數與經驗各 +0.2%，每升 1 級再 +0.2%（最高 Lv.'+PET_MAX+'）。</p>');
+    +(p.tw?'<div class="pst"><span>暴風高塔　分數加成</span><b>'+val+'</b></div>':'<div class="pst"><span>魔術方塊／BOSS 戰　分數加成</span><b>'+val+'</b></div><div class="pst"><span>經驗加成</span><b>'+val+'</b></div>')
+    +(lv?'':(p.tw?'<p>解鎖後為 Lv.1：暴風高塔分數 +0.5%，每升 1 級再 +0.5%（最高 Lv.'+PET_MAX+'，+'+pct(PET_MAX*p.tw)+'）。只在暴風高塔生效。</p>':'<p>解鎖後為 Lv.1：分數與經驗各 +0.2%，每升 1 級再 +0.2%（最高 Lv.'+PET_MAX+'）。</p>'));
   const up=$('petUp');up.disabled=lv>=PET_MAX;
   up.textContent=!lv?'解鎖（寶石 '+(INV.gem|0)+' / '+PET_GEM+'）':lv>=PET_MAX?'已達最高等級':'升級 Lv.'+(lv+1)+'（'+PET_UP.toLocaleString()+' 金幣）';
   const qe=$('petEq');qe.hidden=!lv;qe.textContent=eq?'收回':'出戰'}
@@ -3659,6 +3660,16 @@ $('petEq').onclick=()=>{PETS.eq=PETS.eq===PSEL?'':PSEL;petSave();SFX.hold();petU
 const LP={d3:null,el:null,k:'',x:60,tx:60,st:'idle',t:1,face:1,on:false,raf:0,last:0,run:false,w:84,sayT:0};
 function lpSvg(k){const K='#5a3a28',W='#fffaf3',S='stroke="'+K+'" stroke-width="2.4" stroke-linejoin="round"',D='#3a2230',
   sh='<ellipse cx="40" cy="64.5" rx="27" ry="3.6" fill="rgba(90,50,20,.22)"/>';
+  if(k==='capy')return '<svg viewBox="0 0 84 68" width="84" height="68">'+sh
+    +'<g class="lg lg2"><rect x="16" y="47" width="10" height="16" rx="5" fill="#7d5434" '+S+'/><rect x="44" y="47" width="10" height="16" rx="5" fill="#7d5434" '+S+'/></g>'
+    +'<ellipse cx="36" cy="41" rx="27" ry="16" fill="#9a6a43" '+S+'/><ellipse cx="38" cy="48" rx="19" ry="7" fill="#c99b6c" opacity=".8"/>'
+    +'<g class="lg lg1"><rect x="24" y="48" width="10" height="16" rx="5" fill="#9a6a43" '+S+'/><rect x="52" y="48" width="10" height="16" rx="5" fill="#9a6a43" '+S+'/></g>'
+    +'<ellipse cx="62" cy="30" rx="15" ry="13" fill="#9a6a43" '+S+'/><ellipse cx="71" cy="35" rx="9" ry="7.5" fill="#a97650" '+S+'/>'
+    +'<circle cx="56" cy="14" r="4" fill="#9a6a43" '+S+'/><circle cx="56" cy="14" r="1.8" fill="#e9a07f"/>'
+    +'<circle cx="63" cy="27" r="2.3" fill="'+D+'"/><circle cx="63.8" cy="26.2" r=".8" fill="#fff"/>'
+    +'<ellipse cx="77" cy="31.5" rx="3.6" ry="2.6" fill="#5a3a22"/><ellipse cx="60" cy="34" rx="3.4" ry="2.2" fill="#e9a07f" opacity=".65"/>'
+    +'<path d="M72 39q2.4 1.8 5 0" fill="none" stroke="'+K+'" stroke-width="1.6" stroke-linecap="round"/>'
+    +'<circle cx="62" cy="14" r="6" fill="#ffa62b" '+S+'/><path d="M62 8q3-3 5-1" fill="none" stroke="#62c75a" stroke-width="2.4" stroke-linecap="round"/></svg>';
   if(k==='bunny')return '<svg viewBox="0 0 84 68" width="84" height="68">'+sh
     +'<circle cx="12" cy="42" r="7.5" fill="'+W+'" '+S+'/>'
     +'<g class="lg lg2"><rect x="40" y="47" width="10" height="16" rx="5" fill="#eee3d4" '+S+'/></g>'
@@ -3704,7 +3715,7 @@ function lpPick(){const W=Math.max(0,innerWidth-LP.w-8),r=Math.random(),yr=lpYR(
   if(r<.65){let nx=8+Math.random()*W,ny=yr[0]+Math.random()*(yr[1]-yr[0]);if(Math.hypot(nx-LP.x,ny-LP.y)<60){nx=Math.min(W+8,Math.max(8,LP.x+(Math.random()<.5?-1:1)*130))}LP.tx=nx;LP.ty=ny;if(Math.abs(nx-LP.x)>2)LP.face=nx>=LP.x?1:-1;lpSet('walk',99)}
   else if(r<.88)lpSet('idle',1.5+Math.random()*2.5);
   else lpSet('sleep',4+Math.random()*4)}
-function lpSay(){const L=LP.k==='bunny'?['蹦蹦！','嘿嘿～','胡蘿蔔…','好開心！','摸摸我']:['汪汪！','嘿嘿～','陪我玩～','好開心！','摸摸我'],b=LP.el.querySelector('.lpsay');
+function lpSay(){const L=LP.k==='bunny'?['蹦蹦！','嘿嘿～','胡蘿蔔…','好開心！','摸摸我']:LP.k==='capy'?['噗～','慢慢來～','泡溫泉…','好悠哉','柚子給你']:['汪汪！','嘿嘿～','陪我玩～','好開心！','摸摸我'],b=LP.el.querySelector('.lpsay');
   b.textContent=L[Math.floor(Math.random()*L.length)];b.classList.add('on');clearTimeout(LP.sayT);LP.sayT=setTimeout(()=>b.classList.remove('on'),1400)}
 function lpPoke(){if(!LP.el)return;LP.run=false;lpSet('idle',2.4);
   LP.el.classList.remove('happy');void LP.el.offsetWidth;LP.el.classList.add('happy');setTimeout(()=>LP.el&&LP.el.classList.remove('happy'),700);
@@ -3713,7 +3724,7 @@ function lpPoke(){if(!LP.el)return;LP.run=false;lpSet('idle',2.4);
   if(document.body.dataset.scr==='lobby'){const g=LP.el.querySelector('.lpgo');g.classList.add('on');clearTimeout(LP.goT);LP.goT=setTimeout(()=>g.classList.remove('on'),3200)}}
 function lpCall(px,py){if(!LP.el)return;const W=Math.max(8,innerWidth-LP.w-8),yr=lpYR();LP.tx=Math.max(8,Math.min(W,px-LP.w/2));LP.ty=Math.max(yr[0],Math.min(yr[1],(py==null?LP.y:py-70)));if(Math.abs(LP.tx-LP.x)>2)LP.face=LP.tx>=LP.x?1:-1;LP.run=true;lpSet('walk',99)}
 function lpTick(ms){if(!LP.on)return;LP.raf=requestAnimationFrame(lpTick);const dt=Math.min(.05,(ms-LP.last)/1000);LP.last=ms;if(!LP.el)return;
-  LP.spd=0;if(LP.st==='walk'){const dx=LP.tx-LP.x,dy=LP.ty-LP.y,dist=Math.hypot(dx,dy),sp=LP.run?170:(LP.k==='bunny'?55:64),st=Math.min(dist,sp*dt);if(dist>0){LP.x+=dx/dist*st;LP.y+=dy/dist*st}LP.spd=sp;
+  LP.spd=0;if(LP.st==='walk'){const dx=LP.tx-LP.x,dy=LP.ty-LP.y,dist=Math.hypot(dx,dy),sp=LP.run?170:(LP.k==='bunny'?55:LP.k==='capy'?42:64),st=Math.min(dist,sp*dt);if(dist>0){LP.x+=dx/dist*st;LP.y+=dy/dist*st}LP.spd=sp;
     if(dist<1.5){LP.run=false;lpSet(Math.random()<.3?'sleep':'idle',Math.random()<.5?1.2:4)}}
   else{LP.t-=dt;if(LP.t<=0)lpPick()}
   lpPlace();if(LP.d3)LP.d3.draw(ms/1000,dt,LP.st,LP.face,LP.spd)}
@@ -3770,6 +3781,20 @@ function buildDog(a,b){
   return{g,body,H,eyes,ears,tails,legs,hop:0}}
 
 
+function buildCapy(){
+  const fur=M(0x9a6a43),bel=M(0xc99b6c),dk=M(0x6e4a2c),yz=M(0xffa62b),lf=M(0x62c75a),pk=M(0xe9a07f),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[],legs=[];g.add(body);
+  P(body,fur,0,.86,0,.92,.8,1.4);P(body,bel,0,.58,.12,.68,.42,1.05,0);P(body,fur,0,.78,-.95,.62,.58,.5);
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,f])=>{const lg=new T.Group();lg.position.set(sx*.5,.55,f>0?.78:-.78);body.add(lg);P(lg,fur,0,-.22,0,.26,.34,.28);P(lg,dk,0,-.46,.06,.27,.12,.34);legs.push({g:lg,ph:sx*f>0?0:Math.PI})});
+  const H=new T.Group();H.position.set(0,1.3,1.1);body.add(H);
+  P(H,fur,0,0,0,.76,.7,.88);P(H,fur,0,-.14,.66,.52,.46,.5);P(H,bel,0,-.34,.66,.4,.18,.4,0);
+  P(H,dk,0,.04,1.12,.3,.2,.12,0);P(H,DK,-.1,.02,1.22,.045,.05,.03,0);P(H,DK,.1,.02,1.22,.045,.05,.03,0);P(H,DK,0,-.32,1.1,.11,.03,.05,0);
+  [-1,1].forEach(s=>{
+    const e=P(H,DK,s*.4,.2,.62,.1,.13,.08,0);e.userData.sy=.13;eyes.push(e);P(H,WH,s*.42,.25,.68,.035,.04,.03,0);
+    P(H,pk,s*.52,-.1,.56,.13,.08,.04,0);
+    const ea=new T.Group();ea.position.set(s*.46,.6,-.22);H.add(ea);P(ea,fur,0,0,0,.17,.17,.12);P(ea,pk,0,0,.08,.08,.08,.05,0);ears.push({m:ea,s,r:0})});
+  P(H,yz,0,.8,-.05,.25,.22,.25);P(H,lf,.06,1.0,-.05,.1,.035,.06,0);
+  return{g,body,H,eyes,ears,tails,legs,hop:0}}
+
 function buildBunny(a,b){
   const fur=M(a),pk=M(b===0xffffff?0xffc4d4:0xffe4ec),wh=M(0xffffff),ac=M(0xb9a6ff),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[],legs=[];g.add(body);
   P(body,fur,0,.85,0,.78,.72,.85);P(body,wh,0,.75,.38,.5,.48,.5,0);
@@ -3791,9 +3816,9 @@ function buildBunny(a,b){
   [-.12,0,.12].forEach(d=>{const lf=new T.Mesh(new T.ConeGeometry(.06,.3,6),M(0x62c75a));lf.position.set(1.72,.22+d,.75);lf.rotation.z=-1.35+d*1.2;g.add(lf)});
   return{g,body,H,eyes,ears,tails,legs,hop:1}}
 
-  function show(k){if(!ready)return;if(pet)scene.remove(pet.g);pet=(k==='bunny'?buildBunny(0xffffff,0xffffff):buildDog(0xf6efe6,0x6fb8ff));pet.g.rotation.y=ry;scene.add(pet.g)}
+  function show(k){if(!ready)return;if(pet)scene.remove(pet.g);pet=(k==='bunny'?buildBunny(0xffffff,0xffffff):k==='capy'?buildCapy():buildDog(0xf6efe6,0x6fb8ff));pet.g.rotation.y=ry;scene.add(pet.g)}
   function fit(){const cv=$('petCv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!R)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-    const bn=kind==='bunny',cy=bn?2.2:1.7,tn=Math.tan(cam.fov*Math.PI/360),dist=Math.max((bn?2.8:2.3)/tn,2.6/(tn*cam.aspect))+.8;cam.position.set(0,cy+.7,dist);cam.lookAt(0,cy,0)}
+    const bn=kind==='bunny',cp=kind==='capy',cy=bn?2.2:cp?1.5:1.7,tn=Math.tan(cam.fov*Math.PI/360),dist=Math.max((bn?2.8:cp?3.1:2.3)/tn,(cp?3.2:2.6)/(tn*cam.aspect))+.8;cam.position.set(0,cy+.7,dist);cam.lookAt(0,cy,0)}
   function tick(ms){
     if(!on)return;raf=requestAnimationFrame(tick);const t=ms/1000,dt=Math.min(.05,t-last);last=t;if(!pet)return;
     if(drag===null)ry+=dt*.5;
@@ -3811,9 +3836,9 @@ function buildBunny(a,b){
     const W=130,H=120,r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W,H,false);
     const sc=new T.Scene(),cm=new T.PerspectiveCamera(34,W/H,.1,60);
     sc.add(new T.AmbientLight(0xffffff,.55));const dl=new T.DirectionalLight(0xffffff,.55);dl.position.set(3,6,5);sc.add(dl);
-    const bn=k==='bunny',dist=bn?9.6:7.6,half=dist*Math.tan(cm.fov*Math.PI/360),cy=half-.25;
+    const bn=k==='bunny',cpb=k==='capy',dist=bn?9.6:cpb?9.2:7.6,half=dist*Math.tan(cm.fov*Math.PI/360),cy=half-.25;
     cm.position.set(0,cy+.5,dist);cm.lookAt(0,cy,0);
-    const p=bn?buildBunny(0xffffff,0xffffff):buildDog(0xf6efe6,0x6fb8ff);sc.add(p.g);
+    const p=bn?buildBunny(0xffffff,0xffffff):cpb?buildCapy():buildDog(0xf6efe6,0x6fb8ff);sc.add(p.g);
     let ry=0,jp=-1,wph=0;
     return{
       jump(){jp=0},
