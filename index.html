@@ -949,7 +949,7 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 #game{position:fixed;inset:0}
 /* 方塊區佔滿剩下的高度 */
 #game.mboss #cbPlay{position:relative!important;inset:auto!important;flex:1 1 0;width:min(100%,480px);min-height:0;display:flex!important;flex-direction:column;z-index:5;pointer-events:auto}
-#game.mboss #cbFrame{flex:1 1 0;width:100%;min-height:0;border:0;border-radius:14px;position:relative;z-index:5;background:#111}
+#game.mboss #cbFrame{flex:1 1 0;width:100%;min-height:0;border:0;border-radius:14px;position:relative;z-index:5;background:transparent}
 #game.mboss #cbCd{z-index:8}
 @media (orientation:landscape) and (max-height:560px){
   #game.mboss{flex-direction:row;justify-content:center;align-items:stretch;gap:10px}
@@ -1240,6 +1240,28 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 .q3d .q3h{font-size:12px;color:#b88c68;text-align:left;margin-top:-4px}
 #shop .q3d .q3r .seg{width:auto;flex:1;min-width:0}#shop .q3d .seg button{font-size:13px;padding:8px 1px}
 .q3d .q3r{display:flex;align-items:center;gap:8px}.q3d .q3r>span{flex:none;width:76px;font-size:13px;color:#5a2a0c;text-align:left}
+/* Boss 戰：#game 沒蓋到的邊緣（瀏覽器工具列區、安全區）改用同主題底色，不再露出綠色大廳底 */
+html:has(body.bossLava),body.bossLava{background:linear-gradient(180deg,#240a0e 40%,#4a1608 75%,#7a2a08 100%),#7a2a08}
+html:has(body.bossForest),body.bossForest{background:linear-gradient(180deg,#1e3a28 45%,#2a4a30 70%,#1a3020 100%),#1a3020}
+html:has(body.bossFrost),body.bossFrost{background:linear-gradient(180deg,#06142a 0%,#0c2c4a 45%,#2a5c80 80%,#7fb4d4 100%),#7fb4d4}
+html:has(body.bossStorm),body.bossStorm{background:linear-gradient(180deg,#07081a 0%,#1d2147 45%,#3a3f78 82%,#5a5f9a 100%),#5a5f9a}
+/* 入口圖示重畫：BOSS（紅色惡魔王）與暴風高塔（雷擊高塔）— 全幅 SVG，與寵物／高塔同一套外框 */
+#lobby>#bossBtn{--bc:#7a1428}
+#lobby>#bossBtn .bbico{overflow:hidden;background:linear-gradient(#ff9a5c,#d62f3a)}
+#lobby>#bossBtn .bbico svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#lobby>#bossBtn .bbico::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12);pointer-events:none}
+#lobby>#bossBtn .bbl{text-shadow:0 0 3px var(--bc),0 0 3px var(--bc),0 2px 0 var(--bc)}
+#lobby>#bossBtn{filter:drop-shadow(0 4px 0 rgba(122,20,40,.35))}
+/* 暴風高塔圖示動畫：閃電週期性劈下（雙閃）、天空瞬間打亮、雨絲飄動 */
+@keyframes twB{0%,52%,68%,100%{opacity:.18}54%,60%{opacity:1}57%{opacity:.3}}
+@keyframes twG{0%,52%,68%,100%{opacity:.25}54%,60%{opacity:1}57%{opacity:.35}}
+@keyframes twF{0%,52%,68%,100%{opacity:0}54%{opacity:.38}57%{opacity:0}60%{opacity:.3}64%{opacity:0}}
+@keyframes twR{from{transform:translate(0,-4px)}to{transform:translate(-1.5px,4px)}}
+#towerBtn .twBolt{animation:twB 3.4s linear infinite}
+#towerBtn .twGlow{animation:twG 3.4s linear infinite}
+#towerBtn .twFl{animation:twF 3.4s linear infinite}
+#towerBtn .twRain{animation:twR .8s linear infinite}
+@media (prefers-reduced-motion:reduce){#towerBtn .twBolt,#towerBtn .twGlow,#towerBtn .twFl,#towerBtn .twRain{animation:none}#towerBtn .twBolt{opacity:1}}
 </style>
 </head>
 <body>
@@ -3641,7 +3663,7 @@ function releaseGpBlob(){
 function loadGPFrame(seed){
   const html=getGPHtml();
   if(!html)return;
-  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc+(BOSS.on&&BOSS.bt==='tower'?PETB().tw:0))+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
+  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}html,body,body.boss,body.lava{background:transparent!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc+(BOSS.on&&BOSS.bt==='tower'?PETB().tw:0))+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
   const full=html.replace('</head>',inj+'</head>');
   releaseGpBlob();
   try{
@@ -4916,11 +4938,7 @@ function lobbyStartBoss(){
 // 入口按鈕繪製
 (function(){
   const b=$('bossBtn');if(!b)return;
-  const art=$('bossFace').querySelector('svg').cloneNode(true);
-  art.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));   // 漸層沿用戰鬥畫面的定義會被 display:none 影響
-  art.innerHTML=$('bossFace').querySelector('svg').innerHTML.replace(/id="bs/g,'id="mini-bs').replace(/url\(#bs/g,'url(#mini-bs');
-  art.setAttribute('viewBox','80 0 200 200');art.removeAttribute('aria-label');art.setAttribute('aria-hidden','true');
-  b.innerHTML='<div class="bbico miniBoss"></div><span class="bbl">BOSS</span>';b.firstChild.appendChild(art);
+  b.innerHTML='<div class="bbico miniBoss"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="bkBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5c"/><stop offset=".55" stop-color="#e4383f"/><stop offset="1" stop-color="#6a1236"/></linearGradient><radialGradient id="bkGl" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient><linearGradient id="bkHd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c52c4"/><stop offset="1" stop-color="#34205f"/></linearGradient><linearGradient id="bkHn" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e2a23c"/><stop offset="1" stop-color="#fff0b8"/></linearGradient></defs><rect width="48" height="48" fill="url(#bkBg)"/><circle cx="24" cy="28" r="22" fill="url(#bkGl)"/><g fill="#ffe9a8" opacity=".85"><circle cx="6" cy="38" r="1.1"/><circle cx="42" cy="34" r="1.3"/><circle cx="9" cy="14" r=".9"/><circle cx="40" cy="12" r="1"/></g><path d="M14 21C7 19 4 11 8 4c3 5 8 8 12 11z" fill="url(#bkHn)" stroke="#7a4a10" stroke-width="1.4" stroke-linejoin="round"/><path d="M34 21c7-2 10-10 6-17-3 5-8 8-12 11z" fill="url(#bkHn)" stroke="#7a4a10" stroke-width="1.4" stroke-linejoin="round"/><path d="M8.500 29C8.500 20 15 14.500 24 14.500S39.500 20 39.500 29c0 8-6.500 13-15.500 13S8.500 37 8.500 29z" fill="url(#bkHd)" stroke="#1c0f3a" stroke-width="1.800"/><path d="M24 16.500l2.800 3.200-2.800 3.200-2.800-3.200z" fill="#ff5a7a" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><path d="M12.500 23.500l11 4.200" stroke="#1c0f3a" stroke-width="2.600" stroke-linecap="round"/><path d="M35.500 23.500l-11 4.200" stroke="#1c0f3a" stroke-width="2.600" stroke-linecap="round"/><path d="M13.500 26l8.500 3-.8 3.600-7-1.600z" fill="#ffd93b" stroke="#7a3a00" stroke-width="1.100" stroke-linejoin="round"/><path d="M34.500 26L26 29l.8 3.600 7-1.600z" fill="#ffd93b" stroke="#7a3a00" stroke-width="1.100" stroke-linejoin="round"/><circle cx="19.200" cy="30" r="1.500" fill="#2a0a18"/><circle cx="28.800" cy="30" r="1.500" fill="#2a0a18"/><path d="M16 35h16v1.500c0 4-3.500 5.500-8 5.500s-8-1.500-8-5.500z" fill="#2a0a18" stroke="#1c0f3a" stroke-width="1.200" stroke-linejoin="round"/><path d="M18 35l2.600 4.200L23.200 35zM24.800 35l2.600 4.200L30 35z" fill="#fff" stroke="#c9c0d8" stroke-width=".6" stroke-linejoin="round"/></svg></div><span class="bbl">BOSS</span>';
   b.onclick=()=>{SFX.hold&&SFX.hold();$('bossSel').hidden=false};
   $('bossSel').querySelectorAll('.bselc').forEach(x=>x.onclick=()=>{CFG={...CFG,bt:btKey(x.dataset.bt)};$('bossSel').hidden=true;SFX.hold&&SFX.hold();lobbyStartBoss()});
   $('bossSelX').onclick=()=>{$('bossSel').hidden=true};
@@ -4930,7 +4948,7 @@ $('bHealMode')&&($('bHealMode').onclick=()=>bossSetMode('heal'));
 // 暴風高塔入口（BOSS 戰旁邊）
 (function(){
   const b=$('towerBtn');if(!b)return;
-  b.innerHTML='<span class="tbico"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="tbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2d78"/><stop offset=".6" stop-color="#5a68d8"/><stop offset="1" stop-color="#9aa6ff"/></linearGradient><linearGradient id="tbd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e4e9ff"/><stop offset=".55" stop-color="#aeb8f0"/><stop offset="1" stop-color="#6f7cc8"/></linearGradient></defs><rect width="48" height="48" fill="url(#tbg)"/><path d="M0 40c8-6 14-4 24-8 10 4 16 2 24 8v8H0z" fill="#1d2060"/><g fill="#3a3f94"><circle cx="9" cy="12" r="7"/><circle cx="17" cy="9" r="7"/><circle cx="31" cy="9" r="7"/><circle cx="39" cy="12" r="7"/><rect x="5" y="11" width="38" height="8" rx="4"/></g><g fill="#5a62c4" opacity=".8"><circle cx="13" cy="10" r="4"/><circle cx="35" cy="10" r="4"/></g><path d="M18 17h12l3 28H15z" fill="url(#tbd)" stroke="#2a2f6e" stroke-width="1.800" stroke-linejoin="round"/><path d="M15.500 24h17M16.300 31h15.400M15.600 38h16.800" stroke="#7d89d4" stroke-width="1" opacity=".8"/><path d="M15 17V12h3v2h3v-2h6v2h3v-2h3v5z" fill="#cfd6ff" stroke="#2a2f6e" stroke-width="1.800" stroke-linejoin="round"/><path d="M24 12V5" stroke="#2a2f6e" stroke-width="1.800" stroke-linecap="round"/><path d="M24 5.200l6 2-6 2z" fill="#ff5a6a" stroke="#2a2f6e" stroke-width="1.200" stroke-linejoin="round"/><g fill="#ffd93b" stroke="#a86a00" stroke-width="1"><path d="M22.300 20.500h3.400v3.500h-3.400z"/><path d="M22.300 27.500h3.400v3.500h-3.400z"/></g><path d="M21.500 45v-5a2.500 2.500 0 0 1 5 0v5z" fill="#4a3a8a" stroke="#2a2f6e" stroke-width="1.200"/><path d="M38 14l-5.500 9h4l-3 10 8-12.500h-4.500l3-6.500z" fill="#ffe14a" stroke="#c98a00" stroke-width="1.300" stroke-linejoin="round"/></svg></span><span class="tbl">暴風高塔</span>';
+  b.innerHTML='<span class="tbico"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="twBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14104a"/><stop offset=".55" stop-color="#3b3fb4"/><stop offset="1" stop-color="#7f8cf5"/></linearGradient><linearGradient id="twSt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3f5ff"/><stop offset=".55" stop-color="#b6bff5"/><stop offset="1" stop-color="#707bd0"/></linearGradient><radialGradient id="twGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3a0" stop-opacity=".9"/><stop offset="1" stop-color="#fff3a0" stop-opacity="0"/></radialGradient></defs><rect width="48" height="48" fill="url(#twBg)"/><g class="twRain" stroke="#b8c2ff" stroke-width=".9" stroke-linecap="round" opacity=".55"><path d="M6 18l-1.500 4M12 24l-1.500 4M40 20l-1.500 4M44 30l-1.500 4M4 32l-1.500 4"/></g><circle class="twGlow" cx="34" cy="14" r="11" fill="url(#twGl)"/><rect class="twFl" width="48" height="48" fill="#e4e9ff" opacity="0"/><g fill="#2a2680"><ellipse cx="8" cy="6" rx="10" ry="6.500"/><ellipse cx="23" cy="4" rx="11" ry="6.500"/><ellipse cx="39" cy="6" rx="10" ry="6.500"/></g><g fill="#5b62d2" opacity=".85"><ellipse cx="11" cy="9" rx="7" ry="3"/><ellipse cx="29" cy="8.500" rx="8" ry="3"/><ellipse cx="42" cy="9.500" rx="6" ry="2.800"/></g><path d="M0 43q12-5 24-2t24 2v5H0z" fill="#16135a"/><path d="M17.500 21h13l2.800 23h-18.600z" fill="url(#twSt)" stroke="#1f2468" stroke-width="1.800" stroke-linejoin="round"/><path d="M16.200 28.500h15.600M15.500 35.500h17" stroke="#6f7ac8" stroke-width="1" opacity=".8"/><path d="M14 22v-7h3.600v2.600h3V15h6.800v2.600h3V15H34v7z" fill="#eef0ff" stroke="#1f2468" stroke-width="1.800" stroke-linejoin="round"/><path d="M18.500 15l5.500-8.500 5.500 8.500z" fill="#d94a6a" stroke="#1f2468" stroke-width="1.600" stroke-linejoin="round"/><g fill="#ffd93b" stroke="#a86a00" stroke-width=".9"><rect x="22.200" y="24" width="3.600" height="4.500" rx="1.600"/><rect x="22.200" y="31" width="3.600" height="4" rx="1.500"/></g><path d="M21.500 44v-4.500a2.500 2.500 0 0 1 5 0V44z" fill="#3c2f86" stroke="#1f2468" stroke-width="1.200"/><path class="twBolt" d="M39 3l-8 13.500h5.500L29 33l13-18.500h-6z" fill="#fff3a0" stroke="#d08a00" stroke-width="1.300" stroke-linejoin="round"/></svg></span><span class="tbl">暴風高塔</span>';
   const fill=()=>{const d=twDone(),all=d>=TW_MAX,n=Math.min(TW_MAX,d+1);
     $('twFl').textContent='本週已通關 '+d+' / '+TW_MAX+' 層';$('twRs').textContent='重置倒數 '+twResetIn();
     $('twBar').style.width=(d/TW_MAX*100)+'%';
