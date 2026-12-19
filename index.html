@@ -500,8 +500,8 @@ details{color:#b87a52}
 .mascot{position:relative}
 #lobby .mascot.bagable{cursor:pointer;-webkit-tap-highlight-color:transparent}
 #lobby .mascot.bagable:active{transform:scale(.95)}
-.bagTag{position:absolute;right:-6px;bottom:6px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(#ffb066,#e0642a);box-shadow:0 0 0 2.5px #fff,0 3px 0 2.5px #a8421a;animation:bagWob 2.6s ease-in-out infinite;pointer-events:none}
-.bagTag svg{width:22px;height:22px}
+.bagTag{position:absolute;right:-10px;bottom:2px;width:42px;height:46px;display:block;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 2px rgba(0,0,0,.3));transform-origin:50% 90%;animation:bagWob 2.6s ease-in-out infinite;pointer-events:none}
+.bagTag svg{width:100%;height:100%;display:block}
 @keyframes bagWob{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(-12deg)}94%{transform:rotate(10deg)}97%{transform:rotate(-5deg)}}
 #bag .bagP{width:min(94vw,390px);padding:14px 12px 16px;gap:9px;background:linear-gradient(#c58a4e,#9a6330);box-shadow:0 0 0 3px #fff,0 0 0 6px #7a4a1f,0 8px 0 6px #4e2d0e,0 18px 24px rgba(60,30,5,.45)}
 #bag .gttl{background:linear-gradient(#ffd36a,#f0a020);color:#5a2a00;text-shadow:0 2px 0 #ffe9a8;box-shadow:0 0 0 3px #fff,0 4px 0 3px #a8681a}
@@ -4292,7 +4292,7 @@ function bagClose(q){if(!q)SFX.hold&&SFX.hold();$('bag').hidden=true}
 $('bagX').onclick=()=>bagClose();$('bag').addEventListener('click',e=>{if(e.target===$('bag'))bagClose()});
 document.querySelectorAll('#lobby .mascot').forEach(m=>{m.classList.add('bagable');m.setAttribute('role','button');m.setAttribute('aria-label','背包');
   const t=document.createElement('span');t.className='bagTag';
-  t.innerHTML='<svg viewBox="0 0 24 24"><path d="M8 5a4 4 0 0 1 8 0" fill="none" stroke="#fff" stroke-width="2"/><rect x="4.5" y="6" width="15" height="15" rx="5" fill="#fff"/><rect x="8" y="13" width="8" height="5" rx="2" fill="#e0642a"/><path d="M8 10h8" stroke="#e0642a" stroke-width="2" stroke-linecap="round"/></svg>';
+  t.innerHTML='<svg viewBox="0 0 48 52"><ellipse cx="24" cy="50" rx="15" ry="2.2" fill="#000" opacity=".2"/><path d="M18.500 11q5.500-9 11 0" fill="none" stroke="#6a2e0e" stroke-width="5" stroke-linecap="round"/><path d="M18.500 11q5.500-9 11 0" fill="none" stroke="#ffb066" stroke-width="2" stroke-linecap="round"/><path d="M4.500 31q-2.500 1-2.500 5v6q0 4 2.500 5h5.500V31z" fill="#e0642a" stroke="#6a2e0e" stroke-width="3" stroke-linejoin="round"/><path d="M43.500 31q2.500 1 2.500 5v6q0 4-2.500 5H38V31z" fill="#c9501c" stroke="#6a2e0e" stroke-width="3" stroke-linejoin="round"/><path d="M9 23q0-15.500 15-15.500T39 23v19a7.500 7.500 0 0 1-7.500 7.500h-15A7.500 7.500 0 0 1 9 42z" fill="#ff8a3d" stroke="#6a2e0e" stroke-width="3.500" stroke-linejoin="round"/><path d="M31 8.500Q39 11.500 39 23v19a7.500 7.500 0 0 1-7.500 7.500H28q8-1.500 8-9V23q0-9-5-14.500z" fill="#e0642a"/><path d="M13 17q11 6 22 0" fill="none" stroke="#6a2e0e" stroke-width="2.600" stroke-linecap="round"/><rect x="20.500" y="17" width="7" height="7.500" rx="2" fill="#ffe36a" stroke="#6a2e0e" stroke-width="2.200"/><circle cx="24" cy="21.500" r="1.200" fill="#6a2e0e"/><rect x="13.500" y="29" width="21" height="15" rx="5" fill="#ffc15e" stroke="#6a2e0e" stroke-width="2.800"/><path d="M13.500 34h21" stroke="#6a2e0e" stroke-width="2" stroke-dasharray="2.500 2" opacity=".8"/><circle cx="24" cy="38.500" r="2" fill="#fff6d0" stroke="#6a2e0e" stroke-width="1.600"/><path d="M13.500 19q1-6.500 6-9.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".75"/></svg>';
   m.appendChild(t);
   m.onclick=()=>{m.classList.remove('hop');void m.offsetWidth;m.classList.add('hop');setTimeout(()=>m.classList.remove('hop'),520);bagOpen()}});
 
