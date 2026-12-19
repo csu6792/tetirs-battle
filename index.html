@@ -1330,7 +1330,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
 <div class="ovl" id="towerSel" hidden><div class="panel wide bselp"><h3 class="gttl">暴風高塔</h3>
   <div class="twcard"><div class="twtop"><b id="twFl"></b><span id="twRs"></span></div><div class="twbar"><i id="twBar"></i></div><div id="twInfo"></div></div>
-  <div class="twcard twrule">每層的王「雷雲魔像」血量 = 1,000 × 層數，最高 99 層<br>玩家 HP 無限；每 10 秒召喚雷雲，遮住一塊棋盤 5 秒（雲下的格子放不了方塊）<br>每層獎勵 200 金幣 + 2 張扭蛋券，已通關的層不能再打<br>組隊時以房主的進度為準；你已通關的層只能拿 10 金幣<br>每週一 00:00 重置進度</div>
+  <div class="twcard twrule">每層的王「雷雲魔像」血量 = 1,000 × 層數，最高 100 層<br>玩家 HP 無限；每 10 秒召喚雷雲，遮住一塊棋盤 5 秒（雲下的格子放不了方塊）<br>每層獎勵 200 金幣 + 2 張扭蛋券，已通關的層不能再打<br>每 10 層首次通關額外獎勵：5,000 金幣 + 10 張扭蛋券 × （層數 ÷ 10）<br>組隊時以房主的進度為準；你已通關的層只能拿 10 金幣<br>每週一 00:00 重置進度</div>
   <button type="button" class="bselc tower" id="twGo"><b id="twGoT"></b><span id="twGoS"></span></button>
   <button type="button" class="btn ghost" id="towerSelX">取消</button></div></div>
 <div class="ovl" id="bag" hidden><div class="panel bagP"><button class="gx" id="bagX" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">背包</h3><div class="bcoin" id="bagCoin"></div><div class="shelf" id="bagShelf"></div><div class="bdet hid" id="bagDet"></div></div></div>
@@ -2388,7 +2388,7 @@ const MODES=[
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
 const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'},mini:{name:'小熔岩魔龍',sub:'火山幼龍',max:3000,coin:200,tix:0,place:'火山'}};
 // ===== 暴風高塔（每週挑戰）：每層王「雷雲魔像」血量 = 1000×層數；玩家 HP 無限；每 10 秒雷雲遮住 3×3 棋盤 5 秒 =====
-const TW_MAX=99,TW_HP=1000,TW_COIN=200,TW_TIX=2,TW_REPEAT_COIN=10,TW_BONUS_COIN=5000,TW_BONUS_TIX=10,twMul=fl=>fl%10===0?fl/10:0,   // 每 10 層的額外獎勵倍率（線性）：10 層 ×1、20 層 ×2、30 層 ×3、40 層 ×4…
+const TW_MAX=100,TW_HP=1000,TW_COIN=200,TW_TIX=2,TW_REPEAT_COIN=10,TW_BONUS_COIN=5000,TW_BONUS_TIX=10,twMul=fl=>fl%10===0?fl/10:0,   // 每 10 層的額外獎勵倍率（線性）：10 層 ×1、20 層 ×2、30 層 ×3、40 層 ×4…
   TW_CLOUD_IV=10000,TW_CLOUD_MS=5000;
 const twMon=()=>{const d=new Date(),k=(d.getDay()+6)%7;return new Date(d.getFullYear(),d.getMonth(),d.getDate()-k)};   // 本週一 00:00（本機時間）
 const twWeek=()=>{const m=twMon();return m.getFullYear()+'-'+(m.getMonth()+1)+'-'+m.getDate()};
