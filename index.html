@@ -1237,6 +1237,9 @@ body.ingame #toast.on{transform:translate(-50%,0)}
 #wait .rmBot .cfgdesc,#wait .rm>.cfgdesc{font-size:12px;line-height:1.5;padding:0 4px}
 #wait .rm .msg{text-align:center}
 @media (max-height:760px){#wait .slot{min-height:136px}#wait .slot .av{width:54px;height:54px;font-size:26px}}
+.q3d .q3h{font-size:12px;color:#b88c68;text-align:left;margin-top:-4px}
+#shop .q3d .q3r .seg{width:auto;flex:1;min-width:0}#shop .q3d .seg button{font-size:13px;padding:8px 1px}
+.q3d .q3r{display:flex;align-items:center;gap:8px}.q3d .q3r>span{flex:none;width:76px;font-size:13px;color:#5a2a0c;text-align:left}
 </style>
 </head>
 <body>
@@ -1421,7 +1424,15 @@ TB.three=(function(){
   return {url:URL,load(){if(window.THREE)return Promise.resolve(window.THREE);if(!p)p=new Promise((ok,no)=>{const s=document.createElement('script');s.src=URL;s.onload=()=>ok(window.THREE);s.onerror=()=>{p=null;s.remove();no()};document.head.appendChild(s)});return p}};
 })();
 // ===== 3D BOSS：風格化奇幻 WebGL 場景（three.js；載入失敗時保留平面造型） =====
+TB.q3d=(()=>{
+  const D={fps:60,dpr:2,msaa:4,shadow:'soft',bloom:'std',auto:'orig'},
+        P={hi:{fps:60,dpr:2,msaa:4,shadow:'soft',bloom:'std',auto:'orig'},low:{fps:30,dpr:1.5,msaa:0,shadow:'half',bloom:'std',auto:'live'}};
+  const v=Object.assign({},D);try{const j=JSON.parse(localStorage.getItem('q3d')||'null');if(j)Object.assign(v,j)}catch(e){}
+  const save=()=>{try{localStorage.setItem('q3d',JSON.stringify(v))}catch(e){}try{TB.boss3D&&TB.boss3D.applyQ&&TB.boss3D.applyQ()}catch(e){}};
+  return{v,D,P,set(k,x){v[k]=x;save()},preset(n){Object.assign(v,P[n]);save()}};
+})();
 TB.boss3D=window.BOSS3D=(function(){
+  const Q=TB.q3d.v;
   let T,R=null,post=null,cur=null,raf=0,on=false,kind='forest',clock=0,last=0,hitAt=-9,atkAt=-9,dieAt=0,rage=false,S={};
   const FR={forest:{hh:4.0,hw:4.9,cy:3.3,cam:3.6},lava:{hh:4.6,hw:6.9,cy:3.6,cam:3.8},mini:{hh:4.6,hw:6.9,cy:3.6,cam:3.8},frost:{hh:4.9,hw:5.4,cy:3.5,cam:3.8},tower:{hh:5.0,hw:5.9,cy:3.6,cam:3.8}};
   const stage=()=>document.getElementById('bossStage');
@@ -1502,7 +1513,7 @@ TB.boss3D=window.BOSS3D=(function(){
     let hdr=false;try{hdr=R.capabilities.isWebGL2&&(hasExt('EXT_color_buffer_float')||hasExt('EXT_color_buffer_half_float'))}catch(e){}
     const type=hdr?T.HalfFloatType:T.UnsignedByteType;
     const mk=(depth,samples)=>new T.WebGLRenderTarget(2,2,{minFilter:T.LinearFilter,magFilter:T.LinearFilter,format:T.RGBAFormat,type,depthBuffer:depth,stencilBuffer:false,samples:samples||0});
-    const P={hdr,rtA:mk(true,(R.capabilities.isWebGL2&&hdr&&R.getPixelRatio()<1.25)?2:0),sh:1,lite:false,rt1:mk(false,0),rt2:mk(false,0),w2:1,h2:1};
+    const P={hdr,rtA:mk(true,(R.capabilities.isWebGL2&&hdr)?Q.msaa:0),ms:!!(R.capabilities.isWebGL2&&hdr),sh:1,lite:false,rt1:mk(false,0),rt2:mk(false,0),w2:1,h2:1};
     const sc=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,0,1),quad=new T.Mesh(new T.PlaneGeometry(2,2),null);quad.frustumCulled=false;sc.add(quad);
     const mat=(fs,un)=>new T.ShaderMaterial({vertexShader:PASS_VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false});
     P.bright=mat(BRIGHT_FS,{tD:{value:null},thr:{value:.82}});
@@ -1525,7 +1536,7 @@ TB.boss3D=window.BOSS3D=(function(){
   }
   function fit(){
     const el=R.domElement,w=el.clientWidth,h=el.clientHeight;if(!w||!h)return false;
-    const cap=Math.max(.75,Math.min(2,devicePixelRatio||1,Math.sqrt(1.1e6/(w*h))));if(R.getPixelRatio()>cap+.01)R.setPixelRatio(cap);   // iPad 等大螢幕：限制 3D 總像素（約 150 萬），避免 GPU/主執行緒過載拖慢音效
+    const cap=Math.max(.75,Math.min(Q.dpr,devicePixelRatio||1,Math.sqrt((Q.dpr>=2?1.5e6:1.1e6)/(w*h))));if(R.getPixelRatio()>cap+.01)R.setPixelRatio(cap);   // iPad 等大螢幕：限制 3D 總像素（約 150 萬），避免 GPU/主執行緒過載拖慢音效
     const pr=R.getPixelRatio(),dw=Math.floor(w*pr),dh=Math.floor(h*pr);
     if(el.width!==dw||el.height!==dh){
       R.setSize(w,h,false);cur.cam.aspect=w/h;cur.cam.updateProjectionMatrix();
@@ -1536,11 +1547,11 @@ TB.boss3D=window.BOSS3D=(function(){
   function initR(){
     T=window.THREE;if(R)return;
     R=new T.WebGLRenderer({antialias:innerWidth*innerHeight<6e5,powerPreference:'high-performance'});
-    R.setPixelRatio(Math.min(1.5,devicePixelRatio||1));   // 3D 背景不需要 2x，像素量減約 44%
+    R.setPixelRatio(Math.min(Q.dpr,devicePixelRatio||1));
     R.domElement.id='boss3d';
-    R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;   // 陰影改為隔幀更新
+    R.shadowMap.enabled=true;R.shadowMap.type=Q.shadow==='soft'?T.PCFSoftShadowMap:T.PCFShadowMap;R.shadowMap.autoUpdate=Q.shadow!=='half';R.shadowMap.needsUpdate=true;
     R.toneMapping=T.NoToneMapping;R.outputEncoding=T.LinearEncoding;
-    initTex();post=mkPost();
+    initTex();post=mkPost();applyQ();
   }
 
   // ---------- 天空與環境貼圖 ----------
@@ -2176,21 +2187,38 @@ TB.boss3D=window.BOSS3D=(function(){
   }
 
   // ---------- 主迴圈與 API ----------
-  // 畫質自適應：基礎 30fps；持續量測，玩久過熱降頻時逐級降畫質（只降不升，避免來回抖動）
-  let throttle=30,qN=0,qAcc=0,qPrev=0,QL=0,fc=0;
-  function applyQL(){
+  let QL=0,fc=0;   // QL：「持續偵測」模式目前的降級等級
+  function baseThr(){return Q.fps===30?30:15}
+  // 套用 3D 畫質設定（商店 → 控制調整 → 3D 畫質）。預設值＝原版行為。
+  function applyQ(){
+    if(!R)return;
+    throttle=baseThr();QL=0;qN=0;qAcc=0;qPrev=0;qDone=false;qRe=0;
+    R.setPixelRatio(Math.min(Q.dpr,devicePixelRatio||1));
+    const ty=Q.shadow==='soft'?T.PCFSoftShadowMap:T.PCFShadowMap;
+    if(R.shadowMap.type!==ty){R.shadowMap.type=ty;for(const k in S){try{S[k].scene.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{m.needsUpdate=true})})}catch(e){}}}
+    R.shadowMap.autoUpdate=Q.shadow!=='half';R.shadowMap.needsUpdate=true;
+    if(post){
+      post.lite=Q.bloom==='lite';post.sh=post.lite?2:1;
+      const dw=R.domElement.width,dh=R.domElement.height;post.w2=Math.max(1,dw>>post.sh);post.h2=Math.max(1,dh>>post.sh);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2);
+      if(post.ms&&post.rtA.samples!==Q.msaa){post.rtA.samples=Q.msaa;post.rtA.dispose()}
+    }
+  }
+  // 「持續偵測」自動降畫質：量測實際幀時間，跟不上就逐級降（只降不升）
+  function liveDown(){
+    QL++;
     if(QL>=1&&R.getPixelRatio()>1)R.setPixelRatio(1);
-    if(QL>=2&&post){post.lite=true;if(post.sh<2){post.sh=2;const dw=R.domElement.width,dh=R.domElement.height;post.w2=Math.max(1,dw>>2);post.h2=Math.max(1,dh>>2);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}}
-    if(QL>=3)throttle=40;
+    if(QL>=2&&post&&!post.lite){post.lite=true;post.sh=2;const dw=R.domElement.width,dh=R.domElement.height;post.w2=Math.max(1,dw>>2);post.h2=Math.max(1,dh>>2);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}
+    if(QL>=3)throttle=Math.max(throttle,40);
     if(QL>=4)throttle=55;
   }
+  let throttle=15,qN=0,qAcc=0,qPrev=0,qDone=false,qRe=0;   // 「原版」自動降畫質：開場量一次，之後每 20 秒重量
   function use(k){cur=S[k];kind=k}
   function frame(ms){
     if(!on)return;raf=requestAnimationFrame(frame);
     if(ms-last<throttle||!fit())return;last=ms;
-    if(qPrev){const dt=ms-qPrev;if(dt<400){qAcc+=dt;qN++}}qPrev=ms;
-    if(qN>=40){const avg=qAcc/qN;qN=0;qAcc=0;if(avg>throttle*1.35+4&&QL<4){QL++;applyQL()}}
-    if(QL<3&&((fc++)&1)===0)R.shadowMap.needsUpdate=true;
+    if(Q.auto==='orig'){if(!qDone){if(qPrev){if(qN>3)qAcc+=ms-qPrev;qN++;if(qN>54){qDone=true;const avg=qAcc/Math.max(1,qN-4);if(avg>30)throttle=30;if(avg>26&&R.getPixelRatio()>1)R.setPixelRatio(1);if(avg>45&&throttle<45)throttle=45;qRe=ms+20000}}qPrev=ms}else if(ms>qRe){qN=0;qAcc=0;qPrev=0;qDone=false}}
+    else if(Q.auto==='live'){if(qPrev){const dt=ms-qPrev;if(dt<400){qAcc+=dt;qN++}}qPrev=ms;if(qN>=40){const avg=qAcc/qN;qN=0;qAcc=0;if(avg>throttle*1.35+4&&QL<4)liveDown()}}
+    if(Q.shadow==='half'&&((fc++)&1)===0)R.shadowMap.needsUpdate=true;
     const t=clock=ms/1000,h=t-hitAt,a=t-atkAt,d=dieAt?Math.min(1,(t-dieAt)/.9):0;
     const st={t,h,a,d,rage,rs:rage?2.0:1,flash:(h>=0&&h<.14)?1-h/.14:0,shake:0,slam:0};
     cur.animate(t,st);
@@ -2201,14 +2229,14 @@ TB.boss3D=window.BOSS3D=(function(){
   return{
     start(k){
       k=(k==='lava'||k==='frost'||k==='mini'||k==='tower')?k:'forest';
-      on=true;hitAt=atkAt=-9;dieAt=0;rage=false;throttle=30;qN=0;qAcc=0;qPrev=0;QL=0;fc=0;if(post){post.lite=false;post.sh=1;const dw=R.domElement.width,dh=R.domElement.height;post.w2=Math.max(1,dw>>1);post.h2=Math.max(1,dh>>1);post.rt1.setSize(post.w2,post.h2);post.rt2.setSize(post.w2,post.h2)}if(R){R.setPixelRatio(Math.min(1.5,devicePixelRatio||1))}
+      on=true;hitAt=atkAt=-9;dieAt=0;rage=false;throttle=baseThr();qN=0;qAcc=0;qPrev=0;qDone=false;QL=0;fc=0;if(R)applyQ();
       {const st=stage();if(st){st.classList.remove('is3d');if(R&&R.domElement.parentNode)R.domElement.remove()}}
       load().then(()=>{if(!on)return;initR();
         if(!S[k])S[k]=({lava:buildLava,frost:buildFrost,tower:buildStorm,mini:buildMini}[k]||buildForest)();
         use(k);const s=stage();s.insertBefore(R.domElement,s.firstChild);s.classList.add('is3d');last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)})
         .catch(e=>console.warn('3D BOSS 無法啟用，使用平面造型',e));
     },
-    stop(){on=false;cancelAnimationFrame(raf)},
+    stop(){on=false;cancelAnimationFrame(raf)},applyQ,
     hit(){hitAt=clock},atk(){atkAt=clock},die(){dieAt=clock},setRage(v){rage=v}
   };
 })();
@@ -3455,10 +3483,26 @@ function skinAnim(b){cancelAnimationFrame(cpvRaf);const{cm,ch,cn,s,CW,CH}=b,B=CH
     if(st.ph==='c'){g.fillStyle='rgba(255,255,255,'+Math.max(0,st.life)+')';g.fillRect(0,B*s,CW*s,s)}};
   cpvRaf=requestAnimationFrame(tick)}
 function camPark(){const r=document.querySelector('.camrow');if(r&&r.parentNode!==$('camHold'))$('camHold').appendChild(r)}
+function renderQ3D(box){
+  const Q=TB.q3d,v=Q.v;
+  const ROWS=[['fps','幀率上限',[['60','60'],['30','30']]],['dpr','解析度',[['2','2x'],['1.5','1.5x'],['1','1x']]],['msaa','抗鋸齒',[['4','4x'],['2','2x'],['0','關']]],
+    ['shadow','陰影',[['soft','柔邊'],['normal','一般'],['half','隔幀']]],['bloom','泛光',[['std','標準'],['lite','精簡']]],['auto','自動降畫質',[['orig','原版'],['live','持續偵測'],['off','關']]]];
+  const d=document.createElement('div');d.className='crow q3d';
+  const isP=n=>Object.keys(Q.P[n]).every(k=>String(Q.P[n][k])===String(v[k]));
+  const draw=()=>{
+    d.innerHTML='<div class="cn1">3D 畫質（Boss 戰）</div><div class="q3h">玩久了聲音延遲、卡頓時，可改用「省電」</div>'+
+      '<div class="seg"><button data-p="hi"'+(isP('hi')?' class="on"':'')+'>高畫質（原版）</button><button data-p="low"'+(isP('low')?' class="on"':'')+'>省電</button></div>'+
+      ROWS.map(([k,n,o])=>'<div class="q3r"><span>'+n+'</span><div class="seg">'+o.map(([x,l])=>'<button data-k="'+k+'" data-v="'+x+'"'+(String(v[k])===x?' class="on"':'')+'>'+l+'</button>').join('')+'</div></div>').join('')};
+  d.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.p)Q.preset(b.dataset.p);
+    else{const k=b.dataset.k;let x=b.dataset.v;if(k==='fps'||k==='dpr'||k==='msaa')x=Number(x);Q.set(k,x)}
+    try{SFX.hold()}catch(_){}draw()};
+  draw();box.appendChild(d)}
 function renderCtl(){const box=$('sgrid');camPark();box.innerHTML='';
   {const pv=document.createElement('div');pv.className='cpv';const b=pvBoard();pv.appendChild(b.root);
     pv.insertAdjacentHTML('beforeend','<div class="cph">即時預覽：調整後馬上套用</div>');box.appendChild(pv);cpvRun(b)}
   box.appendChild(document.querySelector('.camrow'));
+  renderQ3D(box);
   CTLN.forEach(([k,n])=>{const d=document.createElement('div');d.className='crow';
     d.innerHTML='<div class="cn1"></div><div class="cbar"><button class="cb">−</button><div class="cp"></div><button class="cb">+</button></div>';
     d.firstChild.textContent=n;const cp=d.querySelector('.cp'),bs=d.querySelectorAll('.cb');
