@@ -2415,6 +2415,7 @@ function apUI(){
       el.classList.toggle('idle',!on);el.classList.toggle('low',on&&potLeft()<60000);
       el.style.setProperty('--p',on?String(1-potLeft()/POT_MS):'0');
       el.querySelector('.apTx').textContent=on?mmss(potLeft()):'點擊飲用 ×'+have}}
+  {const pd=document.querySelector('#bagDet .dd[data-pot]');if(pd&&!$('bag').hidden){const t=(on?'效果中，剩 '+mmss(potLeft())+'。':'')+'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍。可以在這裡直接使用，也可以在暴風高塔戰鬥中點中間的藥水圖示使用。';if(pd.textContent!==t)pd.textContent=t}}
   const ts=$('twPotS');
   if(ts){const ti=$('twPotI');if(ti&&!ti.firstChild)ti.innerHTML=POTSVG;
     ts.textContent=(on?'效果中・剩 '+mmss(potLeft())+'・':'')+'擁有 '+have+' 瓶（暴風高塔攻擊 ×'+POT_MUL+'，10 分鐘）';
@@ -4260,6 +4261,7 @@ $('gClose').onclick=gClose;
 const BAG_IT=[
   {k:'gticket',n:'扭蛋券',d:'到大廳的扭蛋機抽獎，可抽到道具與金幣。魔術方塊每場每滿 500 分得 1 張。',go:'gacha',has:()=>GT|0,ic:()=>GTICKET},
   {k:'gem',n:'寶石',d:'養寵物用：解鎖每隻寵物需要 20 顆。',go:'shop',ic:()=>GEMSVG},
+  {k:'apotion',n:'攻擊藥水',d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍。可以在這裡直接使用，也可以在暴風高塔戰鬥中點中間的藥水圖示使用。',go:'shop',ic:()=>POTSVG},
   {k:'bomb',n:'炸彈',d:'魔術方塊對戰中使用，炸掉自選的 8×2 區域。',go:'shop'},
   {k:'freeze',n:'凍結區域',d:'魔術方塊對戰中使用，凍結最高分對手 3×3 區域 10 秒。',go:'shop'},
   {k:'reroll',n:'重抽方塊',d:'換掉目前還沒放的方塊。',go:'shop'},
@@ -4285,8 +4287,10 @@ function bagRender(){
   const n=bagHave(it);det.className='bdet';
   det.innerHTML='<span class="di">'+bagIc(it)+'</span><div class="dn"></div><div class="dd"></div><button class="btn db" type="button"></button>';
   det.querySelector('.dn').innerHTML='<span></span><b></b>';det.querySelector('.dn span').textContent=it.n;det.querySelector('.dn b').textContent=n?'持有 ×'+n:'未擁有';
-  det.querySelector('.dd').textContent=it.d;
+  const dd=det.querySelector('.dd');dd.textContent=it.d;
   const bt=det.querySelector('.db');bt.textContent=it.go==='gacha'?'前往扭蛋機':'前往商店';
+  if(it.k==='apotion'){dd.dataset.pot='1';dd.textContent=(potOn()?'效果中，剩 '+mmss(potLeft())+'。':'')+it.d;bt.textContent=n?(potOn()?'再喝一瓶（續 10 分鐘）':'使用（10 分鐘 ×2）'):'前往商店';
+    bt.onclick=()=>{if(n){drinkPotion();bagRender()}else{bagClose(true);$('coinbar').click()}};return}
   bt.onclick=()=>{bagClose(true);if(it.go==='gacha')gachaOpen();else $('coinbar').click()}}
 function bagOpen(){if(phase!=='lobby')return;SFX.hold&&SFX.hold();bagSel='';bagRender();$('bag').hidden=false}
 function bagClose(q){if(!q)SFX.hold&&SFX.hold();$('bag').hidden=true}
