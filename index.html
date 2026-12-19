@@ -967,18 +967,18 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 
 #gachaN{position:absolute;right:-2px;top:-2px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;display:none;place-items:center;font-size:13px;color:#fff;background:linear-gradient(#ff6a6a,#d82a2a);box-shadow:0 0 0 2px #fff,0 2px 0 2px #8a1010}
 #gacha{position:fixed;z-index:30}
-.gpanel{width:min(94vw,360px);max-height:96vh;overflow:visible;gap:10px;padding:18px 16px 16px}
+.gpanel{width:min(94vw,360px);max-height:96vh;overflow:visible;gap:8px;padding:14px 16px 14px}
 .gx{position:absolute;right:-8px;top:-10px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0;background:linear-gradient(#8fdcff,#2d8ef0);box-shadow:0 0 0 3px #fff,0 4px 0 3px #1a5fb0}
 .gx:active{transform:translateY(3px)}
 .gttl{margin:0;padding:3px 26px 5px;border-radius:14px;font-size:26px;letter-spacing:4px;color:#fff;background:linear-gradient(#ff9a5c,#e0522a);text-shadow:0 3px 0 #8a2a0a;box-shadow:0 0 0 3px #fff,0 4px 0 3px #b0381a}
-.gtkp{display:flex;align-items:center;gap:7px;height:36px;padding:0 16px 0 10px;border-radius:18px;background:linear-gradient(#fff,#fff1df);box-shadow:0 0 0 3px #ffb27d,0 4px 0 3px #d9743a;color:#7a3410;font-size:16px}
-.gtkp b{font-size:22px;color:#d9531a;min-width:20px;text-align:center}.gti{display:grid;place-items:center}
+.gtkp{position:absolute;top:8px;right:8px;z-index:6;display:flex;align-items:center;gap:5px;height:30px;padding:0 12px 0 8px;border-radius:15px;background:linear-gradient(#fff,#fff1df);box-shadow:0 0 0 2px #ffb27d,0 3px 0 2px #d9743a;color:#7a3410;font-size:16px}
+.gtkp b{font-size:20px;color:#d9531a;min-width:20px;text-align:center}.gti{display:grid;place-items:center}
 #gStage{position:relative;width:260px;height:232px;border-radius:20px;overflow:hidden;background:radial-gradient(circle at 50% 38%,#fffaf0,#ffe0c2 70%);box-shadow:inset 0 0 0 3px #ffd2a8,inset 0 5px 14px rgba(190,100,40,.18)}
 #gStage::before{content:'';position:absolute;inset:-60%;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.55) 0 8deg,rgba(255,255,255,0) 8deg 20deg);animation:gspinbg 40s linear infinite}
 @keyframes gspinbg{to{transform:rotate(360deg)}}
 #gMachine{position:absolute;left:55px;top:12px;width:150px;height:195px}#gMachine svg{display:block}
 #gCapW{position:absolute;inset:0;pointer-events:none}
-#gStage.g3{width:100%;height:340px;background:radial-gradient(circle at 50% 36%,#fffaf0,#ffe3c6 62%,#ffcf9f)}
+#gStage.g3{width:100%;height:280px;background:radial-gradient(circle at 50% 36%,#fffaf0,#ffe3c6 62%,#ffcf9f)}
 #gMachine.g3{left:0;top:0;width:100%;height:100%}
 #gStage.g3 #gCapW{display:none}
 #lobby>#gachaBtn img{transform-origin:50% 90%;animation:gbob 3.2s ease-in-out infinite}#gachaBtn img{display:block;margin:auto;pointer-events:none}
@@ -1334,7 +1334,7 @@ body.ingame #toast.on{transform:translate(-50%,0)}
   <button type="button" class="bselc tower" id="twGo"><b id="twGoT"></b><span id="twGoS"></span></button>
   <button type="button" class="btn ghost" id="towerSelX">取消</button></div></div>
 <div class="ovl" id="bag" hidden><div class="panel bagP"><button class="gx" id="bagX" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">背包</h3><div class="bcoin" id="bagCoin"></div><div class="shelf" id="bagShelf"></div><div class="bdet hid" id="bagDet"></div></div></div>
-<div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gtkp"><span class="gti"></span><span>扭蛋券</span><b id="gTk">0</b></div><div id="gStage"><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll">10 連抽</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
+<div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div id="gStage"><div class="gtkp"><span class="gti"></span><b id="gTk">0</b></div><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll">10 連抽</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
   <button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
   <div id="xpbar" role="button" aria-label="等級資訊"><div class="xpf"><i id="lvF"></i><span id="lvX"></span></div><div class="lvstar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b id="lvN">1</b></div><div id="lvtip"></div></div>
@@ -4094,7 +4094,7 @@ function gachaUI(){const n=$('gachaN');if(n){n.textContent=GT>99?'99+':GT;n.styl
   if($('gInv')&&!$('gInv').firstChild){const L=[['gem','寶石','1%',2],['coin','金幣','59.4%'],['bomb','炸彈','9.9%'],['freeze','凍結區域','9.9%'],['reroll','重抽方塊','9.9%'],['party','派對模式','4.95%',1],['revive','全員復活書','4.95%',1]],
     one=L.map(([k,n,r,rare])=>'<div class="gp'+(rare===2?' leg':rare?' rare':'')+'">'+(k==='coin'?coinSvg():k==='gem'?GEMSVG:ITSVG[k])+'<span class="n">'+n+'</span><span class="r">'+r+'</span></div>').join('');
     $('gInv').innerHTML='<div class="gmq"><div class="gmt">'+one+one+'</div></div>'}   // 獎品展示跑馬燈（內容重複兩份，才能無縫循環）
-  if($('gPull')){$('gPull').disabled=GT<1||gBusy;$('gPull').textContent=GT<1?'沒有扭蛋券':'扭蛋';$('gAll').hidden=false;$('gAll').disabled=GT<10||gBusy;$('gAll').textContent=GT<10?'10 連抽（需 10 張）':'10 連抽'}}
+  if($('gPull')){$('gPull').disabled=GT<1||gBusy;$('gPull').textContent=GT<1?'沒有扭蛋券':'扭蛋';$('gAll').hidden=false;$('gAll').disabled=GT<10||gBusy;$('gAll').textContent='10 連抽'}}
 const gRoll=()=>{let r=Math.random()*100;if(r<1)return'gem';r=(r-1)/.99;return r<10?'bomb':r<20?'freeze':r<30?'reroll':r<35?'party':r<40?'revive':'coin'};   // 1% 寶石（全黑發光扭蛋），其餘機率照舊
 let gFullT=0;
 function gFullOff(){clearTimeout(gFullT);const o=document.getElementById('gFull');if(o){o.id='';o.style.transition='opacity .3s';o.style.opacity='0';o.style.pointerEvents='none';setTimeout(()=>o.remove(),320)}}
