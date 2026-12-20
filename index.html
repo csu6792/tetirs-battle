@@ -4195,11 +4195,12 @@ function giftCard(g){
     SFX.buy();toast(g.ok(),2800);renderShop();const nd=$('sgrid').querySelector('[data-g="'+g.id+'"]');if(nd)reflow(nd,'buy')};
   return d}
 function renderGifts(box){GIFTS().forEach(g=>box.appendChild(giftCard(g)))}
-// 寵物用品：狗骨頭、草（目前只展示，暫不開放購買）
+// 寵物用品：狗骨頭、草、西瓜（目前只展示，暫不開放購買）
 function renderPetItems(box){
   const BONE='<svg viewBox="0 0 64 64" width="56" height="56"><g transform="rotate(-35 32 32)"><rect x="15" y="26" width="34" height="12" rx="5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="13" cy="25" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="13" cy="39" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="51" cy="25" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="51" cy="39" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><rect x="16" y="27.5" width="32" height="9" rx="4" fill="#fff4dc"/></g></svg>';
   const GRASS='<svg viewBox="0 0 64 64" width="56" height="56"><path d="M14 56C12 40 10 28 6 16c8 6 12 16 14 28z" fill="#62c75a" stroke="#2c7a34" stroke-width="3" stroke-linejoin="round"/><path d="M26 56C26 38 24 22 22 6c8 8 12 24 10 50z" fill="#7be06f" stroke="#2c7a34" stroke-width="3" stroke-linejoin="round"/><path d="M40 56C42 40 46 28 54 18c0 14-4 28-8 38z" fill="#62c75a" stroke="#2c7a34" stroke-width="3" stroke-linejoin="round"/><path d="M8 57h48" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/></svg>';
-  [{n:'狗骨頭',ic:BONE,d:'給小白的點心，之後可以拿來餵牠'},{n:'草',ic:GRASS,d:'給兔兔的點心，之後可以拿來餵牠'}].forEach(it=>{
+  const MELON='<svg viewBox="0 0 64 64" width="56" height="56"><path d="M5 20h54a27 27 0 0 1-54 0z" fill="#3fae4a" stroke="#1f6b2c" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h44a22 22 0 0 1-44 0z" fill="#eaf7d0"/><path d="M13 20h38a19 19 0 0 1-38 0z" fill="#ff5a6e"/><g fill="#3a1a22"><ellipse cx="24" cy="28" rx="1.8" ry="2.8" transform="rotate(-15 24 28)"/><ellipse cx="32" cy="34" rx="1.8" ry="2.8"/><ellipse cx="40" cy="28" rx="1.8" ry="2.8" transform="rotate(15 40 28)"/></g></svg>';
+  [{n:'狗骨頭',ic:BONE,d:'給小白的點心，之後可以拿來餵牠'},{n:'草',ic:GRASS,d:'給兔兔的點心，之後可以拿來餵牠'},{n:'西瓜',ic:MELON,d:'給水豚君的點心，之後可以拿來餵牠'}].forEach(it=>{
     const d=document.createElement('div');d.className='sitem itm';
     d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis">即將開放</button>';
     d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d;
@@ -4470,18 +4471,24 @@ const gAt=(ms,f)=>gTm.push(setTimeout(f,ms));
 const GEMSVG='<svg viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="17" ry="2.6" fill="#000" opacity=".2"/><polygon points="22,25 42,25 48,8 16,8" fill="#bff3ff"/><polygon points="6,25 16,8 22,25" fill="#6ad6f8"/><polygon points="58,25 48,8 42,25" fill="#38a8ec"/><polygon points="6,25 22,25 32,58" fill="#2f9be0"/><polygon points="22,25 42,25 32,58" fill="#74dcff"/><polygon points="42,25 58,25 32,58" fill="#1b78cc"/><path d="M32 58L6 25L16 8H48L58 25Z" fill="none" stroke="#0e3a84" stroke-width="4" stroke-linejoin="round"/><path d="M6 25H58M22 25L16 8M42 25L48 8M22 25L32 58L42 25" fill="none" stroke="#0e3a84" stroke-width="2" stroke-linejoin="round" opacity=".5"/><polygon points="20,11 30,11 27,21 22,21" fill="#fff" opacity=".7"/><polygon points="53.0,9.0 54.4,13.6 59.0,15.0 54.4,16.4 53.0,21.0 51.6,16.4 47.0,15.0 51.6,13.6" fill="#fff"/><polygon points="10.0,46.0 11.0,49.0 14.0,50.0 11.0,51.0 10.0,54.0 9.0,51.0 6.0,50.0 9.0,49.0" fill="#fff"/></svg>';
 ITSVG.gem=GEMSVG.replace('<svg ','<svg width="64" height="64" ');
 const PET_DEF=[{k:'dog',n:'小白',sp:'比熊犬',d:'蓬鬆又愛撒嬌的比熊犬，圓圓的大頭像棉花糖。'},{k:'bunny',n:'兔兔',sp:'小白兔',d:'耳朵長長的小白兔，心情好的時候會原地蹦蹦跳。'},{k:'capy',n:'水豚君',sp:'水豚',d:'悠哉又穩重的水豚，天塌下來也不慌，頭上還頂著一顆柚子。',tw:.005}],PET_GEM=20,PET_UP=10000,PET_MAX=30,PET_STEP=.002;
-let PETS={own:{},eq:''};try{const o=JSON.parse(LS(K.pets)||'{}');if(o&&typeof o==='object')PETS={own:o.own||{},eq:o.eq||''};if(PETS.own.cat){PETS.own.bunny=Math.max(PETS.own.bunny|0,PETS.own.cat);delete PETS.own.cat}if(PETS.eq==='cat')PETS.eq='bunny'}catch(e){}
+let PETS={own:{},eq:'',hg:{}};try{const o=JSON.parse(LS(K.pets)||'{}');if(o&&typeof o==='object')PETS={own:o.own||{},eq:o.eq||'',hg:o.hg&&typeof o.hg==='object'?o.hg:{}};if(PETS.own.cat){PETS.own.bunny=Math.max(PETS.own.bunny|0,PETS.own.cat);delete PETS.own.cat}if(PETS.eq==='cat')PETS.eq='bunny'}catch(e){}
 const petSave=()=>SS(K.pets,JSON.stringify(PETS)),petLv=k=>PETS.own[k]|0,pct=v=>(Math.round(v*1000)/10).toFixed(1)+'%';
 function PETB(){const l=PETS.eq?petLv(PETS.eq):0,d=PET_DEF.find(x=>x.k===PETS.eq),tw=d&&d.tw;   // 水豚：只在暴風高塔加成（每級 +0.5%），其他模式與經驗都沒有
   return{k:PETS.eq,l,sc:tw?0:l*PET_STEP,xp:tw?0:l*PET_STEP,tw:tw?l*tw:0}}
 let PSEL='dog';
+// 飢餓度：純顯示，目前不影響任何加成或功能（點心餵食尚未開放）。依真實時間慢慢下降，約 25 小時從滿到空。
+const HG_MAX=100,HG_RATE=4;
+function petHg(k){let h=PETS.hg[k];if(!h){h=PETS.hg[k]={v:HG_MAX,t:Date.now()};petSave()}
+  return Math.max(0,Math.min(HG_MAX,h.v-(Date.now()-h.t)/36e5*HG_RATE))}
+function hgHtml(k){if(!petLv(k))return'';const v=petHg(k),r=Math.round(v),c=v>=60?'#2fbf6e':v>=30?'#ffb020':'#ff5a4a',w=v>=60?'吃得飽飽':v>=30?'有點餓':v>0?'好餓':'肚子空空';
+  return '<div class="pst"><span>飢餓度</span><b>'+w+' '+r+'%</b></div><div style="height:10px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);margin:2px 0 4px"><i style="display:block;height:100%;width:'+r+'%;background:'+c+';border-radius:6px;transition:width .3s"></i></div><p style="font-size:12px;opacity:.75;margin:0 0 4px">飢餓度目前不影響加成，之後可用點心餵食。</p>'}
 function petUI(){
   $('petGem').innerHTML=GEMSVG+'<b>'+(INV.gem|0)+'</b>';$('petCoin').innerHTML=coinSvg()+'<b>'+COIN.n.toLocaleString()+'</b>';
   const tb=$('petTabs');tb.innerHTML='';
   PET_DEF.forEach(p=>{const b=document.createElement('button');b.className=p.k===PSEL?'on':'';b.textContent=p.n+(petLv(p.k)?' Lv.'+petLv(p.k):'');b.onclick=()=>{PSEL=p.k;PET3D.set(p.k);petUI()};tb.appendChild(b)});
   const p=PET_DEF.find(x=>x.k===PSEL),lv=petLv(PSEL),eq=PETS.eq===PSEL,stp=p.tw||PET_STEP,cur=lv*stp,nx=Math.min(PET_MAX,lv+1)*stp;
   const val=(lv?'+'+pct(cur):'未解鎖')+(lv&&lv<PET_MAX?' → +'+pct(nx):'');
-  $('petInfo').innerHTML='<h3>'+p.n+'<small>'+p.sp+(eq?' ・ 出戰中':'')+'</small></h3><p>'+p.d+'</p>'
+  $('petInfo').innerHTML='<h3>'+p.n+'<small>'+p.sp+(eq?' ・ 出戰中':'')+'</small></h3><p>'+p.d+'</p>'+hgHtml(PSEL)
     +(p.tw?'<div class="pst"><span>暴風高塔　分數加成</span><b>'+val+'</b></div>':'<div class="pst"><span>魔術方塊／BOSS 戰　分數加成</span><b>'+val+'</b></div><div class="pst"><span>經驗加成</span><b>'+val+'</b></div>')
     +(lv?'':(p.tw?'<p>解鎖後為 Lv.1：暴風高塔分數 +0.5%，每升 1 級再 +0.5%（最高 Lv.'+PET_MAX+'，+'+pct(PET_MAX*p.tw)+'）。只在暴風高塔生效。</p>':'<p>解鎖後為 Lv.1：分數與經驗各 +0.2%，每升 1 級再 +0.2%（最高 Lv.'+PET_MAX+'）。</p>'));
   const up=$('petUp');up.disabled=lv>=PET_MAX;
@@ -4491,7 +4498,7 @@ $('petBtn').onclick=()=>{if(phase!=='lobby')return;SFX.hold();petUI();show('pets
 $('bPetBack').onclick=()=>{SFX.hold();show('lobby')};
 $('petUp').onclick=()=>{const p=PET_DEF.find(x=>x.k===PSEL),lv=petLv(PSEL);
   if(!lv){if((INV.gem|0)<PET_GEM){SFX.rotFail();toast('寶石不夠，需要 '+PET_GEM+' 顆（到商店「道具」購買）',2200);return}
-    INV.gem-=PET_GEM;invSave();PETS.own[PSEL]=1;if(!PETS.eq)PETS.eq=PSEL;petSave();SFX.buy();toast('解鎖 '+p.n+'！已自動出戰',2000)}
+    INV.gem-=PET_GEM;invSave();PETS.own[PSEL]=1;PETS.hg[PSEL]={v:HG_MAX,t:Date.now()};if(!PETS.eq)PETS.eq=PSEL;petSave();SFX.buy();toast('解鎖 '+p.n+'！已自動出戰',2000)}
   else{if(lv>=PET_MAX)return;if(COIN.n<PET_UP){SFX.rotFail();toast('金幣不足，升級需要 '+PET_UP.toLocaleString()+' 金幣',2000);return}
     addCoins(-PET_UP);PETS.own[PSEL]=lv+1;petSave();SFX.buy();toast(p.n+' 升到 Lv.'+(lv+1)+'！',1800)}
   PET3D.pat();coinUI();petUI()};
