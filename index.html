@@ -866,6 +866,14 @@ body.bossStorm #bHealMode{display:none}
 .bcRw{display:flex;justify-content:center;gap:5px;margin-top:5px}
 .bcChip{display:inline-flex;align-items:center;gap:3px;padding:1px 8px 1px 4px;border-radius:12px;background:rgba(0,0,0,.42);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
 .bcChip svg{width:14px;height:14px}.bcChip b{font-size:12px;font-weight:400}
+.bc.wide{grid-column:1/-1;aspect-ratio:2.05/1}
+.bc.wide .bcBar{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:end;text-align:left;padding:26px 12px 9px}
+.bc.wide .bcName{font-size:20px}
+.bc.wide .bcMeta{justify-content:flex-start}
+.bc.wide .bcRw{grid-column:2;grid-row:1/3;margin:0;align-self:end}
+.bc.octo{--bcE:#5ae8ff;--bcD:#0a4a66;--bcB:#062a40;--bcS:linear-gradient(#042a48,#0c6a88 55%,#1a9a98);--bcG:rgba(150,235,255,.5)}
+.bc.octo .bcBar{background:linear-gradient(transparent,rgba(2,20,40,.85) 55%)}
+.bc.octo .bcFx{background:rgba(255,255,255,.3);border:1px solid rgba(255,255,255,.85);box-shadow:none;width:6px;height:6px;animation:bcRise 3.6s ease-in infinite;top:84%}
 @keyframes bcPulse{50%{transform:scale(1.12);opacity:.75}}
 @keyframes bcRise{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-100px);opacity:0}}
 @keyframes bcSnow{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(12px,150px);opacity:.2}}
@@ -1534,6 +1542,30 @@ html:has(body.bossStorm),body.bossStorm{background:linear-gradient(180deg,#07081
       <span class="bcTag">雪山</span>
       <div class="bcBar"><strong class="bcName">冰霜巨人</strong><div class="bcMeta"><span class="bcDiff"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="bcHp">40,000</span></div><div class="bcRw"><span class="bcChip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#ffd93b" stroke="#a86a00" stroke-width="2"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#e29a00" stroke-width="1.6"/></svg><b>2,500</b></span><span class="bcChip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16v3.2a2 2 0 0 0 0 3.6V15H2v-3.2a2 2 0 0 0 0-3.6z" fill="#ff8fd0" stroke="#a8286e" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 5v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><b>×12</b></span></div></div>
     </button>
+    <button type="button" class="bc octo wide" data-bt="octo" aria-label="深海章魚王">
+      <svg class="bcScene" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<linearGradient id="soA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#042a48"/><stop offset=".55" stop-color="#0c6a88"/><stop offset="1" stop-color="#1a9a98"/></linearGradient>
+<linearGradient id="soR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bff6ff" stop-opacity=".5"/><stop offset="1" stop-color="#bff6ff" stop-opacity="0"/></linearGradient></defs>
+<rect width="400" height="190" fill="url(#soA)"/>
+<g fill="url(#soR)"><path d="M70 0L112 0L176 190L92 190Z"/><path d="M184 0L216 0L264 190L208 190Z"/><path d="M292 0L320 0L376 190L324 190Z"/></g>
+<path d="M0 140Q40 108 80 130T170 118T260 134T340 116T400 130V190H0Z" fill="#0a4a62" opacity=".85"/>
+<g fill="none" stroke="#2faa6a" stroke-width="6" stroke-linecap="round"><path d="M22 160Q8 132 24 108T20 66"/><path d="M36 162Q24 140 38 120T34 92"/><path d="M372 162Q386 134 370 110T376 70"/></g>
+<path d="M0 158Q100 146 200 160T400 154V190H0Z" fill="#c8e0c0"/><path d="M0 172Q120 162 220 174T400 170V190H0Z" fill="#a4c8b4"/>
+<g fill="none" stroke="#ff6f9a" stroke-width="7" stroke-linecap="round"><path d="M70 162V122M70 144L52 116M70 136L90 108M52 116L44 96M52 116L60 94M90 108L84 90M90 108L100 92"/></g>
+<g fill="#ff9ac0"><circle cx="44" cy="95" r="4"/><circle cx="60" cy="93" r="4"/><circle cx="84" cy="89" r="4"/><circle cx="100" cy="91" r="4"/></g>
+<g fill="#a46af0" stroke="#4a2090" stroke-width="2"><rect x="140" y="118" width="15" height="46" rx="7"/><rect x="158" y="102" width="15" height="62" rx="7"/><rect x="176" y="124" width="14" height="40" rx="7"/></g>
+<g fill="#2a0e50"><ellipse cx="147.500" cy="120" rx="5" ry="2.500"/><ellipse cx="165.500" cy="104" rx="5" ry="2.500"/><ellipse cx="183" cy="126" rx="4.500" ry="2.500"/></g>
+<g><circle cx="252" cy="148" r="24" fill="#36dcc0" stroke="#0a6a5a" stroke-width="2.500"/><g fill="none" stroke="#0a8a76" stroke-width="2.500" stroke-linecap="round"><path d="M236 144Q244 134 252 144T268 144"/><path d="M232 154Q244 144 254 154T272 154"/><path d="M240 134Q250 128 262 134"/></g></g>
+<g fill="none" stroke="#ff9a4a" stroke-width="7" stroke-linecap="round"><path d="M332 162V124M332 146L316 120M332 138L350 114M316 120L310 102M316 120L324 100M350 114L346 96M350 114L360 98"/></g>
+<g fill="#ffc08a"><circle cx="310" cy="101" r="4"/><circle cx="324" cy="99" r="4"/><circle cx="346" cy="95" r="4"/><circle cx="360" cy="97" r="4"/></g>
+<g fill="none" stroke="#ff7ad8" stroke-width="3" stroke-linecap="round"><path d="M208 156Q204 138 198 128M212 156Q212 136 214 124M216 156Q220 138 228 130M204 156Q196 144 188 140M220 156Q230 146 238 142"/></g>
+<g fill="#ffb0ea"><circle cx="198" cy="127" r="3"/><circle cx="214" cy="123" r="3"/><circle cx="228" cy="129" r="3"/></g>
+<g><path d="M284 64C284 40 318 40 318 64Z" fill="#ff9ae8" opacity=".78"/><g fill="none" stroke="#ff9ae8" stroke-width="2" stroke-linecap="round" opacity=".7"><path d="M290 64Q286 76 292 86M298 64Q298 80 294 92M306 64Q310 78 304 90M313 64Q316 74 312 84"/></g></g>
+<g><ellipse cx="118" cy="72" rx="13" ry="8" fill="#ff8a2a"/><path d="M105 72L94 64V80Z" fill="#ff8a2a"/><path d="M114 64V80M123 65V79" stroke="#fff" stroke-width="3"/><circle cx="125" cy="70" r="1.800" fill="#12304f"/></g>
+<g fill="none" stroke="#e8fbff" stroke-width="1.500" opacity=".75"><circle cx="40" cy="40" r="5"/><circle cx="52" cy="22" r="3"/><circle cx="238" cy="38" r="4"/><circle cx="352" cy="46" r="6"/><circle cx="368" cy="24" r="3"/><circle cx="170" cy="60" r="3.500"/></g></svg><i class="bcFx f1"></i><i class="bcFx f2"></i><i class="bcFx f3"></i><i class="bcFx f4"></i>
+      <span class="bcTag">深海</span>
+      <div class="bcBar"><strong class="bcName">深海章魚王</strong><div class="bcMeta"><span class="bcDiff"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="bcHp">60,000</span></div><div class="bcRw"><span class="bcChip"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#ffd93b" stroke="#a86a00" stroke-width="2"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#e29a00" stroke-width="1.6"/></svg><b>3,000</b></span><span class="bcChip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 5h16v3.2a2 2 0 0 0 0 3.6V15H2v-3.2a2 2 0 0 0 0-3.6z" fill="#ff8fd0" stroke="#a8286e" stroke-width="1.6" stroke-linejoin="round"/><path d="M13 5v10" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/></svg><b>×15</b></span></div></div>
+    </button>
   </div>
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
 <div class="ovl" id="towerSel" hidden><div class="panel wide bselp"><h3 class="gttl">暴風高塔</h3>
@@ -2181,6 +2213,123 @@ TB.boss3D=window.BOSS3D=(function(){
         a.needsUpdate=true;
         sky.u.uTime.value=t;sky.u.uFlash.value=0;sky.u.uAurora.value=.95+Math.sin(t*.3)*.15;
         L.hemi.intensity=.68+Math.sin(t*.9)*.05;
+      }
+    };
+    return rig;
+  }
+
+  // ================= 深海：章魚王（海底、珊瑚、噴墨） =================
+  function buildOcto(){
+    const sc=new T.Scene();sc.fog=new T.Fog(lin(0x07405a),13,42);
+    const cam=new T.PerspectiveCamera(34,2,.1,160);sc.add(cam);
+    const sky=makeSky(sc,{top:0x020f22,mid:0x0a3c5c,bot:0x138090,glow:0x7fe8ff,dir:[0,.5,-.85],pow:5,stars:0,aurora:0,clouds:0});
+    const K=kit(sc),std=K.std,glow=K.glow,mesh=K.mesh,outline=K.outline,tube=K.tube,spike=K.spike;
+    const rnd=(()=>{let s=71;return (a,b)=>a+(b-a)*((s=(s*16807)%2147483647)/2147483647)})();
+    const L=K.addLights({sky:0x7fe8ff,gnd:0x0a3040,hi:.74,key:0xcff8ff,ki:1.25,kp:[3,10,6],rimC:0xff8ae0,ri:.9,rp:[-5,4,-6]});
+    const lineF=new T.MeshBasicMaterial({color:lin(0x14062a),side:T.BackSide});
+    const darkM=std({color:lin(0x120418),roughness:.55,env:.2});
+    // 海床
+    const sandM=std({color:lin(0xa8c8b4),map:TX.snow,bumpMap:TX.snowB,bumpScale:.05,roughness:.95,metalness:0,env:.3});
+    const ground=mesh(new T.CircleGeometry(40,48),sandM,0,0,0,sc);ground.rotation.x=-Math.PI/2;ground.castShadow=false;
+    for(let i=0;i<12;i++){const a=i/12*6.28+rnd(-.2,.2),r=rnd(7,16);const m=mesh(new T.SphereGeometry(rnd(1.2,2.8),14,10),sandM,Math.sin(a)*r,-.28,Math.cos(a)*r-2,sc);m.scale.y=.28;m.castShadow=false}
+    // 珊瑚
+    const cm=(c,e)=>std({color:lin(c),emissive:lin(e),emissiveIntensity:.55,roughness:.7,metalness:0,env:.5});
+    const COR=[cm(0xff6f9a,0x5a1030),cm(0xff9a4a,0x5a2a08),cm(0xa46af0,0x2a1060),cm(0x36dcc0,0x084a40)];
+    const rockM=std({color:lin(0x6a8a94),map:TX.rock,bumpMap:TX.rockB,bumpScale:.07,roughness:.95,env:.2});
+    const grp=(x,z,s)=>{const g=new T.Group();g.position.set(x,0,z);g.scale.setScalar(s);sc.add(g);return g};
+    function branch(x,z,s,mat){const g=grp(x,z,s),n=4+Math.floor(rnd(0,3));
+      for(let i=0;i<n;i++){const a=i/n*6.28+rnd(-.3,.3),le=rnd(.35,.8),h=rnd(1.2,2.1),c=Math.cos(a),n2=Math.sin(a);
+        tube([[0,0,0],[c*le*.5,h*.5,n2*le*.5],[c*le,h,n2*le]],[.22,.15,.07],mat,g,{N:8,S:6,line:false});
+        const a2=a+rnd(.5,1.2),c2=Math.cos(a2),s2=Math.sin(a2);
+        tube([[c*le*.5,h*.5,n2*le*.5],[c2*le*1.1,h*.8,s2*le*1.1],[c2*le*1.4,h*1.1,s2*le*1.4]],[.13,.09,.05],mat,g,{N:6,S:5,line:false})}}
+    function pipes(x,z,s,mat){const g=grp(x,z,s);
+      for(let i=0;i<5;i++){const h=rnd(.8,2.0),r=rnd(.2,.32),px=rnd(-.55,.55),pz=rnd(-.45,.45);
+        const m=mesh(new T.CylinderGeometry(r,r*1.25,h,10),mat,px,h/2,pz,g);m.rotation.z=rnd(-.12,.12);
+        const tp=mesh(new T.CircleGeometry(r*.8,10),darkM,px,h+.01,pz,g);tp.rotation.x=-Math.PI/2;tp.castShadow=false}}
+    function brain(x,z,s,mat){const m=mesh(new T.IcosahedronGeometry(1,2),mat,x,.45*s,z,sc);m.scale.set(s,s*.68,s)}
+    function anem(x,z,s){const g=grp(x,z,s),m=cm(0xff7ad8,0x6a1050);mesh(new T.SphereGeometry(.5,12,8),rockM,0,.2,0,g);
+      for(let i=0;i<11;i++){const a=i/11*6.28,c=Math.cos(a),n2=Math.sin(a);tube([[c*.2,.3,n2*.2],[c*.7,1.0,n2*.7],[c*1.0,1.6+rnd(-.2,.3),n2*1.0]],[.1,.08,.04],m,g,{N:6,S:5,line:false})}}
+    const place=[[-6.4,-3,'b',0,1],[6.6,-3.6,'p',2,1.1],[-9.5,1,'p',1,1],[10,0,'b',3,1.1],[-4.8,-7,'b',1,1.2],[5.2,-7.6,'r',2,1.2],[-12.5,-4,'b',0,1.3],[12.5,-3,'p',2,1.2],[-7.2,5.2,'a',0,.8],[7.6,5.4,'b',3,.75],[0,-10.5,'b',2,1.4],[-8.5,-9.5,'p',3,1.2],[8.8,-9.8,'b',1,1.3],[-11,5.5,'p',1,.9],[11.4,5.6,'r',0,.9],[-2.8,-12,'a',1,1.2],[3.4,-12.5,'r',3,1.1]];
+    place.forEach(([x,z,k,c,s])=>{const mat=COR[c];if(k==='b')branch(x,z,s,mat);else if(k==='p')pipes(x,z,s,mat);else if(k==='r')brain(x,z,s,mat);else anem(x,z,s)});
+    [[-5.5,2.5,1.1],[5.8,3,.9],[-10,-1,1.6],[10.5,-1.5,1.5],[-13,-8,1.8],[13,-9,1.7]].forEach(([x,z,s])=>{const m=mesh(new T.DodecahedronGeometry(s,0),rockM,x,s*.4,z,sc);m.scale.set(1.2,.75,1);m.rotation.y=x})
+    // 海草
+    const kelpM=std({color:lin(0x2faa6a),emissive:lin(0x0a3a20),emissiveIntensity:.5,roughness:.7,env:.4});
+    const kelps=[];for(let i=0;i<12;i++){const a=i/12*6.28+rnd(-.2,.2),r=rnd(8,15),x=Math.sin(a)*r,z=Math.cos(a)*r-3;if(z>0&&Math.abs(x)<6)continue;
+      const g=grp(x,z,1),h=rnd(3,6.5);tube([[0,0,0],[.3,h*.35,.1],[-.25,h*.7,-.1],[.2,h,.05]],[.15,.12,.09,.03],kelpM,g,{N:12,S:5,line:false});kelps.push({g,ph:rnd(0,6.28)})}
+    // 光環與水面光束
+    const ringMat=glow(0xff7ad8,1.0,{transparent:true,opacity:.32,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+    const r1=mesh(new T.RingGeometry(3.6,3.74,56),ringMat,0,.06,.2,sc);r1.rotation.x=-Math.PI/2;r1.castShadow=false;r1.receiveShadow=false;
+    const r2=mesh(new T.RingGeometry(2.2,2.28,44),ringMat,0,.06,.2,sc);r2.rotation.x=-Math.PI/2;r2.castShadow=false;r2.receiveShadow=false;
+    const rayM=glow(0xa8f0ff,1,{transparent:true,opacity:.07,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide});
+    const rays=[];for(let i=0;i<6;i++){const m=mesh(new T.PlaneGeometry(rnd(1.2,2.6),24),rayM.clone(),rnd(-10,10),9,rnd(-10,-2),sc);m.rotation.z=rnd(-.35,-.1);m.rotation.y=rnd(-.3,.3);m.castShadow=false;m.receiveShadow=false;rays.push(m)}
+    // 氣泡
+    const NB=170,bPos=new Float32Array(NB*3),bBase=[];for(let i=0;i<NB;i++){const b=[rnd(-12,12),rnd(0,13),rnd(-8,7),rnd(.5,1.4),rnd(0,6.28)];bBase.push(b);bPos.set(b.slice(0,3),i*3)}
+    const bGeo=new T.BufferGeometry();bGeo.setAttribute('position',new T.BufferAttribute(bPos,3));
+    sc.add(new T.Points(bGeo,ptsMat(0xcff6ff,.17,{opacity:.85,blending:T.NormalBlending})));
+
+    // ----- BOSS 本體 -----
+    const boss=new T.Group();sc.add(boss);const body=new T.Group();boss.add(body);
+    const skin=std({color:lin(0xa24ac0),bumpMap:TX.snowB,bumpScale:.04,roughness:.42,metalness:.05,env:.85});
+    const skinD=std({color:lin(0x6a2a98),bumpMap:TX.snowB,bumpScale:.04,roughness:.5,metalness:.05,env:.7});
+    const skinL=std({color:lin(0xf08ac8),bumpMap:TX.snowB,bumpScale:.03,roughness:.4,metalness:.05,env:.8});
+    const gold=std({color:lin(0xf0c060),roughness:.28,metalness:.85,env:1.3});
+    // 頭（外套膜）與臉
+    const mantle=outline(mesh(new T.SphereGeometry(1.5,30,22),skin,0,4.75,-.15,body),.07,lineF);mantle.scale.set(1.05,1.3,1.1);
+    const face=outline(mesh(new T.SphereGeometry(1.2,26,18),skin,0,3.35,.4,body),.06,lineF);face.scale.set(1.25,.9,1.05);
+    // 發光斑點
+    const spotC=lin(0x6fe8ff),spotMat=glow(0x6fe8ff,1.8);
+    for(let i=0;i<18;i++){const th=rnd(-1.25,1.25),ph=rnd(.5,1.3),rx=1.575,ry=1.95,rz=1.65;
+      const m=mesh(new T.SphereGeometry(rnd(.09,.17),8,6),spotMat,rx*Math.sin(ph)*Math.sin(th)*1.01,4.75+ry*Math.cos(ph)*1.01,-.15+rz*Math.sin(ph)*Math.cos(th)*1.01,body);m.castShadow=false}
+    // 眼睛（橫瞳孔）
+    const eyeMat=glow(0xffd84a,1.6);
+    [-1,1].forEach(sd=>{
+      const so=mesh(new T.SphereGeometry(.52,16,12),skinD,sd*.82,3.72,1.28,body);so.scale.set(1,1,.7);
+      const ir=mesh(new T.SphereGeometry(.38,16,12),eyeMat,sd*.82,3.72,1.56,body);ir.scale.set(1,1,.55);ir.castShadow=false;
+      const pu=mesh(new T.BoxGeometry(.5,.11,.06),darkM,sd*.82,3.72,1.8,body);pu.castShadow=false;
+      const br=outline(mesh(new T.BoxGeometry(.92,.2,.34),skinD,sd*.8,4.12,1.5,body),.03,lineF);br.rotation.z=sd*.42;br.rotation.y=-sd*.12;
+    });
+    // 嘴喙
+    const beak=mesh(new T.ConeGeometry(.2,.55,6),darkM,0,2.6,1.55,body);beak.rotation.x=Math.PI*.62;
+    // 金冠
+    const crown=new T.Group();crown.position.set(0,6.5,.25);crown.rotation.x=.14;crown.scale.setScalar(1.12);body.add(crown);
+    mesh(new T.CylinderGeometry(.78,.88,.34,18),gold,0,.17,0,crown);
+    for(let i=0;i<7;i++){const a=i/7*6.28,m=mesh(new T.ConeGeometry(.17,.62,6),gold,Math.cos(a)*.78,.62,Math.sin(a)*.78,crown);m.castShadow=false}
+    const gemMat=glow(0xff3a8a,2.2),gem=mesh(new T.SphereGeometry(.17,12,10),gemMat,0,.2,.88,crown);gem.castShadow=false;gem.scale.set(1,1,.7);
+    const coreLight=new T.PointLight(lin(0xff5aa0),1.5,8);coreLight.position.set(0,.4,1.3);crown.add(coreLight);
+    // 八條觸手：兩條前臂（左右，可揮擊）＋六條，吸盤沿身排列
+    const tents=[],arms=[],rsT=[.52,.44,.34,.24,.14,.05];
+    const rAt=u=>{const n=rsT.length-1,i=Math.min(n-1,Math.floor(u*n));return rsT[i]+(rsT[i+1]-rsT[i])*(u*n-i)};
+    for(let i=0;i<8;i++){
+      const a=(i/8)*6.2832+.3927,ca=Math.cos(a),sa=Math.sin(a),arm=(i===0||i===3),L2=arm?1.2:1,sw=(i%2?1:-1)*rnd(.5,1.0);
+      const g=new T.Group();g.position.set(ca*1.05,2.75,sa*.8+.1);body.add(g);
+      const q=[-sa,ca],P=(o,w,y)=>[ca*o*L2+q[0]*sw*w,y,sa*o*L2+q[1]*sw*w];
+      const pp=[[0,0,0],P(.9,0,-.45),P(1.7,.3,-1.5),P(2.5,.8,-2.35),P(3.2,1.3,-2.6),P(3.9,1.9,-2.3)];
+      tube(pp,rsT,skin,g,{N:20,S:8,lw:.05,lm:lineF});
+      const cv=new T.CatmullRomCurve3(pp.map(v=>V3(v[0],v[1],v[2])));
+      for(let k=0;k<9;k++){const u=.2+k*.08,c=cv.getPointAt(u),r=rAt(u);const sp=mesh(new T.SphereGeometry(r*.36,8,6),skinL,c.x,c.y+r*.3,c.z+r*.82,g);sp.castShadow=false}
+      const o={g,arm,i};tents.push(o);
+      if(arm)arms.push({g,s:ca>0?1:-1});
+    }
+    const flash=[{m:skin,b:[0,0,0]},{m:skinD,b:[0,0,0]},{m:skinL,b:[0,0,0]}];
+    // 噴墨：墨團朝畫面前方噴出、擴散後淡去
+    const inks=[];for(let i=0;i<12;i++){const sp=new T.Mesh(new T.IcosahedronGeometry(1,2),new T.MeshBasicMaterial({color:lin(0x1c0a3c),transparent:true,opacity:0,depthWrite:false,fog:false}));sp.visible=false;sp.renderOrder=5;sc.add(sp);inks.push({s:sp,vx:rnd(-1.5,1.5),vy:rnd(-.6,1.1),vz:rnd(4,8.5),dl:i*.035})}
+    const rig={scene:sc,cam,sky,boss,body,crown,arms,coreMat:gemMat,coreLight,eyeMat,pulse:gem,pulseBase:[1,1,.7],
+      eyeN:lin(0xffd84a),eyeR:lin(0xff3a2a),coreN:lin(0xff3a8a),coreR:lin(0xff2a1a),flash,
+      animate(t,st){
+        motion(t,st,{boss,body,crown,arms});
+        setGlow(rig,st,t,2.2,1.9,5,.5);doFlash(rig,st);
+        spotMat.color.copy(spotC).multiplyScalar(1.3+Math.sin(t*2.4*st.rs)*.5+st.flash*2);
+        tents.forEach((o,i)=>{o.g.rotation.y=Math.sin(t*1.2*st.rs+i*.9)*.08;if(!o.arm)o.g.rotation.x=Math.sin(t*1.5*st.rs+i*1.3)*.04});
+        ringMat.opacity=.3+Math.sin(t*2*st.rs)*.1+(st.rage?.2:0);r1.rotation.set(-Math.PI/2,0,-t*.2);r2.rotation.set(-Math.PI/2,0,t*.35);
+        kelps.forEach(({g,ph})=>{g.rotation.z=Math.sin(t*.9+ph)*.12;g.rotation.x=Math.sin(t*.7+ph)*.08});
+        rays.forEach((m,i)=>{m.material.opacity=.05+Math.sin(t*.6+i*1.7)*.03});
+        const a=bGeo.attributes.position;for(let i=0;i<NB;i++){const b=bBase[i],y=((b[1]+t*b[3])%13+13)%13;a.setXYZ(i,b[0]+Math.sin(t*.8+b[4])*.5,y,b[2])}a.needsUpdate=true;
+        for(const k of inks){const q=(st.a-k.dl)/1.15;if(q<=0||q>=1){k.s.visible=false;continue}
+          const e=1-Math.pow(1-q,2);k.s.visible=true;
+          k.s.position.set(boss.position.x+k.vx*e*1.6,3.1+k.vy*e,boss.position.z+1.8+k.vz*e*.9);
+          k.s.scale.set((.5+e*1.5)*(1+(k.vx>0?.2:0)),(.5+e*1.3),(.5+e*1.5));k.s.material.opacity=.85*Math.pow(1-q,.8)}
+        sky.u.uTime.value=t;sky.u.uFlash.value=0;
+        L.hemi.intensity=.74+Math.sin(t*.8)*.05;
       }
     };
     return rig;
