@@ -692,6 +692,8 @@ body.ingame #sbar{display:none!important}
 .mc .men,.mc .mp{opacity:var(--gl,1)}
 .mc .tag{position:absolute;z-index:4;right:0;top:0;padding:3px 10px 4px 12px;border-radius:0 14px 0 12px;font-size:14px;letter-spacing:1px;color:#fff;background:linear-gradient(#ff7a4d,#e0361f);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),-1px 2px 0 rgba(0,0,0,.25);text-shadow:0 1px 0 #7a1608;opacity:var(--gl,1)}
 .mc .tag[hidden]{display:none}
+.mc .bst{position:absolute;z-index:4;left:8px;bottom:6px;font-size:12px;letter-spacing:.5px;color:#fff;-webkit-text-stroke:2.5px #0a5a62;paint-order:stroke fill;opacity:var(--gl,1)}
+.mc .bst[hidden]{display:none}
 #shop .seg{overflow:hidden;touch-action:auto}#shop .seg button{flex:1 1 0;min-width:0;font-size:12.5px;padding:8px 1px;white-space:nowrap}
 #segItem .soon{opacity:.55}
 #cbItems{flex:none;display:flex;gap:10px;justify-content:center;padding:6px 8px 0}#cbItems[hidden]{display:none}.cbi{border:0;border-radius:12px;padding:7px 16px;font:inherit;font-size:14px;color:#fff;background:linear-gradient(#ff8a3a,#d9531a);box-shadow:0 3px 0 #8a3208,inset 0 0 0 2px rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(0,0,0,.35)}.cbi.fz{background:linear-gradient(#5cc8ff,#2a86d8);box-shadow:0 3px 0 #145a99,inset 0 0 0 2px rgba(255,255,255,.35)}.cbi.rv{background:linear-gradient(#7dff9a,#1a9a48);box-shadow:0 3px 0 #0a5a28,inset 0 0 0 2px rgba(255,255,255,.35)}.cbi:disabled{filter:grayscale(.85);opacity:.55;box-shadow:none}.cbi.on{outline:3px solid #fff}
@@ -3064,7 +3066,7 @@ const allIds=()=>[me.id,...Object.keys(players)].sort((a,b)=>jtOf(a)-jtOf(b)||(a
 const hostId=()=>allIds()[0];
 const lvOf=id=>id===me.id?myLv():(players[id]&&players[id].lv)||(OP[id]&&OP[id].lv)||1;
 const nameOf=id=>id===me.id?me.name:(players[id]&&players[id].name)||(OP[id]&&OP[id].name)||'?';
-function show(id){if(id==='lobby'||id==='wait'){try{audioReset()}catch(e){}}if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop','pets'].forEach(s=>$(s).classList.toggle('on',s===id));if(id!=='pets'&&window.PET3D)PET3D.stop();document.body.classList.toggle('ingame',id==='game');if(id==='game')wakeLoop();sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'||id==='pets'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id);try{lpSync(id)}catch(e){}}
+function show(id){if(id==='lobby'){try{deckFill();$('mDesc').textContent=modeDesc(pickMode())}catch(e){}}if(id==='lobby'||id==='wait'){try{audioReset()}catch(e){}}if(id!=='game'&&UPD.pending){UPD.pending=false;setTimeout(applyUpdate,300)}['lobby','wait','game','shop','pets'].forEach(s=>$(s).classList.toggle('on',s===id));if(id!=='pets'&&window.PET3D)PET3D.stop();document.body.classList.toggle('ingame',id==='game');if(id==='game')wakeLoop();sfxSync();document.body.dataset.scr=id;if(id==='lobby'||id==='shop'||id==='pets'){coinUI();lvUI()}$('xpbar').classList.remove('tip');if(id!=='game')document.body.classList.remove('mko');bgmSync(id);try{lpSync(id)}catch(e){}}
 const lmsg=t=>{$('lmsg').textContent=t};
 function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代碼要是 4 位數字');
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS(K.name,me.name);SS(K.url,url);
@@ -3986,10 +3988,12 @@ $('room').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D
 // ===== 大廳模式卡：點左右卡片、左右滑動或鍵盤 ← → 切換 =====
 const mbg=o=>'linear-gradient('+o.c[0]+','+o.c[1]+')';
 // 模式資訊（點、說明、第二步的表單）
+const soloBest=()=>+LS(K.cbsolo)||0;
+const modeDesc=m=>m.k==='cubes'?m.d+'　目前最高紀錄：'+soloBest().toLocaleString()+' 分':m.d;
 function renderModes(){const m=pickMode();
-  $('mDots').innerHTML=MODES.map((_,i)=>'<i'+(i===LMI?' class="on"':'')+'></i>').join('');$('mDesc').textContent=m.d;
+  $('mDots').innerHTML=MODES.map((_,i)=>'<i'+(i===LMI?' class="on"':'')+'></i>').join('');$('mDesc').textContent=modeDesc(m);
   const solo=SOLOK(m.k);$('fRoom').hidden=solo;$('bRand').hidden=solo;$('bJoin').innerHTML=svg(solo?'play':'check')+(solo?'開始挑戰':'加入房間');lmsg('');
-  {const h=$('lMode');h.style.setProperty('--mc',mbg(m));h.firstChild.textContent=MN[m.k];h.lastChild.textContent=m.en+' · '+m.p}
+  {const h=$('lMode');h.style.setProperty('--mc',mbg(m));h.firstChild.textContent=MN[m.k];h.lastChild.textContent=m.en+' · '+m.p+(m.k==='cubes'?' · 最高紀錄 '+soloBest().toLocaleString():'')}
   deckFill()}
 // ===== 模式卡輪換 =====
 // 5 張卡分別放在「離中心 -2、-1、0、+1、+2 格」；off＝整體偏移（拖曳時為小數），p＝卡片實際所在格
@@ -4003,10 +4007,10 @@ function deckPos(off,anim){DK.off=off;
     el.classList.toggle('cur',Math.abs(p)<.5)})}
 function deckFill(){const n=MODES.length;DK.el.forEach(el=>{const m=MODES[((LMI+el._r)%n+n)%n];
   el.style.setProperty('--bg',mbg(m));el.querySelector('.men').textContent=m.en;el.querySelector('.l1').textContent=m.t[0];
-  el.querySelector('.l2').textContent=m.t[1];el.querySelector('.mp').textContent=m.p;{const tg=el.querySelector('.tag');tg.textContent=m.tag||'';tg.hidden=!m.tag}el.setAttribute('aria-label',MN[m.k])})}
+  el.querySelector('.l2').textContent=m.t[1];el.querySelector('.mp').textContent=m.p;{const bs=el.querySelector('.bst');bs.textContent=m.k==='cubes'?'BEST '+soloBest().toLocaleString():'';bs.hidden=m.k!=='cubes'}{const tg=el.querySelector('.tag');tg.textContent=m.tag||'';tg.hidden=!m.tag}el.setAttribute('aria-label',MN[m.k])})}
 function deckBuild(){const dk=$('deck');dk.innerHTML='';DK.el=[];
   for(let r=-2;r<=2;r++){const el=document.createElement('button');el.className='mc';el._r=r;
-    el.innerHTML='<div class="burst"></div><div class="men"></div><div class="logo"><span class="l1"></span><span class="l2"></span></div><div class="mp"></div><div class="tag" hidden></div>';
+    el.innerHTML='<div class="burst"></div><div class="men"></div><div class="logo"><span class="l1"></span><span class="l2"></span></div><div class="mp"></div><div class="tag" hidden></div><div class="bst" hidden></div>';
     el.onclick=()=>{if(performance.now()-swT<300||DK.busy)return;const p=Math.round(el._r+DK.off);if(p===0){SFX.hold();lobStep(2)}else stepMode(p>0?1:-1)};
     dk.appendChild(el);DK.el.push(el)}
   deckFill();deckPos(0,false)}
@@ -4014,7 +4018,7 @@ function deckBuild(){const dk=$('deck');dk.innerHTML='';DK.el=[];
 function deckDone(){if(!DK.busy)return;clearTimeout(DK.tm);const d=DK.busy;DK.busy=0;
   LMI=(LMI+d+MODES.length)%MODES.length;SS(K.mode,MODES[LMI].k);renderModes();deckPos(0,false)}
 function stepMode(d){if(DK.busy)deckDone();DK.busy=d;deckPos(-d,true);SFX.hold();
-  {const m=MODES[(LMI+d+MODES.length)%MODES.length];$('mDesc').textContent=m.d;$('mDots').innerHTML=MODES.map((x)=>'<i'+(x===m?' class="on"':'')+'></i>').join('')}
+  {const m=MODES[(LMI+d+MODES.length)%MODES.length];$('mDesc').textContent=modeDesc(m);$('mDots').innerHTML=MODES.map((x)=>'<i'+(x===m?' class="on"':'')+'></i>').join('')}
   DK.tm=setTimeout(deckDone,420)}
 function lobStep(n){if(n===1&&bossPick){bossPick=false;renderModes()}$('lobby').classList.toggle('st2',n===2);lmsg('');$('lobby').scrollTop=0}
 let swT=0;
