@@ -314,6 +314,26 @@ body.ingame #fall{display:none}
 .sitem .pv.dcp{overflow:hidden;background:#fff0e0;padding-top:34px}
 .sitem .pv.dcp .pav{width:44px;height:44px;font-size:22px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){#fall{display:none}}
+.sitem.gift{position:relative;padding:12px 12px 14px;gap:8px;background:linear-gradient(#fff7ec,#ffe3d6);box-shadow:0 0 0 3px #ff9aa6,0 5px 0 rgba(190,50,70,.28);overflow:hidden}
+.sitem.gift::before{content:"";position:absolute;inset:-40% -20% auto -20%;height:90%;background:repeating-conic-gradient(from 0deg at 50% 100%,rgba(255,200,120,.28) 0 8deg,rgba(255,200,120,0) 8deg 20deg);pointer-events:none}
+.sitem.gift>*{position:relative}
+.sitem.gift .gtag{position:absolute;top:10px;left:10px;padding:2px 10px 3px;border-radius:9px;background:linear-gradient(#ff7a4d,#e0361f);color:#fff;font-size:12px;letter-spacing:1px;box-shadow:0 2px 0 #7a1608;text-shadow:0 1px 0 #7a1608;z-index:3}
+.sitem.gift .gpv{width:min(100%,235px);aspect-ratio:250/212;margin:10px auto 0}
+.sitem.gift .nm{font-size:24px;color:#a3162c;-webkit-text-stroke:0;text-shadow:0 2px 0 #fff}
+.sitem.gift .gcont{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;padding:6px 14px;border-radius:999px;background:#fff;box-shadow:0 0 0 2px #ffcf3a,0 3px 0 #d9a000}
+.sitem.gift .gcont b{font-size:18px;font-weight:400;color:#b35f00}
+.sitem.gift .gcont small{flex-basis:100%;text-align:center;font-size:11px;color:#8a6a4a;margin-top:-2px}
+.sitem.gift .gti2 svg{width:30px;height:21px;display:block}
+.sitem.gift .glim{display:flex;gap:10px;align-items:center;justify-content:center;font-size:13px;color:#7a3410}
+.sitem.gift .glim span{padding:2px 9px;border-radius:8px;background:#ff3f8e;color:#fff;box-shadow:0 2px 0 #a3125a}
+.sitem.gift .glim b{font-weight:400}
+.sitem.gift .grst{font-size:11px;color:#9a6a50}
+.sitem.gift .bb{width:min(100%,260px);font-size:22px;padding:9px 12px}
+.sitem.gift .bb.arm{background:linear-gradient(#ff7a4d,#e0361f);box-shadow:0 4px 0 #8a1608,inset 0 2px 0 rgba(255,255,255,.45);font-size:18px}
+.gbx .gbt{animation:gbf 2.6s ease-in-out infinite}
+@keyframes gbf{50%{transform:translateY(-4px)}}
+.gbx .gbs{animation:gbs 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes gbs{0%,100%{opacity:.25;transform:scale(.6)}50%{opacity:1;transform:scale(1.15)}}
 .sitem .tag{position:absolute;top:5px;left:5px;z-index:2;padding:1px 7px;border-radius:7px;background:#ff3f8e;color:#fff;font-size:11px;box-shadow:0 2px 0 #a3125a}
 #lobby *,#wait *,#shop *{-webkit-text-stroke:0}
 #lobby::after,#wait::after,#shop::after{content:"";position:fixed;left:0;right:0;bottom:0;height:90px;pointer-events:none;background:linear-gradient(rgba(255,255,255,0),var(--lft));z-index:-1}
@@ -1340,6 +1360,155 @@ html:has(body.bossStorm),body.bossStorm{background:linear-gradient(180deg,#07081
 #towerBtn .twRain{animation:twR .8s linear infinite}
 @media (prefers-reduced-motion:reduce){#towerBtn .twBolt,#towerBtn .twGlow,#towerBtn .twFl,#towerBtn .twRain{animation:none}#towerBtn .twBolt{opacity:1}}
 </style>
+<style id="shopv2">
+/* ===================================================================
+   商店 v2：線上遊戲風格（紫藍金邊外框＋深色展示板＋奶油色商品卡）
+   所有規則都用 #shop 開頭，避免影響大廳／等待室
+   =================================================================== */
+#shop{--gold1:#ffe27a;--gold2:#ffb21e;--gold3:#f58a00;--vio1:#5a4ee0;--vio2:#3a2fa8;--vio3:#241a78}
+#shop>.shopwrap{position:relative;flex:1 1 0;min-height:470px;width:min(96vw,440px);margin:24px 0 0!important;display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  padding:0 10px 12px;border-radius:26px;color:#5a2a0c;
+  background:radial-gradient(120% 55% at 50% 0,rgba(150,135,255,.65) 0,rgba(150,135,255,0) 62%),linear-gradient(#4b40c6,#2e2494 58%,#231a76);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.22),0 0 0 3px #ffe08a,0 0 0 6px #b86a14,0 9px 0 6px #6b3608,0 22px 32px rgba(15,6,70,.5)}
+#shop>.shopwrap::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 14px,rgba(255,255,255,0) 14px 28px)}
+#shop .shopwrap>*{position:relative;flex:none}
+
+/* 標題緞帶 */
+#shop .shribbon{align-self:center;display:flex;align-items:baseline;gap:10px;margin:-22px 0 2px;padding:7px 40px 10px;isolation:isolate;border-radius:14px;line-height:1.1;
+  color:#fff;font-size:25px;letter-spacing:3px;-webkit-text-stroke:3px #8a3a08;paint-order:stroke fill;text-shadow:0 3px 0 #8a3a08;
+  background:linear-gradient(#ffe27a 0,#ffb21e 50%,#f58a00 54%,#ff9f10 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.65),inset 0 -4px 0 rgba(150,60,0,.22),0 5px 0 #9a4a06,0 12px 14px rgba(40,10,0,.35)}
+#shop .shribbon span{font-size:22px;letter-spacing:2px}
+#shop .shribbon::before,#shop .shribbon::after{content:"";position:absolute;z-index:-1;top:9px;width:34px;height:100%;background:linear-gradient(#e8800c,#a94f06);box-shadow:0 5px 0 #6e3004}
+#shop .shribbon::before{left:-22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,26% 50%)}
+#shop .shribbon::after{right:-22px;clip-path:polygon(0 0,100% 0,74% 50%,100% 100%,0 100%)}
+#shop .shribbon i{position:absolute;top:-6px;width:14px;height:14px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:shSpk 1.8s ease-in-out infinite}
+#shop .shribbon i:first-child{left:14px}#shop .shribbon i:nth-child(2){right:18px;top:auto;bottom:-3px;width:10px;height:10px;animation-delay:.7s}
+@keyframes shSpk{0%,100%{opacity:.2;transform:scale(.5) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(45deg)}}
+
+/* 分頁：2 字標籤＋圖示，7 個剛好排滿；螢幕太窄時可左右滑 */
+#shop .shtabs{display:flex;gap:4px;padding:4px 2px 7px;overflow-x:auto;overflow-y:hidden;position:relative;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain}
+#shop .shtabs::-webkit-scrollbar{display:none}
+#shop .shtabs button{flex:1 1 0;min-width:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 2px 6px;border-radius:14px;
+  font-size:12.5px;line-height:1.1;letter-spacing:0;white-space:nowrap;color:#d9d3ff;text-shadow:0 1px 0 rgba(0,0,0,.35);
+  background:linear-gradient(#4f44c9,#352a93);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 4px 0 #170f58;
+  transition:transform .14s cubic-bezier(.2,1.5,.4,1),box-shadow .14s,filter .14s}
+#shop .shtabs button svg{width:26px;height:26px;display:block;flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.28))}
+#shop .shtabs button:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.16),0 1px 0 #170f58}
+#shop .shtabs button.on{color:#5a2a00;text-shadow:0 1px 0 rgba(255,255,255,.6);transform:translateY(-2px);
+  background:linear-gradient(#fff3a8 0,#ffc928 50%,#ffa30c 54%,#ffb21e 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.75),0 4px 0 #a85600,0 0 16px rgba(255,205,60,.75)}
+
+/* 展示板：吃掉剩餘高度，內容在這裡捲動，按鈕不會被切掉 */
+#shop .shboard{flex:1 1 0;min-height:0;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;
+  background:radial-gradient(90% 40% at 50% 0,rgba(140,120,255,.5),rgba(140,120,255,0) 70%),repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 12px,rgba(255,255,255,0) 12px 24px),linear-gradient(#2a2186,#1a1359);
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.35),inset 0 0 0 4px rgba(255,255,255,.1),inset 0 8px 16px rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.18)}
+#shop .shboard::before,#shop .shboard::after{content:"";position:absolute;left:0;right:0;height:14px;z-index:3;pointer-events:none}
+#shop .shboard::before{top:0;background:linear-gradient(rgba(16,10,70,.85),rgba(16,10,70,0))}
+#shop .shboard::after{bottom:0;background:linear-gradient(rgba(16,10,70,0),rgba(16,10,70,.85))}
+#shop .shboard.lite{background:linear-gradient(#fff8ee,#ffe9d0)}
+#shop .shboard.lite::before{background:linear-gradient(rgba(255,214,170,.9),rgba(255,214,170,0))}
+#shop .shboard.lite::after{background:linear-gradient(rgba(255,214,170,0),rgba(255,214,170,.9))}
+#shop .sgrid{flex:1 1 0;min-height:0;max-height:none;width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;align-content:start;align-items:stretch;
+  padding:16px 12px 22px;overflow-x:hidden;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#ffc21f rgba(0,0,0,.25)}
+#shop .sgrid::-webkit-scrollbar{width:7px}#shop .sgrid::-webkit-scrollbar-thumb{background:#ffc21f;border-radius:4px}#shop .sgrid::-webkit-scrollbar-track{background:rgba(0,0,0,.25);border-radius:4px}
+#shop .sgrid.enter>*{animation:shIn .4s cubic-bezier(.2,1.2,.4,1) both}
+#shop .sgrid.enter>*:nth-child(2){animation-delay:.05s}#shop .sgrid.enter>*:nth-child(3){animation-delay:.1s}#shop .sgrid.enter>*:nth-child(4){animation-delay:.15s}
+#shop .sgrid.enter>*:nth-child(5){animation-delay:.2s}#shop .sgrid.enter>*:nth-child(n+6){animation-delay:.25s}
+@keyframes shIn{from{opacity:0;transform:translateY(16px) scale(.95)}}
+#shop .shint{font-size:11.5px;line-height:1.5;color:#cfc8ff;text-shadow:0 1px 0 rgba(0,0,0,.4);padding:0 6px}
+
+/* 商品卡 */
+#shop .sitem{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:8px 8px 10px;border-radius:18px;overflow:visible;text-align:center;color:#5a2a0c;
+  background:linear-gradient(#fffefa,#fff0dc 62%,#ffe3c0);
+  box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #f2b24f,0 5px 0 3px #a9631d,0 12px 16px rgba(6,3,50,.4)}
+#shop .sitem.eq{box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #2fbf6e,0 0 18px rgba(47,191,110,.65),0 5px 0 3px #14753c,0 12px 16px rgba(6,3,50,.4)}
+#shop .sitem.locked{background:linear-gradient(#f6f2ff,#e4dcf7 62%,#d7cdef);box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #9b84e8,0 5px 0 3px #4d3a9a,0 12px 16px rgba(6,3,50,.4)}
+#shop .sitem .pv{position:relative;width:100%;aspect-ratio:1.45;border-radius:12px;overflow:hidden;display:grid;place-items:center;flex:none;
+  box-shadow:inset 0 0 0 2px rgba(0,0,0,.22),0 0 0 2px #fff,0 2px 0 2px #e6b883}
+#shop .sitem .nm{font-size:16px;line-height:1.2;color:#5a2a0c;min-height:1.2em;margin-top:1px;text-shadow:0 1px 0 #fff}
+#shop .sitem .rm{font-size:11.5px;line-height:1.35;color:#8a5230;margin:0;white-space:normal;word-break:break-word}
+#shop .sitem .tag{position:absolute;top:8px;left:0;right:auto;z-index:2;padding:2px 9px 3px 7px;border-radius:0 9px 9px 0;font-size:11.5px;letter-spacing:1px;color:#fff;
+  background:linear-gradient(#ff6fa8,#e0306f);box-shadow:0 2px 0 #8a1240,0 3px 5px rgba(0,0,0,.25);text-shadow:0 1px 0 rgba(90,0,40,.6)}
+#shop .sitem .lk{top:8px;right:6px;padding:2px 8px;border-radius:9px;font-size:11.5px;background:linear-gradient(#9b7bff,#6a3fe0);box-shadow:0 2px 0 #3d1f99,0 3px 5px rgba(0,0,0,.25)}
+#shop .sitem.locked .pv{filter:saturate(.7)}
+#shop .sitem.itm{justify-content:flex-start;gap:6px}
+#shop .sitem.itm .pv{aspect-ratio:1.9;background:radial-gradient(circle at 50% 42%,#fffdf5 0,#ffe7c4 70%,#ffd9a6)}
+#shop .sitem.itm .rm{flex:1 1 auto;min-height:44px;display:flex;align-items:center;justify-content:center}
+#shop .sitem.itm .tag{top:auto;bottom:6px;left:auto;right:6px;border-radius:9px;background:linear-gradient(#5b4bd6,#3a2da8);box-shadow:0 2px 0 #1b1360;color:#ffe27a}
+
+/* 購買按鈕：亮面金色膠囊 */
+#shop .sitem .bb{position:relative;flex:none;width:auto;min-height:42px;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 8px;border-radius:14px;overflow:hidden;
+  font-size:18px;line-height:1.1;letter-spacing:.5px;color:#fff;text-shadow:0 2px 0 rgba(120,50,0,.55);
+  background:linear-gradient(#ffe27a 0,#ffb21e 46%,#f58a00 50%,#ffa514 100%);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -3px 0 rgba(150,60,0,.18),0 4px 0 #a85600,0 8px 9px rgba(100,40,0,.28)}
+#shop .sitem .bb::before{content:"";position:absolute;left:8%;right:8%;top:3px;height:34%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.7),rgba(255,255,255,0));pointer-events:none}
+#shop .sitem .bb svg.coin{width:21px;height:21px;filter:drop-shadow(0 2px 0 rgba(120,50,0,.45))}
+#shop .sitem .bb:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 1px 0 #a85600}
+#shop .sitem .bb.use{background:linear-gradient(#9be0ff 0,#41a4f4 46%,#1b86e8 50%,#2b98f2 100%);text-shadow:0 2px 0 rgba(5,50,110,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,40,110,.18),0 4px 0 #0c4a9e,0 8px 9px rgba(0,40,110,.28)}
+#shop .sitem .bb.on{background:linear-gradient(#8ff0b4 0,#38c872 46%,#1ea85a 50%,#2bbd68 100%);text-shadow:0 2px 0 rgba(0,70,30,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 4px 0 #14753c;pointer-events:none}
+#shop .sitem .bb.lock{background:linear-gradient(#cbb0ff 0,#8d66f0 46%,#6e42e0 50%,#7d57ea 100%);text-shadow:0 2px 0 rgba(40,10,110,.5);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 4px 0 #3d1f99,0 8px 9px rgba(40,10,110,.28)}
+#shop .sitem .bb.dis{background:linear-gradient(#c3c8d2 0,#9aa1ae 50%,#7b828d 100%);text-shadow:0 1px 0 rgba(0,0,0,.35);filter:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4),0 4px 0 #4b515a}
+#shop .sitem .bb.poor{filter:saturate(.5) brightness(.97);opacity:.92}
+#shop .sitem .bb svg{width:17px;height:17px}
+#shop .sitem.buy{animation:rd .5s cubic-bezier(.2,1.8,.4,1)}
+
+/* 造型顯示券（整列） */
+#shop .sitem.tkt{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:2px;text-align:left;padding:10px 12px;
+  background:linear-gradient(110deg,#fffefa,#fff0dc 55%,#ffe3c0)}
+#shop .sitem.tkt .nm{grid-column:1;text-align:left;font-size:17px}
+#shop .sitem.tkt .rm{grid-column:1;text-align:left}
+#shop .sitem.tkt .bb{grid-column:2;grid-row:1/3;min-width:128px;margin:0}
+#shop .sitem.tkt::before{content:"";position:absolute;left:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#2a2186;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+#shop .sitem.tkt::after{content:"";position:absolute;right:-7px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#2a2186;box-shadow:inset 0 2px 3px rgba(0,0,0,.5)}
+
+/* 預覽區塊 */
+#shop .cpv{padding:10px 8px 8px;border-radius:16px;background:linear-gradient(#34384a,#22252f);box-shadow:inset 0 0 0 2px rgba(255,255,255,.1),0 0 0 3px #f2b24f,0 5px 0 3px #a9631d,0 12px 16px rgba(6,3,50,.4)}
+#shop .dpv{border-radius:16px;background:linear-gradient(#fffefa,#ffe9cf);box-shadow:inset 0 0 0 2px #fff,0 0 0 3px #f2b24f,0 5px 0 3px #a9631d,0 12px 16px rgba(6,3,50,.4)}
+
+#shop .dpv .cph{color:#8a5230;font-size:12px;padding:0 10px}
+/* 回大廳 */
+#shop #bShopBack{align-self:center;width:min(70%,260px);flex:none;padding:10px 18px;font-size:19px;color:#fff;text-shadow:0 2px 0 rgba(5,50,110,.5);border-radius:15px;
+  background:linear-gradient(#9be0ff 0,#41a4f4 48%,#1b86e8 52%,#2b98f2 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,40,110,.18),0 5px 0 #0c4a9e,0 10px 12px rgba(0,0,50,.35)}
+#shop #bShopBack:active{transform:translateY(4px);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 1px 0 #0c4a9e}
+
+/* ===== 禮盒卡（橫向精簡版：插圖在左、內容在右，整張卡一個畫面就能看到購買按鈕） ===== */
+#shop .sitem.gift::before{display:none}
+#shop .sitem.gift{grid-column:1/-1;display:grid;grid-template-columns:128px minmax(0,1fr);grid-template-areas:"hd inf" "lim lim" "rst rst" "bb bb";column-gap:12px;row-gap:7px;padding:10px 10px 12px;text-align:left;--gh:linear-gradient(#ffa0ab,#ff6a86)}
+#shop .sitem.gift.rev{--gh:linear-gradient(#6df0b0,#1fa264)}
+#shop .gift .ghd{grid-area:hd;position:relative;height:128px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:var(--gh);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.12),0 3px 0 rgba(150,70,20,.25)}
+#shop .gift .ghd::before{content:"";position:absolute;left:50%;top:50%;width:360px;height:360px;margin:-180px 0 0 -180px;background:repeating-conic-gradient(rgba(255,255,255,.26) 0 8deg,rgba(255,255,255,0) 8deg 20deg);animation:spin 40s linear infinite;-webkit-mask-image:radial-gradient(circle,#000 18%,transparent 66%);mask-image:radial-gradient(circle,#000 18%,transparent 66%)}
+#shop .gift .ghd::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5),rgba(255,255,255,0));transform:skewX(-18deg);animation:shSweep 3.6s ease-in-out infinite}
+@keyframes shSweep{0%,55%{left:-40%}100%{left:130%}}
+#shop .gift .gpv{position:relative;z-index:1;width:124px;height:105px;aspect-ratio:auto;margin:0;filter:drop-shadow(0 5px 5px rgba(80,20,10,.3))}
+#shop .gift .gtag{position:absolute;z-index:3;top:7px;left:0;padding:2px 10px 3px 7px;border-radius:0 9px 9px 0;font-size:12px;letter-spacing:1px;color:#fff;
+  background:linear-gradient(#ff7a4d,#e0361f);box-shadow:0 2px 0 #7a1608,0 3px 5px rgba(0,0,0,.25);text-shadow:0 1px 0 #7a1608}
+#shop .gift .gtag.new{background:linear-gradient(#ffd45e,#f08a00);color:#6a2a00;text-shadow:0 1px 0 rgba(255,255,255,.6);box-shadow:0 2px 0 #8a4a00,0 3px 5px rgba(0,0,0,.25)}
+#shop .gift .ginf{grid-area:inf;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0}
+#shop .gift .nm{font-size:21px;line-height:1.15;text-align:left;margin:0;color:#a3162c;text-shadow:0 2px 0 #fff}
+#shop .gift.rev .nm{color:#0f7a43}
+#shop .gift .gcont{display:flex;gap:8px;padding:0;margin:0;border-radius:0;background:none;box-shadow:none}
+#shop .gift .gsl{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:13px;background:linear-gradient(#fff,#fff1d8);box-shadow:inset 0 0 0 2px #ffd9a0,0 3px 0 #e0a64a}
+#shop .gift .gic{position:relative;width:46px;height:46px;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle,#fff 0,#ffe7c4 100%);box-shadow:inset 0 0 0 2px #ffd9a0}
+#shop .gift .gic svg{width:38px;height:38px;display:block}
+#shop .gift .gic svg.tk{width:36px;height:26px}
+#shop .gift .gq{position:absolute;right:-11px;top:-8px;bottom:auto;padding:1px 6px 2px;border-radius:9px;font-style:normal;font-size:14px;line-height:1.15;color:#fff;background:linear-gradient(#ff7a4d,#e0361f);box-shadow:0 2px 0 #7a1608;text-shadow:0 1px 0 #7a1608}
+#shop .gift .gsl b{font-size:11.5px;font-weight:400;color:#8a4a00;line-height:1.2;text-align:center}
+#shop .gift .gsl small{font-size:10.5px;color:#9a6a50;line-height:1.2;text-align:center;padding:0 3px}
+#shop .gift .glim{grid-area:lim;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:0;font-size:13px;color:#7a3410}
+#shop .gift .glim span{padding:2px 10px 3px;border-radius:9px;background:linear-gradient(#ff6fa8,#e0306f);color:#fff;box-shadow:0 2px 0 #8a1240;margin:0}
+#shop .gift .glim em{font-style:normal}
+#shop .gift .glim .pps{display:flex;gap:4px}
+#shop .gift .glim .pps i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c0,#ffc21f 55%,#e08a00);box-shadow:0 0 0 2px #8a5a00}
+#shop .gift .glim .pps i.off{background:#d9cbb8;box-shadow:0 0 0 2px #a99a86;opacity:.7}
+#shop .gift .grst{grid-area:rst;text-align:center;font-size:11.5px;color:#9a6a50;margin:-3px 0 0}
+#shop .sitem.gift .bb{grid-area:bb;min-height:52px;margin:2px 0 0;font-size:23px;border-radius:16px;width:auto}
+#shop .sitem.gift .bb svg.coin{width:26px;height:26px}
+#shop .sitem.gift .bb.arm{background:linear-gradient(#ff9a78 0,#f0502c 46%,#d9341a 50%,#e8441f 100%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 4px 0 #8a1608,0 8px 9px rgba(120,20,0,.3);font-size:19px;animation:shArm .5s ease-in-out infinite alternate}
+@keyframes shArm{to{transform:scale(1.03)}}
+@media (max-width:350px){#shop .shribbon{padding:6px 28px 9px;font-size:21px}#shop .shtabs button{font-size:11.5px;min-width:40px}#shop .sitem.gift{grid-template-columns:104px minmax(0,1fr)}#shop .gift .ghd{height:104px}#shop .gift .gpv{width:100px;height:85px}}
+@media (prefers-reduced-motion:reduce){#shop .gift .ghd::before,#shop .gift .ghd::after,#shop .shribbon i,#shop .sgrid.enter>*,#shop .sitem .bb.arm{animation:none}}
+</style>
 </head>
 <body>
 <div id="deco"></div>
@@ -1411,10 +1580,10 @@ html:has(body.bossStorm),body.bossStorm{background:linear-gradient(180deg,#07081
   </div>
 </div>
 <div id="shop" class="scr">
-  <div class="banner">SHOP 商店</div>
-  <div class="panel wide">
-    <div class="seg" id="segShop"><button data-t="skin" class="on">方塊造型</button><button data-t="bg">大廳背景</button><button data-t="deco">頭像裝飾</button><button data-t="ctl">控制調整</button><button data-t="item">道具</button><button data-t="pet">寵物</button></div>
-    <div class="sgrid" id="sgrid"></div>
+  <div class="shopwrap">
+    <div class="shribbon"><i></i><i></i><b>SHOP</b><span>商店</span></div>
+    <div class="shtabs" id="segShop"><button data-t="skin" title="方塊造型" aria-label="方塊造型" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8.4" height="8.4" rx="2" fill="#ff5d6b" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><rect x="12.6" y="3" width="8.4" height="8.4" rx="2" fill="#ffc21f" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="12.6" width="8.4" height="8.4" rx="2" fill="#35c46a" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><rect x="12.6" y="12.6" width="8.4" height="8.4" rx="2" fill="#3aa0ff" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/></svg><span>造型</span></button><button data-t="bg" title="大廳背景" aria-label="大廳背景"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="16" rx="3.5" fill="#7fd6ff" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="16.5" cy="9.2" r="2.3" fill="#ffe066" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M3.2 19.6l5.6-7.4 3.6 4.4 2.6-3 5.8 6z" fill="#3cb56a" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/></svg><span>背景</span></button><button data-t="deco" title="頭像裝飾" aria-label="頭像裝飾"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18.5L2.4 8l5 4L12 4.6 16.6 12l5-4-.6 10.5z" fill="#ffc21f" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><rect x="3" y="18.5" width="18" height="3" rx="1.2" fill="#ff9a0a" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="14" r="1.7" fill="#ff5d6b" stroke="#2b1f4a" stroke-width="1"/></svg><span>頭像</span></button><button data-t="ctl" title="控制調整" aria-label="控制調整"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.2 6.5h9.6a5 5 0 0 1 4.8 6.3l-.9 3.6a2.6 2.6 0 0 1-4.3 1.1L14.8 15.6H9.2l-1.6 1.9a2.6 2.6 0 0 1-4.3-1.1l-.9-3.6a5 5 0 0 1 4.8-6.3z" fill="#c9c2ff" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 9.2v4M6 11.2h4" stroke="#2b1f4a" stroke-width="1.7" stroke-linecap="round"/><circle cx="15.6" cy="10.2" r="1.3" fill="#ff5d6b"/><circle cx="18" cy="12.4" r="1.3" fill="#3aa0ff"/></svg><span>操控</span></button><button data-t="item" title="道具" aria-label="道具"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.6 2.8h4.8v5.2l4.4 8.4a3.3 3.3 0 0 1-2.9 4.8H8.1a3.3 3.3 0 0 1-2.9-4.8L9.6 8z" fill="#d6f4ff" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M7 14.6h10l1.6 2.2a2.2 2.2 0 0 1-1.7 3.4H7.1a2.2 2.2 0 0 1-1.7-3.4z" fill="#ff6fb5"/><rect x="8.6" y="1.8" width="6.8" height="2.4" rx="1" fill="#c9852f" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/></svg><span>道具</span></button><button data-t="gift" title="禮盒" aria-label="禮盒"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="10.4" width="17.6" height="10.2" rx="2" fill="#ff5d6b" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><rect x="2.2" y="7.2" width="19.6" height="4.4" rx="1.6" fill="#ff8a94" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><rect x="10.4" y="7.2" width="3.2" height="13.4" fill="#ffd23f" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 7.2C9.6 2.2 5.6 3.6 7.6 6c1.4 1 4.4 1.2 4.4 1.2zM12 7.2c2.4-5 6.4-3.6 4.4-1.2-1.4 1-4.4 1.2-4.4 1.2z" fill="#ffd23f" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/></svg><span>禮盒</span></button><button data-t="pet" title="寵物" aria-label="寵物"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5.6" cy="10.2" rx="2.1" ry="2.7" fill="#ffb066" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="9.6" cy="5.8" rx="2.1" ry="2.8" fill="#ffb066" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="14.4" cy="5.8" rx="2.1" ry="2.8" fill="#ffb066" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="18.4" cy="10.2" rx="2.1" ry="2.7" fill="#ffb066" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 11c-3.2 0-6 3.4-6 6 0 2 1.7 2.8 3.4 2.8 1 0 1.7-.5 2.6-.5s1.6.5 2.6.5c1.7 0 3.4-.8 3.4-2.8 0-2.6-2.8-6-6-6z" fill="#ff9a4d" stroke="#2b1f4a" stroke-width="1.4" stroke-linejoin="round"/></svg><span>寵物</span></button></div>
+    <div class="shboard" id="shboard"><div class="sgrid" id="sgrid"></div></div>
     <div class="shint">每場對戰與單人馬拉松結束時都會獲得金幣與經驗值<br>部分商品要達到指定等級才能購買</div>
     <button class="btn ghost" id="bShopBack" data-ic="home">回大廳</button>
   </div>
@@ -2653,7 +2822,7 @@ const DEF_URL='wss://mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
 const fixUrl=u=>(u||'').trim().replace(/:\/\/broker\.mqttgo\.io/i,'://mqttgo.io');
 // ===== 模組：本機儲存（localStorage／sessionStorage 鍵集中管理） =====
 TB.store=(()=>{
-  const KEY={mute:'tb-mute',items:'tb-items',tower:'tb-tower',mode:'tb-mode',dur:'tb-dur',best:'tb-best',name:'tb-name',url:'tb-url',ctl:'tb-c-',bgm:'tb-bgm',cam:'tb-cam',coins:'tb-coins',xp:'tb-xp',own:'tb-own',bgexp:'tb-bgexp',skt:'tb-skt',skin:'tb-skin',bg:'tb-bg',deco:'tb-deco',gacha:'tb-gacha',pets:'tb-pets',updated:'tb-updated',rejoin:'tb-rejoin',potion:'tb-potion',cbsolo:'tb-cbsolo'};
+  const KEY={mute:'tb-mute',items:'tb-items',tower:'tb-tower',mode:'tb-mode',dur:'tb-dur',best:'tb-best',name:'tb-name',url:'tb-url',ctl:'tb-c-',bgm:'tb-bgm',cam:'tb-cam',coins:'tb-coins',xp:'tb-xp',own:'tb-own',bgexp:'tb-bgexp',skt:'tb-skt',skin:'tb-skin',bg:'tb-bg',deco:'tb-deco',gacha:'tb-gacha',pets:'tb-pets',updated:'tb-updated',rejoin:'tb-rejoin',potion:'tb-potion',cbsolo:'tb-cbsolo',giftbuy:'tb-giftbuy',revbuy:'tb-revbuy'};
   const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const getJSON=(k,d)=>{try{const v=JSON.parse(LS(k));return v==null?d:v}catch(e){return d}};
   const setJSON=(k,v)=>SS(k,JSON.stringify(v));
@@ -3563,12 +3732,13 @@ function loop(t){if(!document.body.classList.contains('ingame')){rafOn=0;lastT=0
     sh.flat().forEach(v=>{const c=document.createElement('i');if(v)c.style.background=BASE[k+1];else c.style.visibility='hidden';t.appendChild(c)});d.appendChild(t)}})();
 
 // ===== 背景音樂：大廳／等待房間循環播放，開始對戰時淡出關閉，回到房間再繼續 =====
-const BGM={src:'bgm.mp3',vol:.22,lv:0,g:null,on:LS(K.bgm)!=='0',a:null,bad:0,ok:0,f:0,tries:0};
+const BGM={src:'bgm.mp3',mainSrc:'bgm.mp3',shopSrc:'shop.mp3',shopBad:0,vol:.22,lv:0,g:null,on:LS(K.bgm)!=='0',a:null,bad:0,ok:0,f:0,tries:0};
 function bgmEl(src){if(src||!BGM.a){if(BGM.a){try{BGM.a.pause()}catch(e){}BGM.a.removeAttribute('src');BGM.a.load()}
     const a=new Audio(src||BGM.src);a.loop=true;a.preload='auto';a.volume=0;BGM.lv=0;
     a.addEventListener('error',()=>{if(BGM.a!==a)return;BGM.ok=0;bgmFail()});BGM.a=a}return BGM.a}
 function bgmDead(m){BGM.bad=1;bgmUI();if(!document.body.classList.contains('ingame'))toast(m+'。點右上角音符可重試',4500)}
 async function bgmFail(){
+  if(BGM.src===BGM.shopSrc){BGM.shopBad=1;BGM.src=BGM.mainSrc;BGM.blob=null;BGM.tries=0;bgmEl(BGM.src);bgmPlay();return}   // 找不到 shop.mp3：悄悄改播原本的音樂
   if(BGM.tries++===0){   // 第一次失敗：改用 fetch 抓整個檔案再播（可繞過 service worker／Range 請求造成的問題），順便查出真正原因
     try{const r=await fetch(BGM.src,{cache:'reload'});
       if(!r.ok)return bgmDead('找不到 bgm.mp3（HTTP '+r.status+'），請確認檔案和 index.html 在同一個資料夾');
@@ -3593,7 +3763,13 @@ function bgmPlay(){if(!BGM.on||BGM.bad||document.hidden||document.body.classList
   else BGM.ok=1;
   bgmFade(BGM.vol,700)}
 function bgmStop(ms){if(!BGM.a)return;bgmFade(0,ms||500,()=>BGM.a.pause())}
-const bgmSync=id=>{id==='game'?bgmStop(400):bgmPlay()};
+// 商店播放 shop.mp3，其他畫面播 bgm.mp3；切換時先淡出再換曲（shop.mp3 不存在就維持 bgm.mp3）
+const bgmSync=id=>{if(id==='game'){bgmStop(400);return}
+  const want=id==='shop'&&!BGM.shopBad?BGM.shopSrc:BGM.mainSrc;
+  if(BGM.src===want){bgmPlay();return}
+  BGM.src=want;BGM.blob=null;BGM.tries=0;
+  const sw=()=>{bgmEl(BGM.src);bgmPlay()};
+  if(BGM.a&&!BGM.a.paused)bgmFade(0,250,sw);else sw()};
 function bgmUI(){const b=$('bBgm');b.classList.toggle('bad',!!BGM.bad);b.innerHTML='<svg viewBox="0 0 24 24">'+IC[BGM.on&&!BGM.bad?'music':'musicoff']+'</svg>'}
 $('bBgm').onclick=()=>{
   if(BGM.bad){BGM.bad=0;BGM.on=true;BGM.tries=0;SS(K.bgm,'1');bgmEl(BGM.src+'?r='+Date.now());bgmUI();bgmPlay();return}   // 載入失敗後：點一下重新載入
@@ -3928,6 +4104,97 @@ function renderItems(box){
       if(it.k==='gticket'){GT=(GT|0)+1;gTk();SFX.buy();toast('購買成功：扭蛋券（共 '+GT+' 張，可到大廳扭蛋機使用）',2000);renderShop();return}
       INV[it.k]=(INV[it.k]|0)+1;invSave();SFX.buy();toast('購買成功：'+it.n+'（共 '+INV[it.k]+' 個，可疊加）',1800);renderShop()};   // 可重複購買、數量疊加
     box.appendChild(d)})}
+// ===== 禮盒：10 連抽禮盒（扭蛋券 ×10，2999 金幣，每週限購 2 次；週一 00:00 重置）=====
+const GIFT_P=2999,GIFT_N=10,GIFT_LIM=2;
+const weekUsed=key=>{try{const o=JSON.parse(LS(key)||'null');return o&&o.w===twWeek()?Math.max(0,o.n|0):0}catch(e){return 0}};
+const giftUsed=()=>weekUsed(K.giftbuy);
+const GIFTSVG=(()=>{const tk=(r,x,y,c1,c2,d)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><g class="gbt" style="animation-delay:'+d+'s"><path d="M-21-13h42a3 3 0 0 1 3 3v6a5 5 0 0 0 0 10v6a3 3 0 0 1-3 3h-42a3 3 0 0 1-3-3v-6a5 5 0 0 0 0-10v-6a3 3 0 0 1 3-3z" fill="url(#'+c1+')" stroke="#8a5a00" stroke-width="2.4" stroke-linejoin="round"/><path d="M-12-8v16" stroke="#b27800" stroke-width="2" stroke-dasharray="2.5 3" stroke-linecap="round"/><path d="M6-7l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff6c4" stroke="#b27800" stroke-width="1.3" stroke-linejoin="round"/></g></g>';
+  const sp=(x,y,z,d)=>'<g transform="translate('+x+' '+y+') scale('+z+')"><path class="gbs" style="animation-delay:'+d+'s" d="M0-10C1.5-3 3-1.5 10 0 3 1.5 1.5 3 0 10-1.5 3-3 1.5-10 0-3-1.5-1.5-3 0-10z" fill="#fff" stroke="#ffd23f" stroke-width="1.5"/></g>';
+  return '<svg class="gbx" viewBox="-8 -34 250 212" width="100%" height="100%" aria-hidden="true"><defs>'
+  +'<linearGradient id="gbR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a82"/><stop offset=".55" stop-color="#ee3f55"/><stop offset="1" stop-color="#bf2038"/></linearGradient>'
+  +'<linearGradient id="gbRd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5d6b"/><stop offset="1" stop-color="#c9243c"/></linearGradient>'
+  +'<linearGradient id="gbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffcf3a"/><stop offset="1" stop-color="#f0a000"/></linearGradient>'
+  +'<linearGradient id="gbT1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#ffb000"/></linearGradient>'
+  +'<linearGradient id="gbT2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fe9ff"/><stop offset="1" stop-color="#2fa6ee"/></linearGradient>'
+  +'<linearGradient id="gbT3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b2ff"/><stop offset="1" stop-color="#8e55e8"/></linearGradient>'
+  +'<radialGradient id="gbGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe35a" stop-opacity="0"/></radialGradient></defs>'
+  +'<ellipse cx="110" cy="166" rx="74" ry="7" fill="rgba(110,40,10,.28)"/>'
+  +'<circle cx="104" cy="70" r="62" fill="url(#gbGl)"/>'
+  // tickets rising out of the box
+  +tk(-34,66,86,'gbT2',0,.0)+tk(30,142,84,'gbT3',0,.5)+tk(-12,84,62,'gbT1',0,.25)+tk(14,126,58,'gbT2',0,.75)+tk(0,105,44,'gbT1',0,.4)
+  // box body
+  +'<rect x="44" y="96" width="124" height="66" rx="9" fill="url(#gbR)" stroke="#7a1226" stroke-width="3.5"/>'
+  +'<g fill="#ffd1d6" opacity=".55"><circle cx="62" cy="116" r="3.2"/><circle cx="62" cy="140" r="3.2"/><circle cx="74" cy="128" r="3.2"/><circle cx="148" cy="116" r="3.2"/><circle cx="150" cy="140" r="3.2"/><circle cx="138" cy="128" r="3.2"/></g>'
+  +'<path d="M52 104v50" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/>'
+  +'<rect x="95" y="96" width="22" height="66" fill="url(#gbG)" stroke="#8a5a00" stroke-width="3"/>'
+  // rim
+  +'<rect x="38" y="84" width="136" height="19" rx="7" fill="url(#gbRd)" stroke="#7a1226" stroke-width="3.5"/>'
+  +'<rect x="95" y="84" width="22" height="19" fill="url(#gbG)" stroke="#8a5a00" stroke-width="3"/>'
+  // lid floating, tilted
+  +'<g transform="translate(172 30) rotate(20)"><rect x="-62" y="-10" width="124" height="20" rx="7" fill="url(#gbRd)" stroke="#7a1226" stroke-width="3.5"/><rect x="-11" y="-10" width="22" height="20" fill="url(#gbG)" stroke="#8a5a00" stroke-width="3"/>'
+  +'<g transform="translate(0 -10)"><path d="M0 0C-8-24-38-30-40-12-42 4-14 4 0 0z" fill="url(#gbG)" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M0 0C8-24 38-30 40-12 42 4 14 4 0 0z" fill="url(#gbG)" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M-6-4l-14 18 8 3 10-14zM6-4l14 18-8 3-10-14z" fill="url(#gbG)" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/><circle r="8" cy="-2" fill="url(#gbG)" stroke="#8a5a00" stroke-width="3"/></g></g>'
+  +sp(30,36,1.1,0)+sp(186,100,.8,.6)+sp(18,110,.6,1.1)+sp(150,16,.7,.3)+sp(206,70,.55,.9)
+  +'</svg>'})();
+// ===== 復活大富翁禮盒：BOSS個人復活書 ×10 ＋ 全員復活書 ×2，2999 金幣，每週限購 2 次（週一 00:00 重置）=====
+const REV_P=2999,REV_LIM=2,REV_PREV=10,REV_ALL=2;
+const innerSvg=h=>h.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');
+const previveIc=()=>ITSVG.revive.replace(/#7dff9a/g,'#ffb04a').replace(/#2fbf6e/g,'#ff7a3a').replace(/#1a8a4a/g,'#b44f00').replace(/#e8fff0/g,'#fff1e0');
+const revBoxSvg=()=>{
+  const coin=(x,y,z,d)=>'<g transform="translate('+x+' '+y+') scale('+z+')"><g class="gbt" style="animation-delay:'+d+'s"><circle r="13" fill="#ffd21f" stroke="#8a5a00" stroke-width="2.6"/><circle r="8.6" fill="#ffb800" stroke="#fff1a0" stroke-width="1.5"/><rect x="-2" y="-5.6" width="4" height="11.2" rx="1" fill="#fff4b0"/></g></g>';
+  const sp=(x,y,z,d)=>'<g transform="translate('+x+' '+y+') scale('+z+')"><path class="gbs" style="animation-delay:'+d+'s" d="M0-10C1.5-3 3-1.5 10 0 3 1.5 1.5 3 0 10-1.5 3-3 1.5-10 0-3-1.5-1.5-3 0-10z" fill="#fff" stroke="#ffd23f" stroke-width="1.5"/></g>';
+  const bill=(x,y,r,d)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><g class="gbt" style="animation-delay:'+d+'s"><rect x="-23" y="-12" width="46" height="24" rx="3.5" fill="#9be88f" stroke="#1f6b2e" stroke-width="2.4"/><rect x="-18" y="-8" width="36" height="16" rx="2" fill="none" stroke="#1f6b2e" stroke-width="1.2" opacity=".6"/><circle r="6.2" fill="#d8ffd0" stroke="#1f6b2e" stroke-width="1.8"/><path d="M0-3v6M-2 -1.2h3.4M-1.4 1.2H2" stroke="#1f6b2e" stroke-width="1.3" stroke-linecap="round"/></g></g>';
+  const book=(ic,x,y,r,w,d)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><g class="gbt" style="animation-delay:'+d+'s"><svg x="'+(-w/2)+'" y="'+(-w/2)+'" width="'+w+'" height="'+w+'" viewBox="0 0 64 64">'+innerSvg(ic)+'</svg></g></g>';
+  return '<svg class="gbx" viewBox="-8 -34 250 212" width="100%" height="100%" aria-hidden="true"><defs>'
+  +'<linearGradient id="rvB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cf0a2"/><stop offset=".55" stop-color="#22b86a"/><stop offset="1" stop-color="#0f7a45"/></linearGradient>'
+  +'<linearGradient id="rvBd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fdc8a"/><stop offset="1" stop-color="#128a50"/></linearGradient>'
+  +'<linearGradient id="rvG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".5" stop-color="#ffcf3a"/><stop offset="1" stop-color="#f0a000"/></linearGradient>'
+  +'<linearGradient id="rvH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4a62"/><stop offset="1" stop-color="#1c1c2a"/></linearGradient>'
+  +'<radialGradient id="rvGl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0" stop-opacity=".95"/><stop offset="1" stop-color="#ffe35a" stop-opacity="0"/></radialGradient></defs>'
+  +'<ellipse cx="110" cy="166" rx="78" ry="7" fill="rgba(0,60,30,.32)"/>'
+  +'<circle cx="104" cy="70" r="64" fill="url(#rvGl)"/>'
+  +bill(76,82,-20,.3)+bill(146,80,16,.8)
+  +book(previveIc(),70,48,-12,64,0)+book(ITSVG.revive,138,40,10,70,.5)
+  +coin(40,128,1,.2)+coin(186,122,.9,.6)+coin(30,150,.8,.9)+coin(196,148,.85,.1)
+  +'<rect x="44" y="96" width="124" height="66" rx="9" fill="url(#rvB)" stroke="#0a4a2a" stroke-width="3.5"/>'
+  +'<g fill="#d2ffe4" opacity=".5"><circle cx="62" cy="116" r="3.2"/><circle cx="62" cy="140" r="3.2"/><circle cx="74" cy="128" r="3.2"/><circle cx="148" cy="116" r="3.2"/><circle cx="150" cy="140" r="3.2"/><circle cx="138" cy="128" r="3.2"/></g>'
+  +'<path d="M52 104v50" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-linecap="round"/>'
+  +'<rect x="95" y="96" width="22" height="66" fill="url(#rvG)" stroke="#8a5a00" stroke-width="3"/>'
+  +'<circle cx="106" cy="132" r="15" fill="url(#rvG)" stroke="#8a5a00" stroke-width="3"/><circle cx="106" cy="132" r="10.5" fill="none" stroke="#b27800" stroke-width="1.6"/><text x="106" y="139.5" text-anchor="middle" font-size="19" font-weight="900" font-family="Arial,sans-serif" fill="#8a5a00">$</text>'
+  +'<rect x="38" y="84" width="136" height="19" rx="7" fill="url(#rvBd)" stroke="#0a4a2a" stroke-width="3.5"/>'
+  +'<rect x="95" y="84" width="22" height="19" fill="url(#rvG)" stroke="#8a5a00" stroke-width="3"/>'
+  +'<g transform="translate(172 34) rotate(20)"><rect x="-62" y="-10" width="124" height="20" rx="7" fill="url(#rvBd)" stroke="#0a4a2a" stroke-width="3.5"/><rect x="-11" y="-10" width="22" height="20" fill="url(#rvG)" stroke="#8a5a00" stroke-width="3"/>'
+  +'<g transform="translate(0 -10)"><ellipse cx="0" cy="0" rx="32" ry="7.5" fill="url(#rvH)" stroke="#0e0e18" stroke-width="3"/><rect x="-19" y="-36" width="38" height="36" fill="url(#rvH)" stroke="#0e0e18" stroke-width="3" stroke-linejoin="round"/><rect x="-19" y="-14" width="38" height="9" fill="url(#rvG)" stroke="#8a5a00" stroke-width="2.4"/><ellipse cx="0" cy="-36" rx="19" ry="5.5" fill="#5a5a74" stroke="#0e0e18" stroke-width="3"/><path d="M-13-30v14" stroke="rgba(255,255,255,.35)" stroke-width="3" stroke-linecap="round"/></g></g>'
+  +sp(30,40,1.1,0)+sp(190,96,.8,.6)+sp(16,112,.6,1.1)+sp(150,8,.7,.3)+sp(210,68,.55,.9)
+  +'</svg>'};
+const GIFTS=()=>[
+  {id:'rev',theme:'rev',tag:'新品',isNew:1,key:K.revbuy,P:REV_P,lim:REV_LIM,name:'復活大富翁禮盒',art:revBoxSvg(),
+   items:[{ic:previveIc(),n:'個人復活書',q:REV_PREV},{ic:ITSVG.revive,n:'全員復活書',q:REV_ALL}],
+   give:()=>{INV.previve=(INV.previve|0)+REV_PREV;INV.revive=(INV.revive|0)+REV_ALL;invSave()},
+   ok:()=>'購買成功：復活大富翁禮盒！個人復活書 +'+REV_PREV+'（共 '+(INV.previve|0)+'）、全員復活書 +'+REV_ALL+'（共 '+(INV.revive|0)+'）'},
+  {id:'tick',theme:'tick',tag:'限量禮盒',key:K.giftbuy,P:GIFT_P,lim:GIFT_LIM,name:'10 連抽禮盒',art:GIFTSVG,
+   items:[{ic:GTICKET.replace('<svg ','<svg class="tk" '),n:'扭蛋券',q:GIFT_N,hint:'到大廳扭蛋機一次抽 10 次'}],
+   give:()=>{GT=(GT|0)+GIFT_N;gTk()},
+   ok:()=>'購買成功：10 連抽禮盒！扭蛋券 +'+GIFT_N+'（共 '+GT+' 張）'}];
+function giftCard(g){
+  const used=weekUsed(g.key),left=Math.max(0,g.lim-used);
+  const d=document.createElement('div');d.className='sitem gift '+g.theme;d.dataset.g=g.id;
+  d.innerHTML='<div class="ghd"><div class="gtag'+(g.isNew?' new':'')+'">'+g.tag+'</div><div class="gpv"></div></div>'
+    +'<div class="ginf"><div class="nm"></div><div class="gcont">'+g.items.map(it=>'<div class="gsl"><div class="gic">'+it.ic+'<em class="gq">×'+it.q+'</em></div><b>'+it.n+'</b>'+(it.hint?'<small>'+it.hint+'</small>':'')+'</div>').join('')+'</div></div>'
+    +'<div class="glim"><span>每週限購 '+g.lim+' 次</span><div class="pps">'+Array.from({length:g.lim},(_,i)=>'<i class="'+(i<left?'':'off')+'"></i>').join('')+'</div><em>剩餘 '+left+' / '+g.lim+'</em></div>'
+    +'<div class="grst">'+(left?'':'已達本週上限，')+twResetIn()+'後重置（每週一 00:00）</div><button class="bb"></button>';
+  d.querySelector('.gpv').innerHTML=g.art;d.querySelector('.nm').textContent=g.name;
+  const bb=d.querySelector('.bb');
+  const paint=()=>{bb.className='bb'+(left<=0?' dis':COIN.n<g.P?' poor':'');bb.innerHTML=left<=0?'本週已售完':coinSvg()+g.P.toLocaleString()};paint();
+  let armT=0,armed=false;
+  bb.onclick=()=>{
+    if(left<=0){SFX.rotFail();toast('本週已達限購 '+g.lim+' 次，每週一 00:00 重置',2200);return}
+    if(COIN.n<g.P){SFX.rotFail();toast('金幣不足，還差 '+(g.P-COIN.n).toLocaleString()+' 枚',2000);return}
+    if(!armed){armed=true;bb.classList.add('arm');bb.textContent='再點一次確認購買';clearTimeout(armT);armT=setTimeout(()=>{armed=false;bb.classList.remove('arm');paint()},3000);return}
+    clearTimeout(armT);if(weekUsed(g.key)>=g.lim){renderShop();return}
+    addCoins(-g.P);g.give();SS(g.key,JSON.stringify({w:twWeek(),n:weekUsed(g.key)+1}));
+    SFX.buy();toast(g.ok(),2800);renderShop();const nd=$('sgrid').querySelector('[data-g="'+g.id+'"]');if(nd)reflow(nd,'buy')};
+  return d}
+function renderGifts(box){GIFTS().forEach(g=>box.appendChild(giftCard(g)))}
 // 寵物用品：狗骨頭、草（目前只展示，暫不開放購買）
 function renderPetItems(box){
   const BONE='<svg viewBox="0 0 64 64" width="56" height="56"><g transform="rotate(-35 32 32)"><rect x="15" y="26" width="34" height="12" rx="5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="13" cy="25" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="13" cy="39" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="51" cy="25" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="51" cy="39" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><rect x="16" y="27.5" width="32" height="9" rx="4" fill="#fff4dc"/></g></svg>';
@@ -3937,9 +4204,11 @@ function renderPetItems(box){
     d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis">即將開放</button>';
     d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d;
     d.children[3].onclick=()=>{SFX.rotFail();toast(it.n+'尚未開放購買，敬請期待',1800)};box.appendChild(d)})}
-function renderShop(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');camPark();box.innerHTML='';
+let lastSHT='';
+function renderShop(){const g=$('sgrid'),same=lastSHT===SHT,st=g.scrollTop;g.classList.toggle('enter',!same);$('shboard').classList.toggle('lite',SHT==='ctl');renderShop0();lastSHT=SHT;if(same)g.scrollTop=st}
+function renderShop0(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');camPark();box.innerHTML='';
   [...$('segShop').children].forEach(b=>b.classList.toggle('on',b.dataset.t===SHT));{const sg=$('segShop'),ab=sg.querySelector('.on');if(ab)sg.scrollLeft=ab.offsetLeft-(sg.clientWidth-ab.offsetWidth)/2}
-  box.style.gridTemplateColumns=SHT==='ctl'?'1fr':'';document.querySelector('#shop .shint').hidden=SHT==='ctl';if(SHT==='ctl')return renderCtl();if(SHT==='item')return renderItems(box);if(SHT==='pet')return renderPetItems(box);
+  box.style.gridTemplateColumns=SHT==='ctl'?'1fr':'';document.querySelector('#shop .shint').hidden=SHT==='ctl'||SHT==='gift';if(SHT==='ctl')return renderCtl();if(SHT==='item')return renderItems(box);if(SHT==='gift')return renderGifts(box);if(SHT==='pet')return renderPetItems(box);
   let topCv=null;if(SHT==='skin'){const pv=document.createElement('div');pv.className='cpv';topCv=pvBoard();pv.appendChild(topCv.root);
     pv.insertAdjacentHTML('beforeend','<div class="cph">點下方圖片即可預覽造型</div>');box.appendChild(pv);skinAnim(topCv)}
   if(SHT==='skin'){const tk=document.createElement('div'),L0=sktLeft();tk.className='sitem tkt';tk.style.gridColumn='1/-1';
@@ -3976,7 +4245,7 @@ $('coinIc').innerHTML=coinSvg();$('coinShop').innerHTML=svg('bag')+'商店';
 $('xpbar').onclick=e=>{e.stopPropagation();const on=$('xpbar').classList.toggle('tip');if(on)lvUI();SFX.hold()};
 document.addEventListener('click',e=>{if(!e.target.closest('#xpbar'))$('xpbar').classList.remove('tip')});
 $('coinbar').onclick=()=>{if(phase!=='lobby'&&phase!=='wait')return;SFX.hold();shopFrom=phase;if(phase==='wait'&&mq){send({t:'sp',v:1});clearInterval(shopPing);shopPing=setInterval(()=>{if(mq&&phase==='wait'&&document.body.dataset.scr==='shop')send({t:'sp',v:1})},4000)}$('bShopBack').innerHTML=svg('home')+(phase==='wait'?'回房間':'回大廳');renderShop();show('shop');$('sgrid').scrollTop=0};
-$('bShopBack').onclick=()=>{clearInterval(shopPing);if(shopFrom==='wait'&&mq){send({t:'sp',v:0})}if(shopFrom==='wait'&&mq&&phase==='wait'){show('wait');updateWait();send({t:'sk',sk:skShow(),dc:EQ.deco})}else show('lobby')};
+$('bShopBack').onclick=()=>{lastSHT='';clearInterval(shopPing);if(shopFrom==='wait'&&mq){send({t:'sp',v:0})}if(shopFrom==='wait'&&mq&&phase==='wait'){show('wait');updateWait();send({t:'sk',sk:skShow(),dc:EQ.deco})}else show('lobby')};
 [...$('segShop').children].forEach(b=>b.onclick=()=>{SHT=b.dataset.t;PVS=null;renderShop();$('sgrid').scrollTop=0});
 applyLook();coinUI();lvUI();document.body.dataset.scr='lobby';
 
@@ -4099,7 +4368,7 @@ function cbUseItem(k){
     cbItemsUI();return}
   if(k==='revive'){
     if(!BOSS||!BOSS.on||BOSS.done){toast('復活書只能在 BOSS 戰使用',1600);return}
-    if(!(INV.revive|0)){toast('沒有全員復活書，可到扭蛋機抽取',1600);return}
+    if(!(INV.revive|0)){toast('沒有全員復活書，可到扭蛋機抽取，或在商店「禮盒」購買',2200);return}
     INV.revive=Math.max(0,(INV.revive|0)-1);invSave();
     send({t:'brez',from:me.id});
     bossApplyRevive(me.id);
@@ -4791,7 +5060,7 @@ const BAG_IT=[
   {k:'freeze',n:'凍結區域',d:'魔術方塊對戰中使用，凍結最高分對手 3×3 區域 10 秒。',go:'shop'},
   {k:'reroll',n:'重抽方塊',d:'換掉目前還沒放的方塊。',go:'shop'},
   {k:'party',n:'派對模式道具',d:'進入魔術方塊對戰或單人方塊時選擇使用，本場最終金幣 ×10（每場限用一次）。單人方塊只能使用這個道具。',go:'gacha'},
-  {k:'revive',n:'全員復活書',d:'對戰中使用，讓倒下的隊友全員復活。',go:'gacha'},
+  {k:'revive',n:'全員復活書',d:'對戰中使用，讓倒下的隊友全員復活。扭蛋機可抽到，也能在商店「禮盒」買到。',go:'gacha'},
   {k:'previve',n:'BOSS個人復活書',d:'BOSS 戰倒下時復活自己，每場不限次數（每次用 1 本）。',go:'shop',ic:()=>ITSVG.revive.replace(/#7dff9a/g,'#ffb04a').replace(/#2fbf6e/g,'#ff7a3a').replace(/#1a8a4a/g,'#b44f00').replace(/#e8fff0/g,'#fff1e0')}];
 const BAG_SLOTS=12;let bagSel='';
 const bagHave=it=>it.has?it.has():(INV[it.k]|0);
