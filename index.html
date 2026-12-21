@@ -1399,6 +1399,31 @@ html:has(body.bossStorm),body.bossStorm{background:linear-gradient(180deg,#07081
 .qB{position:relative;height:13px;border-radius:7px;background:rgba(42,47,110,.18);overflow:hidden}.qB i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,#5a63d8,#8a7be8)}
 .qB em{position:absolute;inset:0;text-align:center;font-style:normal;font-size:10px;font-weight:800;line-height:13px;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.45)}
 .qc:not(.ok) .qG{filter:grayscale(.6);opacity:.6}
+/* 背包合成：同種道具 10 個合成 1 次 */
+.crBtn{align-self:center;margin-top:2px}
+.crOdds{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}.crOdds span{font-size:11px;font-weight:800;color:#3a3f9a;background:#e4e7ff;border-radius:999px;padding:3px 9px}.crOdds .g{color:#fff;background:linear-gradient(#5ad8ff,#8a5bff)}.crOdds .p{color:#fff;background:linear-gradient(#ff9ccb,#ff6fb5)}
+.crG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cri{border:0;border-radius:14px;background:#eef0ff;color:#2a2f6e;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;font-family:inherit}
+.cri .ic svg{width:38px;height:38px;display:block}.cri b{font-size:12px}.cri small{font-size:11px;font-weight:800;opacity:.8}
+.cri.no{opacity:.5}.cri.sel{background:#fff4d6;box-shadow:inset 0 0 0 3px #ff9a3a;opacity:1}
+.crRes{min-height:96px;border-radius:14px;background:#fff7ee;box-shadow:inset 0 0 0 2px #f2d3b0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#7a3410;font-size:14px;padding:8px;text-align:center}
+.crRes svg{width:56px;height:56px;display:block}.crRes b{font-size:16px}.crRes p{margin:0;font-size:13px;opacity:.8}
+.crSpin{animation:crS .45s linear infinite}.crPop{animation:crP .5s cubic-bezier(.2,1.7,.4,1)}.crPop.leg{filter:drop-shadow(0 0 8px #5ad8ff) drop-shadow(0 0 16px #8a5bff)}
+@keyframes crS{from{transform:rotate(0) scale(.9)}50%{transform:rotate(180deg) scale(1.1)}to{transform:rotate(360deg) scale(.9)}}@keyframes crP{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.crGo:disabled{filter:grayscale(.6);opacity:.6}
+.crRes{min-height:150px}.crStage{position:relative;width:150px;height:110px;display:flex;align-items:center;justify-content:center}
+.crRing{position:absolute;width:100px;height:100px;border-radius:50%;border:3px dashed #ffb04a;opacity:.8;animation:crRg 1.1s linear infinite}
+.crOrb{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffe27a 45%,#ff9a3a 100%);box-shadow:0 0 16px #ffc21f;animation:crOb 1.15s ease-in forwards}
+.crFly{position:absolute;width:30px;height:30px;left:calc(50% - 15px);top:calc(50% - 15px);animation:crIn 1.1s cubic-bezier(.5,0,.8,.6) forwards}.crFly svg{width:30px;height:30px;display:block}
+@keyframes crIn{from{transform:rotate(var(--a)) translateX(66px) rotate(calc(var(--a)*-1)) scale(1);opacity:1}to{transform:rotate(calc(var(--a) + 220deg)) translateX(0) rotate(calc((var(--a) + 220deg)*-1)) scale(.15);opacity:.2}}
+@keyframes crOb{from{transform:scale(.3)}to{transform:scale(1.7);filter:brightness(1.3)}}@keyframes crRg{to{transform:rotate(360deg)}}
+.crStage.boom .crRing,.crStage.boom .crOrb,.crStage.boom .crFly{display:none}.crStage.boom{animation:crSh .3s}
+@keyframes crSh{20%{transform:translate(-3px,2px)}40%{transform:translate(3px,-2px)}60%{transform:translate(-2px,-2px)}80%{transform:translate(2px,2px)}}
+.crFlash{position:absolute;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff,var(--c,#ffc21f) 60%,transparent 70%);animation:crFl .5s ease-out forwards}@keyframes crFl{to{transform:scale(9);opacity:0}}
+.crPt{position:absolute;left:calc(50% - 4px);top:calc(50% - 4px);width:8px;height:8px;border-radius:2px;animation:crPt .8s ease-out forwards}@keyframes crPt{from{transform:translate(0,0) scale(1) rotate(0)}to{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(240deg);opacity:0}}
+.crGlow{position:absolute;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--c,#ffc21f),transparent 68%);opacity:.55;animation:crGl 1.4s ease-in-out infinite alternate}@keyframes crGl{to{transform:scale(1.2);opacity:.85}}
+.crStage .crPop{position:relative}
+@media (prefers-reduced-motion:reduce){.crRing,.crFly,.crOrb,.crStage.boom,.crFlash,.crPt,.crGlow{animation:none}}
 </style>
 <style id="shopv2">
 /* ===================================================================
@@ -1837,7 +1862,11 @@ html:has(body.bossStorm),body.bossStorm{background:linear-gradient(180deg,#07081
 <div class="ovl" id="questSel" hidden><div class="panel wide bselp"><h3 class="gttl">每日任務</h3>
   <div class="qRs" id="qReset"></div><div id="qList"></div>
   <button type="button" class="btn ghost" id="questSelX">關閉</button></div></div>
-<div class="ovl" id="bag" hidden><div class="panel bagP"><button class="gx" id="bagX" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">背包</h3><div class="bcoin" id="bagCoin"></div><div class="shelf" id="bagShelf"></div><div class="bdet hid" id="bagDet"></div></div></div>
+<div class="ovl" id="bag" hidden><div class="panel bagP"><button class="gx" id="bagX" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">背包</h3><div class="bcoin" id="bagCoin"></div><div class="shelf" id="bagShelf"></div><button type="button" class="btn crBtn" id="bagCraft">合成</button><div class="bdet hid" id="bagDet"></div></div></div>
+<div class="ovl" id="craft" hidden><div class="panel wide bselp"><h3 class="gttl">合成</h3>
+  <div class="crOdds"><span class="g">寶石 1%</span><span class="p">派對模式 20%</span><span>5,000 金幣 10%</span><span>1,000 金幣 69%</span></div>
+  <div class="crG" id="crList"></div><div class="crRes" id="crRes"></div>
+  <button type="button" class="btn crGo" id="crGo">合成</button><button type="button" class="btn ghost" id="craftX">關閉</button></div></div>
 <div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div id="gStage"><div class="gtkp"><span class="gti"></span><b id="gTk">0</b></div><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll">10 連抽</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
   <button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
@@ -5189,6 +5218,33 @@ function bagRender(){
 function bagOpen(){if(phase!=='lobby')return;SFX.hold&&SFX.hold();bagSel='';bagRender();$('bag').hidden=false}
 function bagClose(q){if(!q)SFX.hold&&SFX.hold();$('bag').hidden=true}
 $('bagX').onclick=()=>bagClose();$('bag').addEventListener('click',e=>{if(e.target===$('bag'))bagClose()});
+// ===== 背包合成：同種道具 10 個合成 1 次；寶石 1%、派對模式 20%、5,000 金幣 10%、其餘 1,000 金幣 =====
+const CR_IT=['bomb','freeze','reroll','revive','previve'],CR_N=10;let crSel='',crBusy=false;
+const crRoll=()=>{const r=Math.random()*100;return r<1?'gem':r<21?'party':r<31?'c5000':'c1000'};
+const crOut={gem:{n:'寶石 ×1',ic:()=>GEMSVG},party:{n:'派對模式道具 ×1',ic:()=>ITSVG.party},c5000:{n:'金幣 +5,000',ic:()=>coinSvg()},c1000:{n:'金幣 +1,000',ic:()=>coinSvg()}};
+const crItem=k=>BAG_IT.find(x=>x.k===k);
+function crRender(){const its=CR_IT.map(crItem);
+  if(!CR_IT.includes(crSel))crSel=(its.find(x=>bagHave(x)>=CR_N)||its[0]).k;
+  const L=$('crList');L.innerHTML='';
+  its.forEach(it=>{const n=bagHave(it),b=document.createElement('button');b.type='button';b.className='cri'+(n>=CR_N?'':' no')+(crSel===it.k?' sel':'');
+    b.innerHTML='<span class="ic">'+bagIc(it)+'</span><b></b><small>'+n+' / '+CR_N+'</small>';b.querySelector('b').textContent=it.n;
+    b.onclick=()=>{if(crBusy)return;SFX.hold&&SFX.hold();crSel=it.k;crRender()};L.appendChild(b)});
+  const it=crItem(crSel),n=bagHave(it);$('crGo').disabled=crBusy||n<CR_N;$('crGo').textContent=n>=CR_N?'合成（消耗 '+it.n+' ×'+CR_N+'）':it.n+'不足 '+CR_N+' 個'}
+$('bagCraft').onclick=()=>{SFX.hold&&SFX.hold();crSel='';if(!crBusy)$('crRes').innerHTML='<p>同種道具 10 個，合成 1 次</p>';crRender();$('craft').hidden=false};
+$('craftX').onclick=()=>{SFX.hold&&SFX.hold();$('craft').hidden=true};
+$('crGo').onclick=()=>{const it=crItem(crSel);if(!it||crBusy||bagHave(it)<CR_N)return;
+  crBusy=true;INV[crSel]=(INV[crSel]|0)-CR_N;
+  const k=crRoll(),o=crOut[k],big=k==='gem'||k==='party',col={gem:'#5ad8ff',party:'#ff6fb5',c5000:'#ffc21f',c1000:'#ffe38a'}[k];
+  if(k==='gem')INV.gem=(INV.gem|0)+1;else if(k==='party')INV.party=(INV.party|0)+1;else addCoins(k==='c5000'?5000:1000);
+  invSave();SFX.hold&&SFX.hold();crRender();bagRender();
+  const R=$('crRes'),ic=bagIc(it);
+  R.innerHTML='<div class="crStage"><div class="crRing"></div><div class="crOrb"></div>'+Array.from({length:CR_N},(_,i)=>'<i class="crFly" style="--a:'+i*36+'deg;animation-delay:'+i*40+'ms">'+ic+'</i>').join('')+'</div><p>合成中…</p>';
+  setTimeout(()=>{const st=R.querySelector('.crStage');if(!st)return;st.classList.add('boom');st.style.setProperty('--c',col);st.insertAdjacentHTML('beforeend','<div class="crFlash"></div>');
+    for(let i=0;i<(big?22:14);i++){const e=document.createElement('u');e.className='crPt';const a=Math.PI*2*i/(big?22:14)+Math.random()*.3,d=50+Math.random()*(big?60:40);e.style.cssText='--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px;background:'+(big&&i%3===0?'#fff':col);st.appendChild(e)}
+    if(big){SFX.win&&SFX.win();vib([40,30,80])}else SFX.buy&&SFX.buy()},1150);
+  setTimeout(()=>{R.innerHTML='<div class="crStage boom" style="--c:'+col+'"><div class="crGlow"></div><div class="crPop'+(k==='gem'?' leg':'')+'">'+o.ic()+'</div></div><b>'+o.n+'</b>';
+    crBusy=false;crRender();bagRender()},1650)};
+
 document.querySelectorAll('#lobby .mascot').forEach(m=>{m.classList.add('bagable');m.setAttribute('role','button');m.setAttribute('aria-label','背包');
   const t=document.createElement('span');t.className='bagTag';
   t.innerHTML='<svg viewBox="0 0 48 52"><ellipse cx="24" cy="50" rx="15" ry="2.2" fill="#000" opacity=".2"/><path d="M18.500 11q5.500-9 11 0" fill="none" stroke="#6a2e0e" stroke-width="5" stroke-linecap="round"/><path d="M18.500 11q5.500-9 11 0" fill="none" stroke="#ffb066" stroke-width="2" stroke-linecap="round"/><path d="M4.500 31q-2.500 1-2.500 5v6q0 4 2.500 5h5.500V31z" fill="#e0642a" stroke="#6a2e0e" stroke-width="3" stroke-linejoin="round"/><path d="M43.500 31q2.500 1 2.500 5v6q0 4-2.500 5H38V31z" fill="#c9501c" stroke="#6a2e0e" stroke-width="3" stroke-linejoin="round"/><path d="M9 23q0-15.500 15-15.500T39 23v19a7.500 7.500 0 0 1-7.500 7.500h-15A7.500 7.500 0 0 1 9 42z" fill="#ff8a3d" stroke="#6a2e0e" stroke-width="3.500" stroke-linejoin="round"/><path d="M31 8.500Q39 11.500 39 23v19a7.500 7.500 0 0 1-7.500 7.500H28q8-1.500 8-9V23q0-9-5-14.500z" fill="#e0642a"/><path d="M13 17q11 6 22 0" fill="none" stroke="#6a2e0e" stroke-width="2.600" stroke-linecap="round"/><rect x="20.500" y="17" width="7" height="7.500" rx="2" fill="#ffe36a" stroke="#6a2e0e" stroke-width="2.200"/><circle cx="24" cy="21.500" r="1.200" fill="#6a2e0e"/><rect x="13.500" y="29" width="21" height="15" rx="5" fill="#ffc15e" stroke="#6a2e0e" stroke-width="2.800"/><path d="M13.500 34h21" stroke="#6a2e0e" stroke-width="2" stroke-dasharray="2.500 2" opacity=".8"/><circle cx="24" cy="38.500" r="2" fill="#fff6d0" stroke="#6a2e0e" stroke-width="1.600"/><path d="M13.500 19q1-6.500 6-9.500" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" opacity=".75"/></svg>';
