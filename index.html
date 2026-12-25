@@ -998,6 +998,18 @@ body.bossStorm #bHealMode{display:none}
 #apBuff.low .apC{animation:apblink .55s ease-in-out infinite alternate}
 @keyframes apblink{to{box-shadow:0 0 0 3px #ff3f3f,0 0 20px rgba(255,40,40,1)}}
 #apBuff.idle .apC{filter:grayscale(.75);opacity:.8;box-shadow:0 0 0 3px #8a8aa0}#apBuff.idle .apClk,#apBuff.idle .apX{display:none}
+#dpBuff{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#dpBuff[hidden]{display:none}
+#dpBuff .apC{position:relative;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff8e2,#ffd27a);box-shadow:0 0 0 3px #ffb21f,0 0 14px rgba(255,110,40,.9);display:grid;place-items:center;overflow:hidden}
+#dpBuff .apI{display:block;position:relative;z-index:1}#dpBuff .apI svg{width:34px;height:34px;display:block}
+#dpBuff .apClk{position:absolute;inset:0;z-index:2;border-radius:50%;background:conic-gradient(rgba(14,10,40,.72) calc(var(--p,0)*360deg),transparent 0)}
+#dpBuff .apTx{font-size:11px;font-weight:400;color:#fff;background:rgba(0,0,0,.7);padding:0 7px;border-radius:8px;line-height:15px;white-space:nowrap}
+#dpBuff .apX{position:absolute;top:-5px;right:-12px;font-style:normal;font-size:10px;line-height:14px;padding:0 5px;border-radius:7px;background:#ff3f8e;color:#fff;box-shadow:0 1px 0 #a3125a}
+#dpBuff.low .apC{animation:apblink .55s ease-in-out infinite alternate}
+@keyframes apblink{to{box-shadow:0 0 0 3px #ff3f3f,0 0 20px rgba(255,40,40,1)}}
+#dpBuff.idle .apC{filter:grayscale(.75);opacity:.8;box-shadow:0 0 0 3px #8a8aa0}#dpBuff.idle .apClk,#dpBuff.idle .apX{display:none}
+#apBuff:not([hidden])~#dpBuff{left:calc(50% + 58px)}
+#shop .sitem.gift.def{--gh:linear-gradient(#7cc4ff,#2b6fd6)}
 .twpot{display:flex;align-items:center;gap:10px}.twpot .tpI svg{width:40px;height:40px;display:block}.twpot .tpT{flex:1;line-height:1.3}.twpot .tpT small{display:block;font-size:12px;color:#4a4f7a}
 .twpot .btn.sm{padding:6px 14px;font-size:14px;min-width:64px}.twpot .btn[disabled]{opacity:.45}
 #bossHud .bhBar{position:relative;height:18px;border-radius:9px;background:#140d0a;box-shadow:0 0 0 2px #8a7038;overflow:hidden}
@@ -1723,6 +1735,7 @@ html:has(body.bossPumpkin),body.bossPumpkin{background:linear-gradient(180deg,#0
       <div class="bhName">樹精咕咕<small>森林守護者</small></div>
       <div class="bcombo" id="bossCombo"></div>
       <div id="apBuff" hidden><div class="apC"><span class="apI"></span><i class="apClk"></i></div><b class="apTx"></b><em class="apX">×2</em></div>
+       <div id="dpBuff" hidden><div class="apC"><span class="apI"></span><i class="apClk"></i></div><b class="apTx"></b></div>
     </div>
     <div class="bhBar"><i id="bossHpFill"></i><b id="bossHpTx">16,000 / 16,000</b></div>
     <div class="php"><span class="lab">我的 HP</span><div class="bar"><i id="myHpFill"></i></div><span class="hn" id="myHpTx">100</span></div>
@@ -3047,7 +3060,7 @@ const DEF_URL='wss://mqttgo.io:8084/mqtt',PFX='tetris-battle-gp/';
 const fixUrl=u=>(u||'').trim().replace(/:\/\/broker\.mqttgo\.io/i,'://mqttgo.io');
 // ===== 模組：本機儲存（localStorage／sessionStorage 鍵集中管理） =====
 TB.store=(()=>{
-  const KEY={mute:'tb-mute',items:'tb-items',tower:'tb-tower',quest:'tb-quest',mode:'tb-mode',dur:'tb-dur',best:'tb-best',name:'tb-name',url:'tb-url',ctl:'tb-c-',bgm:'tb-bgm',cam:'tb-cam',coins:'tb-coins',xp:'tb-xp',own:'tb-own',bgexp:'tb-bgexp',skt:'tb-skt',skin:'tb-skin',bg:'tb-bg',deco:'tb-deco',gacha:'tb-gacha',pets:'tb-pets',updated:'tb-updated',rejoin:'tb-rejoin',potion:'tb-potion',cbsolo:'tb-cbsolo',giftbuy:'tb-giftbuy',revbuy:'tb-revbuy'};
+  const KEY={mute:'tb-mute',items:'tb-items',tower:'tb-tower',quest:'tb-quest',mode:'tb-mode',dur:'tb-dur',best:'tb-best',name:'tb-name',url:'tb-url',ctl:'tb-c-',bgm:'tb-bgm',cam:'tb-cam',coins:'tb-coins',xp:'tb-xp',own:'tb-own',bgexp:'tb-bgexp',skt:'tb-skt',skin:'tb-skin',bg:'tb-bg',deco:'tb-deco',gacha:'tb-gacha',pets:'tb-pets',updated:'tb-updated',rejoin:'tb-rejoin',potion:'tb-potion',cbsolo:'tb-cbsolo',giftbuy:'tb-giftbuy',revbuy:'tb-revbuy',defpot:'tb-defpot',defbuy:'tb-defbuy'};
   const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}},SS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
   const getJSON=(k,d)=>{try{const v=JSON.parse(LS(k));return v==null?d:v}catch(e){return d}};
   const setJSON=(k,v)=>SS(k,JSON.stringify(v));
@@ -3281,6 +3294,26 @@ POTSVG='<svg viewBox="0 0 64 64" width="56" height="56"><ellipse cx="32" cy="61"
 potExp=()=>+(LS(K.potion)||0)||0,potLeft=()=>Math.max(0,potExp()-Date.now()),potOn=()=>potLeft()>0,
 mmss=ms=>{const t=Math.ceil(ms/1000);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 let apWas=false;
+// ===== 防禦藥水：使用後 10 分鐘內，BOSS 攻擊傷害變成 1（以現實時間計算，可續時）=====
+const DEF_DESC='使用後 10 分鐘內，BOSS 攻擊對你的傷害降為 1。可以在這裡直接使用，也可以在 BOSS 戰中點盾牌藥水圖示使用。',
+DEFSVG='<svg viewBox="0 0 64 64" width="56" height="56"><ellipse cx="32" cy="61" rx="18" ry="2.6" fill="#000" opacity=".2"/><path d="M25.5 14h13v12c9.5 4.5 15 11.5 15 20a10 10 0 0 1-10 10h-23a10 10 0 0 1-10-10c0-8.5 5.5-15.5 15-20z" fill="#e6f6ff" stroke="#1d3a6e" stroke-width="4" stroke-linejoin="round"/><path d="M11.7 40h40.6c.9 2 1.2 4 1.2 6a10 10 0 0 1-10 10h-23a10 10 0 0 1-10-10c0-2 .3-4 1.2-6z" fill="#3d9bff"/><path d="M32 34l10 4v6c0 6-5 10-10 12-5-2-10-6-10-12v-6z" fill="#fff" stroke="#1d3a6e" stroke-width="2.5" stroke-linejoin="round"/><rect x="24" y="5" width="16" height="10" rx="3" fill="#c98b4a" stroke="#1d3a6e" stroke-width="3"/></svg>',
+SHARDSVG='<svg viewBox="0 0 64 64" width="56" height="56"><ellipse cx="32" cy="60" rx="17" ry="2.6" fill="#000" opacity=".2"/><path d="M28 4l22 18-8 32-24 2-6-30z" fill="#a77bff" stroke="#3a1d6e" stroke-width="3.5" stroke-linejoin="round"/><path d="M28 4l4 24 18-6M32 28l10 26M32 28L12 26" fill="none" stroke="#e7d8ff" stroke-width="2.5" stroke-linejoin="round"/><path d="M51 40l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/></svg>';
+const defExp=()=>+(LS(K.defpot)||0)||0,defLeft=()=>Math.max(0,defExp()-Date.now()),defOn=()=>defLeft()>0;
+function drinkDef(){
+  if((INV.dpotion|0)<=0){SFX.rotFail();toast('沒有防禦藥水，可到商店「禮盒」購買防禦禮盒',1800);return false}
+  INV.dpotion=(INV.dpotion|0)-1;invSave();SS(K.defpot,String(Math.max(Date.now(),defExp())+POT_MS));
+  SFX.hold();vib(30);toast('防禦藥水生效！BOSS 傷害降為 1（剩 '+mmss(defLeft())+'）',2200);defUI();return true}
+let dpWas=false;
+function defUI(){
+  const on=defOn(),have=INV.dpotion|0;
+  if(dpWas&&!on){dpWas=false;toast('防禦藥水效果結束',1800)}else if(on)dpWas=true;
+  const el=$('dpBuff');
+  if(el){const show=!!(BOSS&&BOSS.on&&!noHurt(BOSS.bt))&&(on||have>0);el.hidden=!show;
+    if(show){const ic=el.querySelector('.apI');if(!ic.firstChild)ic.innerHTML=DEFSVG;
+      el.classList.toggle('idle',!on);el.classList.toggle('low',on&&defLeft()<60000);
+      el.style.setProperty('--p',on?String(1-defLeft()/POT_MS):'0');
+      el.querySelector('.apTx').textContent=on?mmss(defLeft()):'防禦 ×'+have}}
+  const pd=document.querySelector('#bagDet .dd[data-def]');if(pd&&!$('bag').hidden){const t=(on?'效果中，剩 '+mmss(defLeft())+'。':'')+DEF_DESC;if(pd.textContent!==t)pd.textContent=t}}
 function drinkPotion(){
   if((INV.apotion|0)<=0){SFX.rotFail();toast('沒有攻擊藥水，可到商店購買（1,000 金幣）',1800);return false}
   INV.apotion=(INV.apotion|0)-1;invSave();SS(K.potion,String(Math.max(Date.now(),potExp())+POT_MS));
@@ -3299,7 +3332,7 @@ function apUI(){
   if(ts){const ti=$('twPotI');if(ti&&!ti.firstChild)ti.innerHTML=POTSVG;
     ts.textContent=(on?'剩 '+mmss(potLeft())+'・':'')+'擁有 '+have+' 瓶・攻擊 ×'+POT_MUL;
     const b=$('twPotB');b.disabled=have<=0;b.textContent=on?'續杯':'使用'}}
-setInterval(()=>{try{apUI()}catch(e){}},500);
+setInterval(()=>{try{apUI();defUI()}catch(e){}},500);
 const SOLOK=k=>k==='mara'||k==='cubes';   // 單人模式（不連線）
 const okCfg=c=>({mode:['ko','spr','mara','cube','cubes','boss'].includes(c&&c.mode)?c.mode:'surv',dur:[120,180,300].includes(c&&+c.dur)?+c.dur:120,items:ITEM_MODE_OPEN&&!!(c&&c.items),bt:btKey(c&&c.bt),fl:flOf(c)});
 // 模式：大廳的模式卡決定（mara＝單人，不連線）
@@ -3634,7 +3667,7 @@ function mkOpp(id,i){const f=document.createElement('div');f.className='frame op
   const q=c=>f.querySelector(c),name=nameOf(id),lv=lvOf(id);q('.oname span').textContent='Lv.'+lv+' '+name;if(roster.length>2)setAv(q('.oname i'),id,'');
   return{id,name,lv,s:'0'.repeat(W*H),h:-1,q:'',a:0,p:0,g:'',l:0,dead:false,place:0,m:{},
     el:{f,ok1:q('.ok1'),ok2:q('.ok2'),cv:q('.oc'),box:q('.ob'),hold:q('.oh'),next:q('.on'),s1:q('.os1'),s2:q('.os2'),garb:q('.og'),meter:q('.meter'),ko:q('.ko')}}}
-function begin(seed,ids,cfg){$('over').classList.remove('twAuto');twTrans=twAuto;twAuto=false;clearTimeout(twAutoT);twAutoT=0;clearMatch();MC=okCfg(cfg);KOS={};clearTimeout(endT);if(MC.mode==='boss')return beginBoss(seed,ids);if(MC.mode==='cube'||MC.mode==='cubes')return beginCube(seed,ids);$('game').classList.toggle('mko',MC.mode==='ko');document.body.classList.toggle('mko',MC.mode==='ko');
+function begin(seed,ids,cfg){$('over').classList.remove('twAuto');twTrans=twAuto;twAuto=false;clearTimeout(twAutoT);twAutoT=0;clearMatch();MC=okCfg(cfg);petMatch();KOS={};clearTimeout(endT);if(MC.mode==='boss')return beginBoss(seed,ids);if(MC.mode==='cube'||MC.mode==='cubes')return beginCube(seed,ids);$('game').classList.toggle('mko',MC.mode==='ko');document.body.classList.toggle('mko',MC.mode==='ko');
   $('game').classList.toggle('mspr',MC.mode==='spr');$('game').classList.toggle('mmara',MC.mode==='mara');
   $('lSent').innerHTML=isBat()?'LINES<br>SENT':'LINES';$('lLv').textContent=MC.mode==='spr'?'LEFT':'LEVEL';
   {const d=$('meBox').querySelector('.res');if(d)d.remove()}roster=[...new Set(ids)];alive=new Set(roster);
@@ -4137,12 +4170,12 @@ const lvBonus=l=>20+l*5;
 function lvUI(){const i=lvInfo(XP.t);$('lvN').textContent=i.l;$('lvtip').innerHTML='<b>Lv.'+i.l+'　'+lvTitle(i.l)+'</b><small>'+(i.n?'還差 '+(i.n-i.c)+' XP 升級到 Lv.'+(i.l+1):'已達最高等級')+'</small>';
   $('lvX').innerHTML=i.n?i.c+'<u>/</u>'+i.n+'<em> XP</em>':'MAX';$('lvF').style.width=(i.n?i.c/i.n*100:100)+'%'}
 function xpGain(o){const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
-  if(md==='cubes')return Math.round(Math.floor(Math.max(0,G.score|0)/100)*10*(1+PETB().xp));   // 單人方塊：100 分 = 10 經驗（寵物加成照算）
-  if(md==='cube')return Math.round((Math.floor((G.score||0)/100)*10+(pl===1?70:0))*(1+PETB().xp));   // 魔術方塊：每 100 分 10 經驗，第一名另加 70
+  if(md==='cubes')return Math.round(Math.floor(Math.max(0,G.score|0)/100)*10*(1+PETM().xp));   // 單人方塊：100 分 = 10 經驗（寵物加成照算）
+  if(md==='cube')return Math.round((Math.floor((G.score||0)/100)*10+(pl===1?70:0))*(1+PETM().xp));   // 魔術方塊：每 100 分 10 經驗，第一名另加 70
   if(md==='mara'){P.push(['參加',5],['消行',G.lines],['關卡',(G.lv-1)*5]);if(o.cls==='win')P.push(['破關',100])}
   else{P.push(['參加',20],['名次',pl===1?50:pl===2&&n>2?25:pl===3&&n>3?12:0],['消行',Math.min(40,G.lines)]);
     if(md==='ko')P.push(['KO',(KOS[me.id]||0)*10]);if(md!=='spr')P.push(['攻擊',Math.min(40,G.sent)])}
-  {const v=P.reduce((a,p)=>a+p[1],0);return md==='boss'?Math.round(v*(1+PETB().xp)):v}}
+  {const v=P.reduce((a,p)=>a+p[1],0);return md==='boss'?Math.round(v*(1+PETM().xp)):v}}
 function addCoins(n){COIN.n=Math.max(0,COIN.n+n);SS(K.coins,String(COIN.n));coinUI()}
 // 每日任務：魔術方塊連線對戰（分數 > 200 才算一場），每天 00:00 重置，每個任務每天只能領一次
 const QMIN=200,QDEF=[{need:5,tix:5,t:'完成 5 場魔術方塊連線對戰'},{need:10,tix:5,t:'完成 10 場魔術方塊連線對戰'}];
@@ -4339,7 +4372,9 @@ function renderItems(box){
     box.appendChild(d)})}
 // ===== 禮盒：10 連抽禮盒（扭蛋券 ×10，2999 金幣，每週限購 2 次；週一 00:00 重置）=====
 const GIFT_P=2999,GIFT_N=10,GIFT_LIM=2;
-const weekUsed=key=>{try{const o=JSON.parse(LS(key)||'null');return o&&o.w===twWeek()?Math.max(0,o.n|0):0}catch(e){return 0}};
+const weekUsed=key=>{try{const o=JSON.parse(LS(key)||'null');return o&&o.w===(key===K.defbuy?dayKey():twWeek())?Math.max(0,o.n|0):0}catch(e){return 0}};
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayResetIn=()=>{const d=new Date(),m=Math.ceil((new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)-d)/6e4);return m>=60?Math.floor(m/60)+' 小時 '+m%60+' 分':m+' 分'};
 const giftUsed=()=>weekUsed(K.giftbuy);
 const GIFTSVG=(()=>{const tk=(r,x,y,c1,c2,d)=>'<g transform="translate('+x+' '+y+') rotate('+r+')"><g class="gbt" style="animation-delay:'+d+'s"><path d="M-21-13h42a3 3 0 0 1 3 3v6a5 5 0 0 0 0 10v6a3 3 0 0 1-3 3h-42a3 3 0 0 1-3-3v-6a5 5 0 0 0 0-10v-6a3 3 0 0 1 3-3z" fill="url(#'+c1+')" stroke="#8a5a00" stroke-width="2.4" stroke-linejoin="round"/><path d="M-12-8v16" stroke="#b27800" stroke-width="2" stroke-dasharray="2.5 3" stroke-linecap="round"/><path d="M6-7l2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5-3.6-3.5 5-.7z" fill="#fff6c4" stroke="#b27800" stroke-width="1.3" stroke-linejoin="round"/></g></g>';
   const sp=(x,y,z,d)=>'<g transform="translate('+x+' '+y+') scale('+z+')"><path class="gbs" style="animation-delay:'+d+'s" d="M0-10C1.5-3 3-1.5 10 0 3 1.5 1.5 3 0 10-1.5 3-3 1.5-10 0-3-1.5-1.5-3 0-10z" fill="#fff" stroke="#ffd23f" stroke-width="1.5"/></g>';
@@ -4400,7 +4435,11 @@ const revBoxSvg=()=>{
   +sp(30,40,1.1,0)+sp(190,96,.8,.6)+sp(16,112,.6,1.1)+sp(150,8,.7,.3)+sp(210,68,.55,.9)
   +'</svg>'};
 const GIFTS=()=>[
-  {id:'rev',theme:'rev',tag:'新品',isNew:1,key:K.revbuy,P:REV_P,lim:REV_LIM,name:'復活大富翁禮盒',art:revBoxSvg(),
+  {id:'def',theme:'def',tag:'新品',isNew:1,daily:1,key:K.defbuy,P:5000,lim:1,name:'防禦禮盒',art:DEFSVG.replace('width="56" height="56"','width="120" height="120"'),
+    items:[{ic:DEFSVG,n:'防禦藥水',q:1,hint:'10 分鐘內 BOSS 傷害降為 1'},{ic:SHARDSVG,n:'神秘碎片',q:1}],
+    give:()=>{INV.dpotion=(INV.dpotion|0)+1;INV.shard=(INV.shard|0)+1;invSave()},
+    ok:()=>'購買成功：防禦禮盒！防禦藥水 +1、神秘碎片 +1'},
+  {id:'rev',theme:'rev',tag:'限量禮盒',key:K.revbuy,P:REV_P,lim:REV_LIM,name:'復活大富翁禮盒',art:revBoxSvg(),
    items:[{ic:previveIc(),n:'個人復活書',q:REV_PREV},{ic:ITSVG.revive,n:'全員復活書',q:REV_ALL}],
    give:()=>{INV.previve=(INV.previve|0)+REV_PREV;INV.revive=(INV.revive|0)+REV_ALL;invSave()},
    ok:()=>'購買成功：復活大富翁禮盒！個人復活書 +'+REV_PREV+'（共 '+(INV.previve|0)+'）、全員復活書 +'+REV_ALL+'（共 '+(INV.revive|0)+'）'},
@@ -4413,31 +4452,42 @@ function giftCard(g){
   const d=document.createElement('div');d.className='sitem gift '+g.theme;d.dataset.g=g.id;
   d.innerHTML='<div class="ghd"><div class="gtag'+(g.isNew?' new':'')+'">'+g.tag+'</div><div class="gpv"></div></div>'
     +'<div class="ginf"><div class="nm"></div><div class="gcont">'+g.items.map(it=>'<div class="gsl"><div class="gic">'+it.ic+'<em class="gq">×'+it.q+'</em></div><b>'+it.n+'</b>'+(it.hint?'<small>'+it.hint+'</small>':'')+'</div>').join('')+'</div></div>'
-    +'<div class="glim"><span>每週限購 '+g.lim+' 次</span><div class="pps">'+Array.from({length:g.lim},(_,i)=>'<i class="'+(i<left?'':'off')+'"></i>').join('')+'</div><em>剩餘 '+left+' / '+g.lim+'</em></div>'
-    +'<div class="grst">'+(left?'':'已達本週上限，')+twResetIn()+'後重置（每週一 00:00）</div><button class="bb"></button>';
+    +'<div class="glim"><span>'+(g.daily?'每日':'每週')+'限購 '+g.lim+' 次</span><div class="pps">'+Array.from({length:g.lim},(_,i)=>'<i class="'+(i<left?'':'off')+'"></i>').join('')+'</div><em>剩餘 '+left+' / '+g.lim+'</em></div>'
+    +'<div class="grst">'+(left?'':g.daily?'已達今日上限，':'已達本週上限，')+(g.daily?dayResetIn()+'後重置（每天 00:00）':twResetIn()+'後重置（每週一 00:00）')+'</div><button class="bb"></button>';
   d.querySelector('.gpv').innerHTML=g.art;d.querySelector('.nm').textContent=g.name;
   const bb=d.querySelector('.bb');
-  const paint=()=>{bb.className='bb'+(left<=0?' dis':COIN.n<g.P?' poor':'');bb.innerHTML=left<=0?'本週已售完':coinSvg()+g.P.toLocaleString()};paint();
+  const paint=()=>{bb.className='bb'+(left<=0?' dis':COIN.n<g.P?' poor':'');bb.innerHTML=left<=0?(g.daily?'今日':'本週')+'已售完':coinSvg()+g.P.toLocaleString()};paint();
   let armT=0,armed=false;
   bb.onclick=()=>{
-    if(left<=0){SFX.rotFail();toast('本週已達限購 '+g.lim+' 次，每週一 00:00 重置',2200);return}
+    if(left<=0){SFX.rotFail();toast(g.daily?'今日已達限購 '+g.lim+' 次，每天 00:00 重置':'本週已達限購 '+g.lim+' 次，每週一 00:00 重置',2200);return}
     if(COIN.n<g.P){SFX.rotFail();toast('金幣不足，還差 '+(g.P-COIN.n).toLocaleString()+' 枚',2000);return}
     if(!armed){armed=true;bb.classList.add('arm');bb.textContent='再點一次確認購買';clearTimeout(armT);armT=setTimeout(()=>{armed=false;bb.classList.remove('arm');paint()},3000);return}
     clearTimeout(armT);if(weekUsed(g.key)>=g.lim){renderShop();return}
-    addCoins(-g.P);g.give();SS(g.key,JSON.stringify({w:twWeek(),n:weekUsed(g.key)+1}));
+    addCoins(-g.P);g.give();SS(g.key,JSON.stringify({w:g.daily?dayKey():twWeek(),n:weekUsed(g.key)+1}));
     SFX.buy();toast(g.ok(),2800);renderShop();const nd=$('sgrid').querySelector('[data-g="'+g.id+'"]');if(nd)reflow(nd,'buy')};
   return d}
 function renderGifts(box){GIFTS().forEach(g=>box.appendChild(giftCard(g)))}
-// 寵物用品：狗骨頭、草、西瓜（目前只展示，暫不開放購買）
-function renderPetItems(box){
+// 寵物用品：狗骨頭、草、西瓜、蘋果（目前只展示，暫不開放購買）
+const FOOD_P=1000,FOOD_ADD=50,FOODS=(()=>{
   const BONE='<svg viewBox="0 0 64 64" width="56" height="56"><g transform="rotate(-35 32 32)"><rect x="15" y="26" width="34" height="12" rx="5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="13" cy="25" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="13" cy="39" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="51" cy="25" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><circle cx="51" cy="39" r="7.5" fill="#fff4dc" stroke="#8a5a2b" stroke-width="3"/><rect x="16" y="27.5" width="32" height="9" rx="4" fill="#fff4dc"/></g></svg>';
   const GRASS='<svg viewBox="0 0 64 64" width="56" height="56"><path d="M14 56C12 40 10 28 6 16c8 6 12 16 14 28z" fill="#62c75a" stroke="#2c7a34" stroke-width="3" stroke-linejoin="round"/><path d="M26 56C26 38 24 22 22 6c8 8 12 24 10 50z" fill="#7be06f" stroke="#2c7a34" stroke-width="3" stroke-linejoin="round"/><path d="M40 56C42 40 46 28 54 18c0 14-4 28-8 38z" fill="#62c75a" stroke="#2c7a34" stroke-width="3" stroke-linejoin="round"/><path d="M8 57h48" stroke="#8a5a2b" stroke-width="4" stroke-linecap="round"/></svg>';
   const MELON='<svg viewBox="0 0 64 64" width="56" height="56"><path d="M5 20h54a27 27 0 0 1-54 0z" fill="#3fae4a" stroke="#1f6b2c" stroke-width="3" stroke-linejoin="round"/><path d="M10 20h44a22 22 0 0 1-44 0z" fill="#eaf7d0"/><path d="M13 20h38a19 19 0 0 1-38 0z" fill="#ff5a6e"/><g fill="#3a1a22"><ellipse cx="24" cy="28" rx="1.8" ry="2.8" transform="rotate(-15 24 28)"/><ellipse cx="32" cy="34" rx="1.8" ry="2.8"/><ellipse cx="40" cy="28" rx="1.8" ry="2.8" transform="rotate(15 40 28)"/></g></svg>';
-  [{n:'狗骨頭',ic:BONE,d:'給小白的點心，之後可以拿來餵牠'},{n:'草',ic:GRASS,d:'給兔兔的點心，之後可以拿來餵牠'},{n:'西瓜',ic:MELON,d:'給水豚君的點心，之後可以拿來餵牠'}].forEach(it=>{
+  const APPLE='<svg viewBox="0 0 64 64" width="56" height="56"><path d="M32 19c6-6 24-6 24 14 0 14-9 25-16 25-3 0-5-2-8-2s-5 2-8 2C17 58 8 47 8 33c0-20 18-20 24-14z" fill="#ff5a5f" stroke="#8a1f2b" stroke-width="3" stroke-linejoin="round"/><path d="M32 19c0-6 1-10 5-14" fill="none" stroke="#6b4424" stroke-width="4" stroke-linecap="round"/><path d="M35 12c4-7 12-8 16-5-3 6-10 8-16 5z" fill="#62c75a" stroke="#2c7a34" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="19" cy="30" rx="4" ry="7" transform="rotate(25 19 30)" fill="#fff" opacity=".55"/></svg>';
+  return{dog:{n:'狗骨頭',ic:BONE,to:'小白'},bunny:{n:'草',ic:GRASS,to:'兔兔'},capy:{n:'西瓜',ic:MELON,to:'水豚君'},alpaca:{n:'蘋果',ic:APPLE,to:'草泥馬'}}})();
+const foodN=k=>INV['food_'+k]|0;
+function renderPetItems(box){
+  Object.entries(FOODS).forEach(([k,f])=>{
     const d=document.createElement('div');d.className='sitem itm';
-    d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis">即將開放</button>';
-    d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d;
-    d.children[3].onclick=()=>{SFX.rotFail();toast(it.n+'尚未開放購買，敬請期待',1800)};box.appendChild(d)})}
+    d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb"></button>';
+    d.children[0].innerHTML=f.ic;d.children[1].textContent=f.n;d.children[2].textContent='給'+f.to+'的點心，飢餓度 +'+FOOD_ADD+'%。到寵物頁面餵食。';
+    if(foodN(k)){const tg=document.createElement('span');tg.className='tag';tg.textContent='擁有 '+foodN(k);d.children[0].appendChild(tg)}
+    const bb=d.children[3];let armed=false,tm=0;
+    const paint=()=>{bb.className='bb'+(COIN.n<FOOD_P?' poor':'');bb.innerHTML=coinSvg()+FOOD_P.toLocaleString()};paint();
+    bb.onclick=()=>{
+      if(COIN.n<FOOD_P){SFX.rotFail();toast('金幣不足，還差 '+(FOOD_P-COIN.n).toLocaleString()+' 枚',2000);return}
+      if(!armed){armed=true;bb.classList.add('arm');bb.textContent='再點一次確認購買';clearTimeout(tm);tm=setTimeout(()=>{armed=false;paint()},3000);return}
+      clearTimeout(tm);addCoins(-FOOD_P);INV['food_'+k]=foodN(k)+1;invSave();SFX.buy();toast('購買成功：'+f.n+'（共 '+foodN(k)+' 個）',2000);renderShop()};
+    box.appendChild(d)})}
 let lastSHT='';
 function renderShop(){const g=$('sgrid'),same=lastSHT===SHT,st=g.scrollTop;g.classList.toggle('enter',!same);$('shboard').classList.toggle('lite',SHT==='ctl');renderShop0();lastSHT=SHT;if(same)g.scrollTop=st}
 function renderShop0(){if(!owns('bg',EQ.bg)||!owns('deco',EQ.deco))applyLook();const list=SHT==='skin'?SKINS:SHT==='deco'?DECOS:BGS,box=$('sgrid');camPark();box.innerHTML='';
@@ -4544,7 +4594,7 @@ function releaseGpBlob(){
 function loadGPFrame(seed){
   const html=getGPHtml();
   if(!html)return;
-  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}html,body,body.boss,body.lava{background:transparent!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETB().sc+(BOSS.on&&BOSS.bt==='tower'?PETB().tw:0))+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_SOLO='+(MC.mode==='cubes'?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
+  const inj='<style>html,body{box-sizing:border-box}'+(BOSS.on?'body{padding:0!important}html,body,body.boss,body.lava{background:transparent!important}':'')+'</style><script>window.GP_SEED='+(seed|0)+';window.GP_PETB='+(1+PETM().sc+(BOSS.on&&BOSS.bt==='tower'?PETM().tw:0))+';window.GP_BOSS='+(BOSS.on?1:0)+';window.GP_SOLO='+(MC.mode==='cubes'?1:0)+';window.GP_LAVA='+(BOSS.on&&(BOSS.bt==='lava'||BOSS.bt==='mini')?1:0)+';'+cbSkinJs()+'<\/script>';
   const full=html.replace('</head>',inj+'</head>');
   releaseGpBlob();
   try{
@@ -4631,7 +4681,7 @@ function cbTeardown(){try{bossTeardown()}catch(e){}if($('cbPlay'))$('cbPlay').cl
   clearTimeout(window._gpReleaseT);
   window._gpReleaseT=setTimeout(function(){if(!cbOn){releaseGpBlob();try{$('cbFrame').removeAttribute('src');$('cbFrame').srcdoc=''}catch(e){}}},12000)}
 function beginCube(seed,ids){
-  {const b=PETB();if(b.l){const p=PET_DEF.find(x=>x.k===b.k);if(b.tw){if(MC.mode==='boss'&&MC.bt==='tower')setTimeout(()=>toast(p.n+' 出戰！暴風高塔分數 +'+pct(b.tw),2200),900)}else setTimeout(()=>toast(p.n+' 出戰！分數 +'+pct(b.sc)+'・經驗 +'+pct(b.xp),2200),900)}}
+  {const b=PETM();if(b.l&&!b.z){const p=PET_DEF.find(x=>x.k===b.k);if(b.tw){if(MC.mode==='boss'&&MC.bt==='tower')setTimeout(()=>toast(p.n+' 出戰！暴風高塔分數 +'+pct(b.tw),2200),900)}else setTimeout(()=>toast(p.n+' 出戰！分數 +'+pct(b.sc)+'・經驗 +'+pct(b.xp),2200),900)}}
   roster=[...new Set(ids)];alive=new Set(roster);cbOn=true;cbGo=false;cbReady=false;
   $('game').classList.remove('mko','mspr','mmara');document.body.classList.remove('mko');
   {const d=$('meBox').querySelector('.res');if(d)d.remove()}
@@ -4703,18 +4753,31 @@ const gAt=(ms,f)=>gTm.push(setTimeout(f,ms));
 // ===== 寵物系統：狗、貓。解鎖要 20 寶石；基礎 分數／經驗 +0.2%，每升 1 級再 +0.2%，升級 1 萬金幣 =====
 const GEMSVG='<svg viewBox="0 0 64 64"><ellipse cx="32" cy="61" rx="17" ry="2.6" fill="#000" opacity=".2"/><polygon points="22,25 42,25 48,8 16,8" fill="#bff3ff"/><polygon points="6,25 16,8 22,25" fill="#6ad6f8"/><polygon points="58,25 48,8 42,25" fill="#38a8ec"/><polygon points="6,25 22,25 32,58" fill="#2f9be0"/><polygon points="22,25 42,25 32,58" fill="#74dcff"/><polygon points="42,25 58,25 32,58" fill="#1b78cc"/><path d="M32 58L6 25L16 8H48L58 25Z" fill="none" stroke="#0e3a84" stroke-width="4" stroke-linejoin="round"/><path d="M6 25H58M22 25L16 8M42 25L48 8M22 25L32 58L42 25" fill="none" stroke="#0e3a84" stroke-width="2" stroke-linejoin="round" opacity=".5"/><polygon points="20,11 30,11 27,21 22,21" fill="#fff" opacity=".7"/><polygon points="53.0,9.0 54.4,13.6 59.0,15.0 54.4,16.4 53.0,21.0 51.6,16.4 47.0,15.0 51.6,13.6" fill="#fff"/><polygon points="10.0,46.0 11.0,49.0 14.0,50.0 11.0,51.0 10.0,54.0 9.0,51.0 6.0,50.0 9.0,49.0" fill="#fff"/></svg>';
 ITSVG.gem=GEMSVG.replace('<svg ','<svg width="64" height="64" ');
-const PET_DEF=[{k:'dog',n:'小白',sp:'比熊犬',d:'蓬鬆又愛撒嬌的比熊犬，圓圓的大頭像棉花糖。'},{k:'bunny',n:'兔兔',sp:'小白兔',d:'耳朵長長的小白兔，心情好的時候會原地蹦蹦跳。'},{k:'capy',n:'水豚君',sp:'水豚',d:'悠哉又穩重的水豚，天塌下來也不慌，頭上還頂著一顆柚子。',tw:.005}],PET_GEM=20,PET_UP=10000,PET_MAX=30,PET_STEP=.002;
+const PET_DEF=[{k:'dog',n:'小白',sp:'比熊犬',d:'蓬鬆又愛撒嬌的比熊犬，圓圓的大頭像棉花糖。'},{k:'bunny',n:'兔兔',sp:'小白兔',d:'耳朵長長的小白兔，心情好的時候會原地蹦蹦跳。'},{k:'capy',n:'水豚君',sp:'水豚',d:'悠哉又穩重的水豚，天塌下來也不慌，頭上還頂著一顆柚子。',tw:.005},{k:'alpaca',n:'草泥馬',sp:'羊駝',d:'毛茸茸像一朵會走路的雲，脖子長長、眼睛圓圓，脖子上繫著粉紅蝴蝶結。',tw:.005}],PET_GEM=20,PET_UP=10000,PET_MAX=30,PET_STEP=.002;
 let PETS={own:{},eq:'',hg:{}};try{const o=JSON.parse(LS(K.pets)||'{}');if(o&&typeof o==='object')PETS={own:o.own||{},eq:o.eq||'',hg:o.hg&&typeof o.hg==='object'?o.hg:{}};if(PETS.own.cat){PETS.own.bunny=Math.max(PETS.own.bunny|0,PETS.own.cat);delete PETS.own.cat}if(PETS.eq==='cat')PETS.eq='bunny'}catch(e){}
 const petSave=()=>SS(K.pets,JSON.stringify(PETS)),petLv=k=>PETS.own[k]|0,pct=v=>(Math.round(v*1000)/10).toFixed(1)+'%';
-function PETB(){const l=PETS.eq?petLv(PETS.eq):0,d=PET_DEF.find(x=>x.k===PETS.eq),tw=d&&d.tw;   // 水豚：只在暴風高塔加成（每級 +0.5%），其他模式與經驗都沒有
-  return{k:PETS.eq,l,sc:tw?0:l*PET_STEP,xp:tw?0:l*PET_STEP,tw:tw?l*tw:0}}
+function PETB(){const l=PETS.eq?petLv(PETS.eq):0,d=PET_DEF.find(x=>x.k===PETS.eq),tw=d&&d.tw;   // 水豚、草泥馬：只在暴風高塔加成（每級 +0.5%），其他模式與經驗都沒有
+  const z=l>0&&petStarved(PETS.eq),m=z?0:l;
+  return{k:PETS.eq,l,z,sc:tw?0:m*PET_STEP,xp:tw?0:m*PET_STEP,tw:tw?m*tw:0}}
 let PSEL='dog';
-// 飢餓度：純顯示，目前不影響任何加成或功能（點心餵食尚未開放）。依真實時間慢慢下降，約 25 小時從滿到空。
-const HG_MAX=100,HG_RATE=4;
+// 飢餓度：每小時 -2、出戰寵物每場對戰 -8；歸零時能力無法發動。用專屬點心恢復。
+const HG_MAX=100,HG_RATE=2,HG_MATCH=8;
 function petHg(k){let h=PETS.hg[k];if(!h){h=PETS.hg[k]={v:HG_MAX,t:Date.now()};petSave()}
   return Math.max(0,Math.min(HG_MAX,h.v-(Date.now()-h.t)/36e5*HG_RATE))}
+const petStarved=k=>petLv(k)>0&&petHg(k)<.5;
+let MPB=null,hgWarned='';   // MPB：本場開打時的寵物加成（扣飢餓度之前先記下）
+const PETM=()=>MPB||PETB();
+function petMatch(){MPB=PETB();const k=PETS.eq;if(!k||!petLv(k))return;
+  if(MPB.z){const n=PET_DEF.find(x=>x.k===k).n;setTimeout(()=>toast(n+' 肚子空空，能力無法發動！請餵食'+FOODS[k].n,3200),900);return}
+  PETS.hg[k]={v:Math.max(0,petHg(k)-HG_MATCH),t:Date.now()};petSave()}
+function petFeed(k){const f=FOODS[k];
+  if(!foodN(k)){SFX.rotFail();toast('沒有'+f.n+'，可到商店「寵物」購買',2000);return}
+  if(petHg(k)>=HG_MAX-.5){toast('已經吃得很飽了',1600);return}
+  INV['food_'+k]=foodN(k)-1;invSave();PETS.hg[k]={v:Math.min(HG_MAX,petHg(k)+FOOD_ADD),t:Date.now()};petSave();hgWarned='';SFX.buy();PET3D.pat();toast('餵了'+f.n+'！飢餓度 '+Math.round(petHg(k))+'%',1800);petUI()}
+setInterval(()=>{try{const k=PETS.eq;if(!k||!petStarved(k)){hgWarned='';return}
+  if(hgWarned!==k&&document.body.dataset.scr==='lobby'){hgWarned=k;toast(PET_DEF.find(x=>x.k===k).n+' 餓扁了！能力無法發動，快餵食'+FOODS[k].n,3200)}}catch(e){}},1500);
 function hgHtml(k){if(!petLv(k))return'';const v=petHg(k),r=Math.round(v),c=v>=60?'#2fbf6e':v>=30?'#ffb020':'#ff5a4a',w=v>=60?'吃得飽飽':v>=30?'有點餓':v>0?'好餓':'肚子空空';
-  return '<div class="pst"><span>飢餓度</span><b>'+w+' '+r+'%</b></div><div style="height:10px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);margin:2px 0 4px"><i style="display:block;height:100%;width:'+r+'%;background:'+c+';border-radius:6px;transition:width .3s"></i></div><p style="font-size:12px;opacity:.75;margin:0 0 4px">飢餓度目前不影響加成，之後可用點心餵食。</p>'}
+  return '<div class="pst"><span>飢餓度</span><b>'+w+' '+r+'%</b></div><div style="height:10px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);margin:2px 0 4px"><i style="display:block;height:100%;width:'+r+'%;background:'+c+';border-radius:6px;transition:width .3s"></i></div><p style="font-size:12px;opacity:.75;margin:0 0 4px">'+(petStarved(k)?'<b style="color:#ff5a4a">肚子空空，能力無法發動！</b> ':'')+'每小時 -'+HG_RATE+'，出戰每場 -'+HG_MATCH+'。</p><button type="button" class="btn alt" id="petFeed" style="width:100%;font-size:14px;padding:8px">餵食'+FOODS[k].n+'（擁有 '+foodN(k)+'）</button>'}
 function petUI(){
   $('petGem').innerHTML=GEMSVG+'<b>'+(INV.gem|0)+'</b>';$('petCoin').innerHTML=coinSvg()+'<b>'+COIN.n.toLocaleString()+'</b>';
   const tb=$('petTabs');tb.innerHTML='';
@@ -4724,6 +4787,7 @@ function petUI(){
   $('petInfo').innerHTML='<h3>'+p.n+'<small>'+p.sp+(eq?' ・ 出戰中':'')+'</small></h3><p>'+p.d+'</p>'+hgHtml(PSEL)
     +(p.tw?'<div class="pst"><span>暴風高塔　分數加成</span><b>'+val+'</b></div>':'<div class="pst"><span>魔術方塊／BOSS 戰　分數加成</span><b>'+val+'</b></div><div class="pst"><span>經驗加成</span><b>'+val+'</b></div>')
     +(lv?'':(p.tw?'<p>解鎖後為 Lv.1：暴風高塔分數 +0.5%，每升 1 級再 +0.5%（最高 Lv.'+PET_MAX+'，+'+pct(PET_MAX*p.tw)+'）。只在暴風高塔生效。</p>':'<p>解鎖後為 Lv.1：分數與經驗各 +0.2%，每升 1 級再 +0.2%（最高 Lv.'+PET_MAX+'）。</p>'));
+  {const fd=$('petFeed');if(fd)fd.onclick=()=>petFeed(PSEL)}
   const up=$('petUp');up.disabled=lv>=PET_MAX;
   up.textContent=!lv?'解鎖（寶石 '+(INV.gem|0)+' / '+PET_GEM+'）':lv>=PET_MAX?'已達最高等級':'升級 Lv.'+(lv+1)+'（'+PET_UP.toLocaleString()+' 金幣）';
   const qe=$('petEq');qe.hidden=!lv;qe.textContent=eq?'收回':'出戰'}
@@ -4750,6 +4814,20 @@ function lpSvg(k){const K='#5a3a28',W='#fffaf3',S='stroke="'+K+'" stroke-width="
     +'<ellipse cx="77" cy="31.5" rx="3.6" ry="2.6" fill="#5a3a22"/><ellipse cx="60" cy="34" rx="3.4" ry="2.2" fill="#e9a07f" opacity=".65"/>'
     +'<path d="M72 39q2.4 1.8 5 0" fill="none" stroke="'+K+'" stroke-width="1.6" stroke-linecap="round"/>'
     +'<circle cx="62" cy="14" r="6" fill="#ffa62b" '+S+'/><path d="M62 8q3-3 5-1" fill="none" stroke="#62c75a" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  if(k==='alpaca'){const F='#fff3e0',F2='#ecd9bd',puff=(c,a)=>a.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+p[2]+'" fill="'+c+'" '+S+'/>').join(''),fill=(c,a)=>a.map(p=>'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(p[2]-1.2)+'" fill="'+c+'"/>').join(''),
+    bd=[[18,42,11],[29,36,11],[41,38,11],[30,47,11],[43,47,10]],hd=[[52,12,6],[60,9,7],[67,13,5.5]];
+    return '<svg viewBox="0 0 84 68" width="84" height="68">'+sh
+    +'<g class="lg lg2"><rect x="17" y="47" width="8" height="17" rx="4" fill="'+F2+'" '+S+'/><rect x="39" y="47" width="8" height="17" rx="4" fill="'+F2+'" '+S+'/></g>'
+    +puff(F,[[11,37,5]].concat(bd))+fill(F,bd)
+    +'<g class="lg lg1"><rect x="24" y="49" width="8" height="15" rx="4" fill="'+F+'" '+S+'/><rect x="46" y="49" width="8" height="15" rx="4" fill="'+F+'" '+S+'/></g>'
+    +'<rect x="48" y="20" width="17" height="30" rx="8.5" fill="'+F+'" '+S+'/>'
+    +'<ellipse cx="52" cy="9" rx="3.2" ry="8" transform="rotate(-18 52 9)" fill="'+F+'" '+S+'/><ellipse cx="68" cy="9" rx="3.2" ry="8" transform="rotate(20 68 9)" fill="'+F+'" '+S+'/>'
+    +'<circle cx="61" cy="22" r="13" fill="'+F+'" '+S+'/>'+puff(F,hd)+fill(F,hd)
+    +'<ellipse cx="69" cy="27.5" rx="8" ry="6.5" fill="#f6dfc4" '+S+'/>'
+    +'<circle cx="65" cy="20" r="2.7" fill="'+D+'"/><circle cx="66" cy="19" r="1" fill="#fff"/><circle cx="55" cy="21" r="2.4" fill="'+D+'"/><circle cx="55.8" cy="20.1" r=".9" fill="#fff"/>'
+    +'<ellipse cx="72" cy="24.5" rx="2.4" ry="1.7" fill="'+K+'"/><path d="M69 29q1.8 2 3 0q1.2 2 3 0" fill="none" stroke="'+K+'" stroke-width="1.4" stroke-linecap="round"/>'
+    +'<ellipse cx="59" cy="27" rx="3.6" ry="2.3" fill="#ffa9b8" opacity=".75"/>'
+    +'<path d="M56 38l-8-4v9z M56 38l9-4v9z" fill="#ff7fa8" '+S+'/><circle cx="56" cy="38" r="2.6" fill="#ffb3cc" stroke="'+K+'" stroke-width="1.6"/></svg>'}
   if(k==='bunny')return '<svg viewBox="0 0 84 68" width="84" height="68">'+sh
     +'<circle cx="11" cy="41" r="6" fill="#f6e8d4" '+S+'/>'
     +'<g class="lg lg2"><rect x="40" y="47" width="10" height="16" rx="5" fill="#cc9868" '+S+'/></g>'
@@ -4795,7 +4873,7 @@ function lpPick(){const W=Math.max(0,innerWidth-LP.w-8),r=Math.random(),yr=lpYR(
   if(r<.65){let nx=8+Math.random()*W,ny=yr[0]+Math.random()*(yr[1]-yr[0]);if(Math.hypot(nx-LP.x,ny-LP.y)<60){nx=Math.min(W+8,Math.max(8,LP.x+(Math.random()<.5?-1:1)*130))}LP.tx=nx;LP.ty=ny;if(Math.abs(nx-LP.x)>2)LP.face=nx>=LP.x?1:-1;lpSet('walk',99)}
   else if(r<.88)lpSet('idle',1.5+Math.random()*2.5);
   else lpSet('sleep',4+Math.random()*4)}
-function lpSay(){const L=LP.k==='bunny'?['蹦蹦！','嘿嘿～','胡蘿蔔…','好開心！','摸摸我']:LP.k==='capy'?['噗～','慢慢來～','泡溫泉…','好悠哉','柚子給你']:['汪汪！','嘿嘿～','陪我玩～','好開心！','摸摸我'],b=LP.el.querySelector('.lpsay');
+function lpSay(){const L=LP.k==='bunny'?['蹦蹦！','嘿嘿～','胡蘿蔔…','好開心！','摸摸我']:LP.k==='alpaca'?['咩～','毛毛的喔','抱一個～','好開心！','摸摸我']:LP.k==='capy'?['噗～','慢慢來～','泡溫泉…','好悠哉','柚子給你']:['汪汪！','嘿嘿～','陪我玩～','好開心！','摸摸我'],b=LP.el.querySelector('.lpsay');
   b.textContent=L[Math.floor(Math.random()*L.length)];b.classList.add('on');clearTimeout(LP.sayT);LP.sayT=setTimeout(()=>b.classList.remove('on'),1400)}
 function lpPoke(){if(!LP.el)return;LP.run=false;lpSet('idle',2.4);
   LP.el.classList.remove('happy');void LP.el.offsetWidth;LP.el.classList.add('happy');setTimeout(()=>LP.el&&LP.el.classList.remove('happy'),700);
@@ -4804,7 +4882,7 @@ function lpPoke(){if(!LP.el)return;LP.run=false;lpSet('idle',2.4);
   if(document.body.dataset.scr==='lobby'){const g=LP.el.querySelector('.lpgo');g.classList.add('on');clearTimeout(LP.goT);LP.goT=setTimeout(()=>g.classList.remove('on'),3200)}}
 function lpCall(px,py){if(!LP.el)return;const W=Math.max(8,innerWidth-LP.w-8),yr=lpYR();LP.tx=Math.max(8,Math.min(W,px-LP.w/2));LP.ty=Math.max(yr[0],Math.min(yr[1],(py==null?LP.y:py-70)));if(Math.abs(LP.tx-LP.x)>2)LP.face=LP.tx>=LP.x?1:-1;LP.run=true;lpSet('walk',99)}
 function lpTick(ms){if(!LP.on)return;LP.raf=requestAnimationFrame(lpTick);const dt=Math.min(.05,(ms-LP.last)/1000);LP.last=ms;if(!LP.el)return;
-  LP.spd=0;if(LP.st==='walk'){const dx=LP.tx-LP.x,dy=LP.ty-LP.y,dist=Math.hypot(dx,dy),sp=LP.run?170:(LP.k==='bunny'?55:LP.k==='capy'?42:64),st=Math.min(dist,sp*dt);if(dist>0){LP.x+=dx/dist*st;LP.y+=dy/dist*st}LP.spd=sp;
+  LP.spd=0;if(LP.st==='walk'){const dx=LP.tx-LP.x,dy=LP.ty-LP.y,dist=Math.hypot(dx,dy),sp=LP.run?170:(LP.k==='bunny'?55:LP.k==='capy'?42:LP.k==='alpaca'?52:64),st=Math.min(dist,sp*dt);if(dist>0){LP.x+=dx/dist*st;LP.y+=dy/dist*st}LP.spd=sp;
     if(dist<1.5){LP.run=false;lpSet(Math.random()<.3?'sleep':'idle',Math.random()<.5?1.2:4)}}
   else{LP.t-=dt;if(LP.t<=0)lpPick()}
   lpPlace();if(LP.d3)LP.d3.draw(ms/1000,dt,LP.st,LP.face,LP.spd)}
@@ -4875,6 +4953,27 @@ function buildCapy(){
   P(H,yz,0,.8,-.05,.25,.22,.25);P(H,lf,.06,1.0,-.05,.1,.035,.06,0);
   return{g,body,H,eyes,ears,tails,legs,hop:0}}
 
+function buildAlpaca(){
+  const fur=M(0xfff1dc),sh=M(0xecd5b4),mz=M(0xf9e0c2),pk=M(0xffa9b8),rb=M(0xff7fa8),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[],legs=[];g.add(body);
+  P(body,fur,0,1.0,-.15,.8,.7,1.02);
+  [-1,1].forEach(s=>[.4,-.2,-.75].forEach(z=>P(body,fur,s*.55,1.12,z,.38,.38,.38,0)));
+  [.3,-.3,-.8].forEach(z=>P(body,fur,0,1.55,z,.42,.34,.38));
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([x,f])=>{const lg=new T.Group();lg.position.set(x*.4,.66,f>0?.4:-.7);body.add(lg);P(lg,fur,0,-.24,0,.23,.36,.24);P(lg,sh,0,-.52,.05,.23,.14,.27);legs.push({g:lg,ph:x*f>0?0:Math.PI})});
+  P(body,fur,0,1.5,.55,.44,.75,.44);P(body,fur,0,1.95,.6,.4,.5,.4,0);
+  [-1,1].forEach(s=>{const w=P(body,rb,s*.22,1.68,1.02,.22,.15,.09);w.rotation.z=s*.3});P(body,pk,0,1.68,1.08,.1,.1,.09);
+  const H=new T.Group();H.position.set(0,2.45,.72);body.add(H);
+  P(H,fur,0,0,0,.73,.67,.66);
+  P(H,fur,0,.63,.05,.36,.3,.34);P(H,fur,-.3,.55,.12,.27,.24,.27);P(H,fur,.3,.55,.12,.27,.24,.27);
+  P(H,mz,0,-.22,.56,.36,.27,.27);P(H,DK,0,-.11,.83,.09,.06,.04,0);
+  [-1,1].forEach(s=>{
+    const m=P(H,DK,s*.055,-.27,.82,.07,.015,.015,0);m.rotation.z=s*.45;
+    const e=P(H,DK,s*.37,.07,.55,.12,.15,.08,0);e.userData.sy=.15;eyes.push(e);
+    P(H,WH,s*.4,.13,.63,.045,.055,.03,0);P(H,WH,s*.34,.02,.63,.02,.022,.02,0);
+    P(H,pk,s*.52,-.17,.47,.13,.08,.05,0);
+    const ea=new T.Group();ea.position.set(s*.52,.45,-.08);ea.rotation.z=-s*.38;H.add(ea);P(ea,fur,0,.28,0,.15,.42,.12);P(ea,pk,0,.28,.09,.07,.27,.05,0);ears.push({m:ea,s,r:-s*.38})});
+  const tl=new T.Group();tl.position.set(0,1.25,-1.15);body.add(tl);P(tl,fur,0,.05,-.05,.27,.3,.27);tails.push(tl);
+  return{g,body,H,eyes,ears,tails,legs,hop:0}}
+
 function buildBunny(a,b){
   // 垂耳兔：拱背＋大後腿、蛋形小臉（無突出口鼻）、Y 形鼻＋門牙＋鬍鬚、耳朵從頭頂長出再垂下
   const fur=M(0xdcaa78),dk=M(0xbf8a5c),lt=M(0xf8e8d0),cr=M(0xf6e8d4),ns=M(0xe58a9a),bl=M(0xf0a095),g=new T.Group(),body=new T.Group(),eyes=[],ears=[],tails=[],legs=[];g.add(body);g.scale.setScalar(1.4);
@@ -4899,9 +4998,9 @@ function buildBunny(a,b){
   P(H,ns,0,-.08,.68,.09,.065,.05,0);P(H,DK,0,-.2,.7,.012,.07,.02,0);
   return{g,body,H,eyes,ears,tails,legs,hop:1}}
 
-  function show(k){if(!ready)return;if(pet)scene.remove(pet.g);pet=(k==='bunny'?buildBunny(0xffffff,0xffffff):k==='capy'?buildCapy():buildDog(0xf6efe6,0x6fb8ff));pet.g.rotation.y=ry;scene.add(pet.g)}
+  function show(k){if(!ready)return;if(pet)scene.remove(pet.g);pet=(k==='bunny'?buildBunny(0xffffff,0xffffff):k==='capy'?buildCapy():k==='alpaca'?buildAlpaca():buildDog(0xf6efe6,0x6fb8ff));pet.g.rotation.y=ry;scene.add(pet.g)}
   function fit(){const cv=$('petCv'),w=cv.clientWidth,h=cv.clientHeight;if(!w||!h||!R)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-    const bn=kind==='bunny',cp=kind==='capy',cy=bn?2.2:cp?1.5:1.7,tn=Math.tan(cam.fov*Math.PI/360),dist=Math.max((bn?2.8:cp?3.1:2.3)/tn,(cp?3.2:2.6)/(tn*cam.aspect))+.8;cam.position.set(0,cy+.7,dist);cam.lookAt(0,cy,0)}
+    const bn=kind==='bunny',cp=kind==='capy',al=kind==='alpaca',cy=bn?2.2:al?1.9:cp?1.5:1.7,tn=Math.tan(cam.fov*Math.PI/360),dist=Math.max((bn?2.8:al?2.6:cp?3.1:2.3)/tn,(cp?3.2:2.6)/(tn*cam.aspect))+.8;cam.position.set(0,cy+.7,dist);cam.lookAt(0,cy,0)}
   function tick(ms){
     if(!on)return;raf=requestAnimationFrame(tick);const t=ms/1000,dt=Math.min(.05,t-last);last=t;if(!pet)return;
     if(drag===null)ry+=dt*.5;
@@ -4919,9 +5018,9 @@ function buildBunny(a,b){
     const W=130,H=120,r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setSize(W,H,false);
     const sc=new T.Scene(),cm=new T.PerspectiveCamera(34,W/H,.1,60);
     sc.add(new T.AmbientLight(0xffffff,.55));const dl=new T.DirectionalLight(0xffffff,.55);dl.position.set(3,6,5);sc.add(dl);
-    const bn=k==='bunny',cpb=k==='capy',dist=bn?9.6:cpb?9.2:7.6,half=dist*Math.tan(cm.fov*Math.PI/360),cy=half-.25;
+    const bn=k==='bunny',cpb=k==='capy',dist=bn?9.6:cpb?9.2:k==='alpaca'?9:7.6,half=dist*Math.tan(cm.fov*Math.PI/360),cy=half-.25;
     cm.position.set(0,cy+.5,dist);cm.lookAt(0,cy,0);
-    const p=bn?buildBunny(0xffffff,0xffffff):cpb?buildCapy():buildDog(0xf6efe6,0x6fb8ff);sc.add(p.g);
+    const p=bn?buildBunny(0xffffff,0xffffff):cpb?buildCapy():k==='alpaca'?buildAlpaca():buildDog(0xf6efe6,0x6fb8ff);sc.add(p.g);
     let ry=0,jp=-1,wph=0;
     return{
       jump(){jp=0},
@@ -5296,6 +5395,8 @@ const gClose=()=>{if(gBusy)return;SFX.hold();gReset();try{G3D.unmount()}catch(e)
 $('gClose').onclick=gClose;
 // ===== 背包（書櫃）：點大廳的吉祥物打開 =====
 const BAG_IT=[
+  {k:'dpotion',n:'防禦藥水',d:DEF_DESC,go:'shop',ic:()=>DEFSVG},
+  {k:'shard',n:'神秘碎片',d:'來歷不明的碎片，用途尚未公開。',go:'',ic:()=>SHARDSVG},
   {k:'gticket',n:'扭蛋券',d:'到大廳的扭蛋機抽獎，可抽到道具與金幣。魔術方塊每場每滿 500 分得 1 張。',go:'gacha',has:()=>GT|0,ic:()=>GTICKET},
   {k:'gem',n:'寶石',d:'養寵物用：解鎖每隻寵物需要 20 顆。',go:'shop',ic:()=>GEMSVG},
   {k:'apotion',n:'攻擊藥水',d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍。可以在這裡直接使用，也可以在暴風高塔戰鬥中點中間的藥水圖示使用。',go:'shop',ic:()=>POTSVG},
@@ -5328,6 +5429,9 @@ function bagRender(){
   const bt=det.querySelector('.db');bt.textContent=it.go==='gacha'?'前往扭蛋機':'前往商店';
   if(it.k==='apotion'){dd.dataset.pot='1';dd.textContent=(potOn()?'效果中，剩 '+mmss(potLeft())+'。':'')+it.d;bt.textContent=n?(potOn()?'再喝一瓶（續 10 分鐘）':'使用（10 分鐘 ×2）'):'前往商店';
     bt.onclick=()=>{if(n){drinkPotion();bagRender()}else{bagClose(true);$('coinbar').click()}};return}
+  if(it.k==='dpotion'){dd.dataset.def='1';dd.textContent=(defOn()?'效果中，剩 '+mmss(defLeft())+'。':'')+it.d;bt.textContent=n?(defOn()?'再喝一瓶（續 10 分鐘）':'使用（10 分鐘）'):'前往商店';
+    bt.onclick=()=>{if(n){drinkDef();bagRender()}else{bagClose(true);$('coinbar').click()}};return}
+  if(!it.go){bt.hidden=true;return}
   bt.onclick=()=>{bagClose(true);if(it.go==='gacha')gachaOpen();else $('coinbar').click()}}
 function bagOpen(){if(phase!=='lobby')return;SFX.hold&&SFX.hold();bagSel='';bagRender();$('bag').hidden=false}
 function bagClose(q){if(!q)SFX.hold&&SFX.hold();$('bag').hidden=true}
@@ -5468,11 +5572,11 @@ function bossHitPlayers(fromHost){
     if(BOSS.bt==='mini'&&phase==='play'){BOSS.atkN=(BOSS.atkN|0)+1;
       if(BOSS.atkN%4===0){try{cbPost({t:'gp-rocks',n:2})}catch(e){}toast(BOSS.rockHint?'熔岩石落下！':'小熔岩魔龍丟下熔岩石！消掉含石頭的整行／整列才能清除',BOSS.rockHint?1200:2800);BOSS.rockHint=1}}
     return}   // 冰霜巨人：玩家不會扣血，只做出攻擊動作
-  const dmg=(BT[BOSS.bt]&&BT[BOSS.bt].dmg)||BOSS_HIT;
-  BOSS.php=Math.max(0,BOSS.php-dmg);
+  const dmg=(BT[BOSS.bt]&&BT[BOSS.bt].dmg)||BOSS_HIT,hit=defOn()?1:dmg;
+  BOSS.php=Math.max(0,BOSS.php-hit);
   bossUI();
   const face=$('bossFace');if(face){face.classList.remove('atk');void face.offsetWidth;face.classList.add('atk');BOSS3D.atk()}
-  bossFloat(dmg,'boss');
+  bossFloat(hit,'boss');
   SFX.garbage&&SFX.garbage();vib([30,40,30]);
   if(BOSS.bt==='octo')bossInkFx();
   if(BOSS.bt==='lava'&&BOSS.php>0&&phase==='play'){BOSS.atkN=(BOSS.atkN|0)+1;
@@ -5953,6 +6057,7 @@ $('bHealMode')&&($('bHealMode').onclick=()=>bossSetMode('heal'));
   $('towerSelX').onclick=()=>{$('towerSel').hidden=true};
   $('twGo').onclick=()=>{if(twDone()>=TW_MAX)return;CFG={...CFG,bt:'tower',fl:Math.min(TW_MAX,twDone()+1)};$('towerSel').hidden=true;SFX.hold&&SFX.hold();lobbyStartBoss()};
   $('twPotB').onclick=()=>drinkPotion();
+  $('dpBuff').onclick=()=>{if(!defOn())drinkDef();else toast('防禦藥水效果中，剩 '+mmss(defLeft()),1200)};
   $('apBuff').onclick=()=>{if(!potOn())drinkPotion();else toast('攻擊藥水效果中，剩 '+mmss(potLeft()),1200)};
 })();
 
