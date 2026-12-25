@@ -4359,7 +4359,7 @@ function renderItems(box){
     {k:'previve',n:'BOSS個人復活書',ic:ITSVG.revive.replace(/#7dff9a/g,'#ffb04a').replace(/#2fbf6e/g,'#ff7a3a').replace(/#1a8a4a/g,'#b44f00').replace(/#e8fff0/g,'#fff1e0'),d:'BOSS 戰倒下時復活自己，每場不限次數（每次用 1 本）',p:200},
     {k:'apotion',n:'攻擊藥水',ic:POTSVG,d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍',p:1000},
     {k:'gem',n:'寶石',ic:GEMSVG,d:'養寵物用：解鎖每隻寵物需要 20 顆',p:20000},
-    {k:'gticket',n:'扭蛋券',ic:GTICKET,d:'大廳右上角扭蛋機抽獎用，可抽道具與金幣',p:400}];
+    {k:'gticket',n:'扭蛋券',ic:GTICKET,d:'大廳右上角扭蛋機抽獎用，可抽道具與金幣',p:1000}];
   IT.forEach(it=>{const d=document.createElement('div');d.className='sitem itm';
     d.innerHTML='<div class="pv"></div><div class="nm"></div><div class="rm"></div><button class="bb dis"></button>';
     d.children[0].innerHTML=it.ic;d.children[1].textContent=it.n;d.children[2].textContent=it.d;{const have=it.k==='gticket'?(GT|0):(INV[it.k]|0);if(have){const tg=document.createElement('span');tg.className='tag';tg.textContent='擁有 '+have;d.children[0].appendChild(tg)}}
