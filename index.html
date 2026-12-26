@@ -4871,17 +4871,56 @@ function skCount(){const lv=skActive();if(!lv||BOSS.done||BOSS.downed)return;
 function bossApplySkill(lv){const B=BOSS,dmg=Math.max(1,Math.min(10,lv|0))*SK_DMG;
   setTimeout(()=>{if(BOSS!==B||!B.on||B.done)return;B.hp=Math.max(0,B.hp-dmg);bossUI();bossFloat(dmg,'');BOSS3D.hit();
     send({t:'bhp',hp:B.hp,combo:B.combo,dmg:dmg,from:me.id,name:nameOf(me.id)});if(B.hp<=0)bossWin()},900)}
-function skHtml(k){const lv=petSk(k),n=INV.shard|0;
-  return '<div style="margin:8px 0 0;padding:8px 10px;border-radius:14px;background:rgba(122,43,208,.12);text-align:center"><b style="color:#6a22b8">寵物技能・方塊雨 '+(lv?'+'+lv+'（傷害 '+lv*SK_DMG+'）':'尚未學習')+'</b><p style="margin:4px 0;font-size:12px">高塔與 BOSS 戰中，自己累積消行 '+SK_NEED+' 次自動施放，可重複。</p><button type="button" class="btn" id="petSkill" style="width:100%;font-size:14px;padding:8px">兌換技能書（碎片 '+n+'/'+SK_COST+'）</button><p style="margin:5px 0 0;font-size:11px;opacity:.75">'+SK_RATE.map((v,i)=>'+'+(i+1)+' '+v+'%').join('・')+'<br>抽到的等級較高才會更新，不會降級。</p></div>'}
-let skArm=0;
-function petLearn(k){const b=$('petSkill');
+// ===== 技能兌換獨立頁面（暫不開放：SK_OPEN 改成 true 即可開放） =====
+const SK_OPEN=false;
+const SK_TIER=lv=>lv>=9?{n:'傳說',c:'#ff4fd8',c2:'#ffe14a',k:4,wait:2200,p:90,rays:1}:lv>=7?{n:'史詩',c:'#ffb400',c2:'#fff3a0',k:3,wait:1700,p:56,rays:1}:lv>=4?{n:'稀有',c:'#a64dff',c2:'#e2c2ff',k:2,wait:1200,p:30,rays:0}:{n:'普通',c:'#3d9bff',c2:'#cfe8ff',k:1,wait:800,p:14,rays:0};
+const SK_BOOK=c=>'<svg viewBox="0 0 80 92" width="120" height="138"><rect x="10" y="10" width="64" height="78" rx="8" fill="#1c0b38"/><rect x="14" y="76" width="56" height="9" rx="3" fill="#fff3d6"/><rect x="6" y="4" width="64" height="78" rx="8" fill="'+c+'" stroke="#1c0b38" stroke-width="3.5"/><rect x="17" y="10" width="47" height="66" rx="5" fill="#1d1552" stroke="#ffd35a" stroke-width="2"/><path d="M12 6v74" stroke="#1c0b38" stroke-width="2" opacity=".6"/><path d="M27 31a8 8 0 0 1 1-16 11 11 0 0 1 20-2 9 9 0 0 1 8 18z" fill="#fff" stroke="#8fb4ff" stroke-width="2" stroke-linejoin="round"/><g transform="translate(21 37) rotate(-12)"><rect x="0" y="0" width="7" height="7" rx="2" fill="#22c7f0" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="1" width="3" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="0" y="7" width="7" height="7" rx="2" fill="#22c7f0" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="8" width="3" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="7" y="7" width="7" height="7" rx="2" fill="#22c7f0" stroke="#1c0b38" stroke-width="1.5"/><rect x="9" y="8" width="3" height="2" rx="1" fill="#fff" opacity=".6"/></g><g transform="translate(43 36) rotate(10)"><rect x="0" y="0" width="7" height="7" rx="2" fill="#ffd21f" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="1" width="3" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="7" y="0" width="7" height="7" rx="2" fill="#ffd21f" stroke="#1c0b38" stroke-width="1.5"/><rect x="9" y="1" width="3" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="0" y="7" width="7" height="7" rx="2" fill="#ffd21f" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="8" width="3" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="7" y="7" width="7" height="7" rx="2" fill="#ffd21f" stroke="#1c0b38" stroke-width="1.5"/><rect x="9" y="8" width="3" height="2" rx="1" fill="#fff" opacity=".6"/></g><g transform="translate(27 58) rotate(8)"><rect x="0" y="0" width="6" height="6" rx="2" fill="#ff3b4e" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="1" width="2" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="6" y="0" width="6" height="6" rx="2" fill="#ff3b4e" stroke="#1c0b38" stroke-width="1.5"/><rect x="8" y="1" width="2" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="12" y="0" width="6" height="6" rx="2" fill="#ff3b4e" stroke="#1c0b38" stroke-width="1.5"/><rect x="14" y="1" width="2" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="6" y="6" width="6" height="6" rx="2" fill="#ff3b4e" stroke="#1c0b38" stroke-width="1.5"/><rect x="8" y="7" width="2" height="2" rx="1" fill="#fff" opacity=".6"/></g><g transform="translate(52 56) rotate(-10)"><rect x="0" y="0" width="6" height="6" rx="2" fill="#4ed43c" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="1" width="2" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="0" y="6" width="6" height="6" rx="2" fill="#4ed43c" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="7" width="2" height="2" rx="1" fill="#fff" opacity=".6"/><rect x="0" y="12" width="6" height="6" rx="2" fill="#4ed43c" stroke="#1c0b38" stroke-width="1.5"/><rect x="2" y="13" width="2" height="2" rx="1" fill="#fff" opacity=".6"/></g><path d="M40 36v8M24 56v7M60 40v8" stroke="#9fd8ff" stroke-width="2" stroke-linecap="round"/><g fill="#ffd35a" stroke="#1c0b38" stroke-width="1.5"><path d="M60 4h10v10z"/><path d="M60 82h10V72z"/></g></svg>';
+// 火焰特效：蓄力時書本下方燃起火苗，揭曉瞬間爆出火環與火柱；等級越高火勢越大
+function skFire(o,bk,T,boomAt){const cv=document.createElement('canvas'),W=innerWidth,H=innerHeight,g=cv.getContext('2d');if(!g)return;
+  cv.width=W;cv.height=H;cv.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';o.appendChild(cv);
+  const HUE=[210,280,32,8][T.k-1],ps=[],t0=performance.now(),still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;let done=0,cx=W/2,cy=H/2;
+  const add=(x,y,vx,vy,r,life)=>{const h=T.k>3?(Math.random()<.65?Math.random()*48:280+Math.random()*60):HUE+Math.random()*26-10;ps.push({x,y,vx,vy,r,life,max:life,h})};
+  const spr={},flame=h=>{h=Math.round(h/8)*8%360;if(spr[h])return spr[h];const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,0,32,32,32);
+    q.addColorStop(0,'hsla('+h+',100%,82%,.9)');q.addColorStop(.35,'hsla('+h+',100%,55%,.55)');q.addColorStop(1,'hsla('+h+',100%,35%,0)');x.fillStyle=q;x.fillRect(0,0,64,64);return spr[h]=c};
+  const frame=now=>{if(!o.isConnected)return;const boom=boomAt();
+    const r=bk.getBoundingClientRect();if(r.height){cx=r.left+r.width/2;cy=r.top+r.height*.72}
+    const grow=boom?1:Math.min(1,(now-t0)/T.wait);
+    for(let i=0,n=Math.round((3+T.k*2)*(.35+grow*.65));i<n&&ps.length<520;i++)add(cx+(Math.random()-.5)*(80+T.k*14),cy-Math.random()*20,(Math.random()-.5)*.9,-(1.2+Math.random()*(1.4+T.k*.7)*grow),12+Math.random()*(8+T.k*5),30+Math.random()*30);
+    if(boom&&!done){done=1;for(let i=0;i<60+T.k*55;i++){const a=Math.random()*6.283,v=2+Math.random()*(2+T.k*2);add(cx,cy-60,Math.cos(a)*v,Math.sin(a)*v,10+Math.random()*(8+T.k*4),30+Math.random()*30)}}
+    if(boom&&T.k>=3)for(let i=0;i<T.k&&ps.length<700;i++){const x=i%2?W*.04:W*.96;add(x+(Math.random()-.5)*36,H+10,(Math.random()-.5),-(4+Math.random()*(T.k*2)),14+Math.random()*(T.k*4),45+Math.random()*30)}
+    g.clearRect(0,0,W,H);g.globalCompositeOperation='lighter';
+    for(let i=ps.length-1;i>=0;i--){const q=ps[i];if(--q.life<=0){ps.splice(i,1);continue}q.x+=q.vx+Math.sin((q.life+i)*.25)*.5;q.y+=q.vy;q.vy-=.03;q.vx*=.97;
+      const k=q.life/q.max,z=q.r*(.35+k*.9);g.globalAlpha=Math.min(1,k*1.4);g.drawImage(flame(q.h),q.x-z,q.y-z*1.25,z*2,z*2.5)}
+    g.globalAlpha=1;g.globalCompositeOperation='source-over';
+    if(!still)requestAnimationFrame(frame)};
+  requestAnimationFrame(frame)}
+function skAnim(lv){if($('skFx'))return;const T=SK_TIER(lv),o=document.createElement('div');o.id='skFx';
+  o.style.cssText='position:fixed;inset:0;z-index:80;background:rgba(8,3,22,.9);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;font-weight:900;text-align:center';
+  const bk=document.createElement('div');bk.innerHTML=SK_BOOK('#6b5a90');bk.style.position='relative';bk.style.zIndex='1';o.appendChild(bk);document.body.appendChild(o);
+  let boom=0;skFire(o,bk,T,()=>boom);
+  const an=(e,k,d)=>e.animate?e.animate(k,d):null;
+  an(bk,[{transform:'rotate(0)'},{transform:'rotate(-'+(4+T.k*3)+'deg)'},{transform:'rotate('+(4+T.k*3)+'deg)'},{transform:'rotate(0)'}],{duration:260-T.k*30,iterations:Math.ceil(T.wait/(260-T.k*30))});SFX.hold&&SFX.hold();
+  setTimeout(()=>{if(!o.isConnected)return;bk.innerHTML=SK_BOOK(T.c);an(bk,[{transform:'scale(.4)'},{transform:'scale('+(1.05+T.k*.08)+')'},{transform:'scale(1)'}],{duration:450});
+    boom=performance.now();
+    if(T.k>=3){an(o,[{background:'#fff'},{background:'rgba(8,3,22,.9)'}],{duration:500});an(bk,[{translate:'-8px 0'},{translate:'8px 0'},{translate:'0 0'}],{duration:120,iterations:3});vib([40,40,80])}
+    const t=document.createElement('div');t.innerHTML='<div style="font-size:18px;color:'+T.c2+'">'+T.n+'技能書</div><div style="font-size:56px;text-shadow:0 0 18px '+T.c+',0 4px 0 '+T.c+'">+'+lv+'</div><div style="font-size:15px">方塊雨傷害 '+lv*SK_DMG+'</div><button type="button" class="btn" style="margin-top:14px;min-width:140px">確定</button>';
+    t.style.cssText='position:relative;z-index:1;text-shadow:0 2px 6px #000';o.appendChild(t);an(t,[{transform:'translateY(20px)',opacity:0},{transform:'none',opacity:1}],{duration:350});t.querySelector('button').onclick=()=>o.remove();(T.k>=3?SFX.win:SFX.buy)&&(T.k>=3?SFX.win():SFX.buy())},T.wait)}
+function skPage(k){let g=$('skPage');if(!g){g=document.createElement('div');g.id='skPage';document.body.appendChild(g)}
+  const lv=petSk(k),name=PET_DEF.find(x=>x.k===k).n;
+  g.style.cssText='position:fixed;inset:0;z-index:70;overflow:auto;background:linear-gradient(#180a36,#3b1a72);color:#fff;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 18px);box-sizing:border-box';
+  g.innerHTML='<div style="max-width:380px;margin:0 auto"><h3 style="margin:0 0 4px;font-size:22px">寵物技能兌換</h3><div style="opacity:.8;font-size:13px">'+name+'・方塊雨 '+(lv?'+'+lv:'尚未學習')+'</div><div style="margin:14px 0">'+SK_BOOK('#8a4fe0')+'</div><p style="margin:0 0 10px;font-size:13px">累積消行 '+SK_NEED+' 次自動施放<br>神秘碎片 '+(INV.shard|0)+' / '+SK_COST+'</p><button type="button" class="btn" id="skGo" style="width:100%'+(SK_OPEN?'"':';filter:grayscale(1);opacity:.55" disabled')+'>'+(SK_OPEN?'兌換技能書':'暫不開放兌換')+'</button><p style="margin:16px 0 6px;font-size:12px;opacity:.75">機率表（點一下預覽動畫）</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">'+SK_RATE.map((v,i)=>{const T=SK_TIER(i+1);return '<button type="button" data-lv="'+(i+1)+'" style="border:2px solid '+T.c+';border-radius:12px;background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:13px;font-weight:800;padding:6px">+'+(i+1)+' '+T.n+'　'+v+'%</button>'}).join('')+'</div><button type="button" class="btn alt" id="skBack" style="width:100%;margin-top:14px">返回</button></div>';
+  g.querySelectorAll('[data-lv]').forEach(x=>x.onclick=()=>skAnim(+x.dataset.lv));
+  g.querySelector('#skBack').onclick=()=>g.remove();g.querySelector('#skGo').onclick=()=>petLearn(k)}
+function skHtml(k){const lv=petSk(k);
+  return '<button type="button" class="btn" id="petSkill" style="width:100%;margin-top:8px;font-size:14px;padding:8px">寵物技能'+(lv?'・方塊雨 +'+lv:'')+' ›</button>'}
+function petLearn(k){
+  if(!SK_OPEN){toast('暫不開放兌換',1600);return}
   if(!petLv(k)){SFX.rotFail();toast('要先解鎖這隻寵物',1800);return}
   if((INV.shard|0)<SK_COST){SFX.rotFail();toast('神秘碎片不足，需要 '+SK_COST+' 個',2000);return}
   if(petSk(k)>=10){toast('技能已經是最高 +10',1800);return}
-  if(Date.now()-skArm>3000){skArm=Date.now();if(b)b.textContent='再點一次確認（消耗 '+SK_COST+' 碎片）';return}
-  skArm=0;const got=skRoll(),old=petSk(k);INV.shard-=SK_COST;invSave();
-  if(got>old){PETS.sk[k]=got;petSave()}
-  SFX.buy();toast('抽到技能書 +'+got+(got>old?'，學習成功！':'，保留原本的 +'+old),3000);petUI()}
+  const got=skRoll();INV.shard-=SK_COST;invSave();
+  if(got>petSk(k)){PETS.sk[k]=got;petSave()}
+  petUI();skPage(k);skAnim(got)}
 function hgHtml(k){if(!petLv(k))return'';const v=petHg(k),r=Math.round(v),c=v>=60?'#2fbf6e':v>=30?'#ffb020':'#ff5a4a',w=v>=60?'吃得飽飽':v>=30?'有點餓':v>0?'好餓':'肚子空空';
   return '<div class="pst"><span>飢餓度</span><b>'+w+' '+r+'%</b></div><div style="height:10px;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.35);margin:2px 0 4px"><i style="display:block;height:100%;width:'+r+'%;background:'+c+';border-radius:6px;transition:width .3s"></i></div><p style="font-size:12px;opacity:.75;margin:0 0 4px">'+(petStarved(k)?'<b style="color:#ff5a4a">肚子空空，能力無法發動！</b> ':'')+'每小時 -'+HG_RATE+'，出戰每場 -'+HG_MATCH+'。</p><button type="button" class="btn alt" id="petFeed" style="width:100%;font-size:14px;padding:8px">餵食'+FOODS[k].n+'（擁有 '+foodN(k)+'）</button>'+skHtml(k)}
 function petUI(){
@@ -4893,7 +4932,7 @@ function petUI(){
   $('petInfo').innerHTML='<h3>'+p.n+'<small>'+p.sp+(eq?' ・ 出戰中':'')+'</small></h3><p>'+p.d+'</p>'+hgHtml(PSEL)
     +(p.tw?'<div class="pst"><span>暴風高塔　分數加成</span><b>'+val+'</b></div>':'<div class="pst"><span>魔術方塊／BOSS 戰　分數加成</span><b>'+val+'</b></div><div class="pst"><span>經驗加成</span><b>'+val+'</b></div>')
     +(lv?'':(p.tw?'<p>解鎖後為 Lv.1：暴風高塔分數 +0.5%，每升 1 級再 +0.5%（最高 Lv.'+PET_MAX+'，+'+pct(PET_MAX*p.tw)+'）。只在暴風高塔生效。</p>':'<p>解鎖後為 Lv.1：分數與經驗各 +0.2%，每升 1 級再 +0.2%（最高 Lv.'+PET_MAX+'）。</p>'));
-  {const sb=$('petSkill');if(sb)sb.onclick=()=>petLearn(PSEL)}
+  {const sb=$('petSkill');if(sb)sb.onclick=()=>skPage(PSEL)}
   {const fd=$('petFeed');if(fd)fd.onclick=()=>petFeed(PSEL)}
   const up=$('petUp');up.disabled=lv>=PET_MAX;
   up.textContent=!lv?'解鎖（寶石 '+(INV.gem|0)+' / '+PET_GEM+'）':lv>=PET_MAX?'已達最高等級':'升級 Lv.'+(lv+1)+'（'+PET_UP.toLocaleString()+' 金幣）';
@@ -5565,7 +5604,7 @@ $('gClose').onclick=gClose;
 // ===== 背包（書櫃）：點大廳的吉祥物打開 =====
 const BAG_IT=[
   {k:'dpotion',n:'防禦藥水',d:DEF_DESC,go:'shop',ic:()=>DEFSVG},
-  {k:'shard',n:'神秘碎片',d:'集滿 7 個可在寵物頁面兌換技能書。',go:'',ic:()=>SHARDSVG},
+  {k:'shard',n:'神秘碎片',d:'用來兌換寵物技能書（需 7 個），兌換暫不開放。',go:'',ic:()=>SHARDSVG},
   {k:'gticket',n:'扭蛋券',d:'到大廳的扭蛋機抽獎，可抽到道具與金幣。魔術方塊每場每滿 500 分得 1 張。',go:'gacha',has:()=>GT|0,ic:()=>GTICKET},
   {k:'gem',n:'寶石',d:'養寵物用：解鎖每隻寵物需要 20 顆。',go:'shop',ic:()=>GEMSVG},
   {k:'apotion',n:'攻擊藥水',d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍。可以在這裡直接使用，也可以在暴風高塔戰鬥中點中間的藥水圖示使用。',go:'shop',ic:()=>POTSVG},
