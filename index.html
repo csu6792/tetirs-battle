@@ -1300,6 +1300,10 @@ body:has(#lobby.on.mapView:not(.st2)) :is(#bSndL,#bBgm).bad{opacity:.6}
 .wmOpt:active{transform:scale(.97);background:#6a3448}
 .wmClose{margin-top:2px;padding:8px;border:1.5px solid rgba(216,180,106,.5);border-radius:99px;background:none;color:#d8c48a;font:inherit;font-weight:800;cursor:pointer}
 #lobby.mapView:has(.wmPick:not([hidden])) :is(#gachaBtn,#questBtn,#mapBag,#viewSw){visibility:hidden}
+/* 地圖模式：等級星星改成深藍金框菱形徽章（與地圖名牌的菱形角飾一致） */
+body:has(#lobby.on.mapView:not(.st2)) .lvstar>svg{display:none}
+body:has(#lobby.on.mapView:not(.st2)) .lvstar::before{content:"";position:absolute;left:7px;top:7px;width:34px;height:34px;box-sizing:border-box;transform:rotate(45deg);border-radius:6px;background:linear-gradient(135deg,#2f4676,#0c142a);border:2px solid #d8b46a;outline:1px solid rgba(216,180,106,.55);outline-offset:2px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+body:has(#lobby.on.mapView:not(.st2)) .lvstar b{margin:0;font:900 15px "Noto Serif TC",Georgia,serif;color:#ffe9b0;-webkit-text-stroke:0;text-shadow:0 1px 2px #000}
 </style>
 <style>
 .tkt .rm{white-space:normal!important}
