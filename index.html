@@ -1265,6 +1265,8 @@ html:has(#lobby.on.mapView:not(.st2)){background:#041530!important}
 #lobby:not(.st2) #viewSw button{width:100%;height:100%;padding:0;display:flex;align-items:center;justify-content:center;color:#ffe9b0}
 #lobby:not(.st2) #viewSw button.on{display:none}
 #lobby.mapView:not(.st2) #petBtn{display:none!important}
+/* 地圖模式：上方 HUD 列透明，直接看到海洋 */
+body:has(#lobby.on.mapView:not(.st2)) #sbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
 </style>
 <style>
 .tkt .rm{white-space:normal!important}
@@ -6364,7 +6366,7 @@ function go(id){if(phase!=='lobby')return;SFX.hold&&SFX.hold();
   if(id==='tower')$('towerBtn').click();else{const c=document.querySelector('#bossSel .bc[data-bt="'+id+'"]');if(c)c.click()}}
 const tag={};N.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='wmTag';b.onclick=()=>{if(moved<9)go(n[0])};tags.appendChild(b);tag[n[0]]=b});
 function paint(){N.forEach(([id,,,n,d,st])=>{const b=tag[id],L=locked(id);b.classList.toggle('off',L);b.classList.toggle('hall',!st);b.innerHTML='<b>'+n+'</b><small>'+(L?'🔒 '+BOSS_WHEN[id].replace('限定 ',''):d+(st?' <i>'+'★'.repeat(st)+'☆'.repeat(5-st)+'</i>':''))+'</small>'})}
-let T,R,sc,cam,world,raf=0,bad=false,yaw=0,pitch=.95,spin=0,W=0,H=0;const anim=[],Y={};
+let hud=56,T,R,sc,cam,world,raf=0,bad=false,yaw=0,pitch=.95,spin=0,W=0,H=0;const anim=[],Y={};
 // ---- 地形 ----
 const LAND=[[0,-11,7],[-5.5,-6,5],[5.5,-6,5],[0,-3,6],[-5.5,2.5,4.6],[5.5,1.5,4.6],[0,4,6.5],[-4.6,8,4.3],[4.6,8,4.3],[0,9,3.6],[-6,16.5,2.7],[7.6,13.9,2.7]];
 const nz=(x,z)=>Math.sin(x*1.7+z*.6)*.5+Math.sin(z*2.3-x*1.1)*.3+Math.sin((x+z)*4.1)*.2;
@@ -6510,11 +6512,11 @@ function build(){
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 function frame(ms){raf=0;if(box.hidden)return;
   if(!box.getClientRects().length||document.hidden||phase!=='lobby'){raf=-1;setTimeout(()=>{raf=requestAnimationFrame(frame)},500);return}
-  resize();const t=ms/1000,tn=Math.tan(14*Math.PI/180),s=Math.abs(Math.sin(yaw)),co=Math.abs(Math.cos(yaw)),d=Math.max(11.4/(tn*cam.aspect),18*Math.sin(pitch)/tn+5)*(1+s*.3);
+  resize();const t=ms/1000,tn=Math.tan(14*Math.PI/180),s=Math.abs(Math.sin(yaw)),co=Math.abs(Math.cos(yaw)),d=Math.max(11.4/(tn*cam.aspect),18*Math.sin(pitch)/(tn*(H-hud)/H)+5)*(1+s*.3);cam.setViewOffset(W,H,0,-hud/2,W,H);
   if(!drag){yaw+=spin;spin*=.94}world.rotation.y=yaw;world.position.set(-Math.sin(yaw)*2.5,0,-Math.cos(yaw)*2.5);
   cam.position.set(0,d*Math.sin(pitch),d*Math.cos(pitch));cam.lookAt(0,0,0);anim.forEach(f=>f(t));R.render(sc,cam);
   world.updateMatrixWorld();const v=new T.Vector3();
-  N.forEach(([id,x,z])=>{v.set(x,Y[id],z+(id==='tower'?2.4:id==='frost'?1.5:2.1)).applyMatrix4(world.matrixWorld).project(cam);const b=tag[id],hw=b.offsetWidth/2;b.style.left=Math.max(hw+2,Math.min(W-hw-2,(v.x+1)/2*W))+'px';b.style.top=Math.max(14,Math.min(H-18,(1-v.y)/2*H))+'px'});
+  N.forEach(([id,x,z])=>{v.set(x,Y[id],z+(id==='tower'?2.4:id==='frost'?1.5:2.1)).applyMatrix4(world.matrixWorld).project(cam);const b=tag[id],hw=b.offsetWidth/2;b.style.left=Math.max(hw+2,Math.min(W-hw-2,(v.x+1)/2*W))+'px';b.style.top=Math.max(hud+14,Math.min(H-18,(1-v.y)/2*H))+'px'});
   raf=requestAnimationFrame(frame)}
 function start(){paint();if(bad)return;TB.three.load().then(x=>{if(!R){T=x;R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(1.75,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;build();stage.appendChild(R.domElement)}if(!raf)raf=requestAnimationFrame(frame)}).catch(e=>{console.warn('3D 地圖載入失敗',e);bad=true;box.classList.add('flat')})}
 // 左右拖曳：整座島 360° 旋轉；上下拖曳：改俯角；點島上建築直接進入
@@ -6524,7 +6526,7 @@ window.addEventListener('pointermove',e=>{if(!drag)return;moved=Math.max(moved,M
 window.addEventListener('pointercancel',()=>drag=null);
 window.addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved>=9||!R||e.target!==R.domElement)return;spin=0;const r=stage.getBoundingClientRect(),rc=new T.Raycaster();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
   const h=rc.intersectObjects(world.children,true).find(i=>!i.object.isSprite);if(!h)return;const l=world.worldToLocal(h.point.clone());let best=null,bd=3.4;N.forEach(([id,x,z])=>{const d=Math.hypot(l.x-x,l.z-z);if(d<bd){bd=d;best=id}});if(best)go(best)});
-function fit(){if(box.hidden||!box.getClientRects().length)return;box.style.top=Math.round($('coinbar').getBoundingClientRect().bottom+10)+'px'}
+function fit(){if(box.hidden||!box.getClientRects().length)return;box.style.top='0px';hud=Math.round($('coinbar').getBoundingClientRect().bottom+10)}
 window.addEventListener('resize',fit);new MutationObserver(()=>requestAnimationFrame(fit)).observe($('lobby'),{attributes:true,attributeFilter:['class']});
 const setTop=()=>$('lobby').style.setProperty('--wmTop',Math.round($('coinbar').getBoundingClientRect().bottom+10)+'px');
 function view(v){setTop();const map=v==='map';SS('tb-view',v);box.hidden=!map;$('lobby').classList.toggle('mapView',map);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));pick.hidden=true;if(map){requestAnimationFrame(fit);start()}else renderModes()}
