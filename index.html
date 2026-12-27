@@ -1362,7 +1362,7 @@ body:has(#lobby.mapView):has(#shop.on) #shop .shtabs button.on{background:linear
 body:has(#lobby.mapView):has(#shop.on) #shop .shboard{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:10px!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}
 body:has(#lobby.mapView):has(#shop.on) #shop .sgrid{background:transparent!important}
 body:has(#lobby.mapView):has(#shop.on) #shop :is(.sitem,.cpv){background:linear-gradient(#1b2a4e,#0d1630)!important;border:1.5px solid rgba(216,180,106,.7)!important;border-radius:8px!important;box-shadow:0 4px 10px rgba(0,0,0,.4)!important;color:#ffe9b0!important}
-body:has(#lobby.mapView):has(#shop.on) #shop .sitem .pv{background:radial-gradient(circle,#2c4474,#081026)!important;border:1px solid rgba(216,180,106,.45)!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .pv:not(.bgp){background:radial-gradient(circle,#2c4474,#081026)!important}body:has(#lobby.mapView):has(#shop.on) #shop .sitem .pv{border:1px solid rgba(216,180,106,.45)!important;box-shadow:none!important}
 body:has(#lobby.mapView):has(#shop.on) #shop .sitem :is(.nm,h4){color:#ffe9b0!important;text-shadow:0 1px 2px #000!important}
 body:has(#lobby.mapView):has(#shop.on) #shop .sitem :is(.rm,.sub,.glim,.gsub){color:#c4d4f4!important;text-shadow:none!important}
 body:has(#lobby.mapView):has(#shop.on) #shop .sitem.gift :is(.gitem,.gi,.gitems>*){background:#081026!important;border:1px solid rgba(216,180,106,.5)!important;color:#ffe9b0!important}body:has(#lobby.mapView):has(#shop.on) #shop .sitem.gift :is(.gitem,.gi,.gitems>*) *{color:#ffe9b0!important}
@@ -1404,6 +1404,67 @@ body:has(#lobby.mapView) #gacha #gStage::before{background:radial-gradient(circl
 @keyframes gPop{0%{transform:scale(0) rotate(-25deg);filter:brightness(4)}100%{transform:none;filter:brightness(1)}}
 #gReveal.on,#gReveal.on.legend{background:radial-gradient(circle at 50% 42%,rgba(90,50,160,.86),rgba(12,6,34,.94) 72%)!important}
 #gReveal .grtx{color:#fff;text-shadow:0 2px 6px #000}
+/* 地圖模式等待室頂列：房號牌＋模式名＋離開鈕（同一高度、同一風格） */
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop{display:flex!important;align-items:center!important;gap:8px!important;padding:6px 4px 10px!important;margin:0!important;border:0!important;border-bottom:1px solid rgba(216,180,106,.45)!important;min-height:0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop::before,body:has(#lobby.mapView):has(#wait.on) #wait .rmTop::after,body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtCell::before,body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtCell::after{display:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtCell{margin:0!important;height:46px!important;min-height:0!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;outline:0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .codebox{flex:none!important;flex-direction:column!important;padding:0 12px!important;gap:1px;background:#081026!important;border:1.5px solid #d8b46a!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .codebox::before{content:none!important;display:none!important;position:static!important;width:auto!important;height:auto!important;background:none!important;transform:none!important;margin:0!important;border:0!important;font-size:9px;line-height:11px;letter-spacing:4px;text-indent:4px;color:#d8b46a}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .digits{display:flex!important;gap:5px!important;margin:0!important;padding:0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .digits b{all:unset;display:block!important;font:900 22px/24px "Noto Serif TC",Georgia,serif!important;color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtMode{flex:1!important;min-width:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .mpill{font-size:19px!important;letter-spacing:3px;padding:0!important;white-space:nowrap}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtLeave{flex:none!important;width:auto!important;flex-direction:row!important;gap:5px;height:36px!important;padding:0 13px!important;border:1.5px solid rgba(255,150,150,.65)!important;border-radius:99px!important;background:rgba(120,32,48,.55)!important;color:#ffd5d0!important;font-size:13px!important;font-weight:800!important;box-shadow:none!important;cursor:pointer}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtLeave svg{width:15px!important;height:15px!important;margin:0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtLeave:active{transform:scale(.95)}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop{flex-wrap:nowrap!important;width:auto!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .codebox{width:auto!important;min-width:0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .rtMode{width:auto!important;overflow:hidden}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .digits b{border:0!important;background:none!important;box-shadow:none!important;width:auto!important;height:24px!important;padding:0!important;margin:0!important;outline:0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .digits b::before,body:has(#lobby.mapView):has(#wait.on) #wait .rmTop .digits b::after{display:none!important}
+/* 地圖模式商店版型：左側直排分類＋右側橫列商品 */
+body:has(#lobby.mapView):has(#shop.on) #shop{justify-content:flex-start!important;padding:calc(env(safe-area-inset-top,0px) + 60px) 8px calc(env(safe-area-inset-bottom,0px) + 8px)!important;box-sizing:border-box;overflow:hidden!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shopwrap{display:grid!important;grid-template-columns:62px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;gap:8px;width:100%!important;max-width:460px;height:100%!important;max-height:100%!important;padding:8px!important;margin:0 auto!important;box-sizing:border-box}
+body:has(#lobby.mapView):has(#shop.on) #shop .shribbon{grid-column:1/-1;grid-row:1;margin:0 auto!important;position:static!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shtabs{grid-column:1;grid-row:2;display:flex!important;flex-direction:column!important;gap:4px!important;margin:0!important;padding:4px!important;width:auto!important;min-height:0;overflow-y:auto;align-self:start;max-height:100%;box-sizing:border-box}
+body:has(#lobby.mapView):has(#shop.on) #shop .shtabs button{flex:none!important;width:100%!important;padding:6px 0!important;margin:0!important;min-width:0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shboard{grid-column:2;grid-row:2;min-height:0!important;height:100%!important;margin:0!important;padding:8px!important;overflow-y:auto!important;box-sizing:border-box}
+body:has(#lobby.mapView):has(#shop.on) #shop .sgrid{display:flex!important;flex-direction:column!important;gap:8px!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sgrid>*{flex:none}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift){display:grid!important;grid-template-columns:76px minmax(0,1fr);column-gap:10px;row-gap:4px;align-items:center;text-align:left!important;padding:8px!important;width:auto!important;min-height:0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.pv{grid-column:1;grid-row:1/span 3;width:76px!important;height:76px!important;margin:0!important;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.pv>svg,body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.pv>img,body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.pv>canvas{max-width:100%;max-height:100%}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.nm,body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.rm{grid-column:2;text-align:left!important;margin:0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem:not(.gift)>.bb{grid-column:2;justify-self:end;width:auto!important;min-width:108px;margin:0!important;padding:6px 14px!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem.tkt>.nm,body:has(#lobby.mapView):has(#shop.on) #shop .sitem.tkt>.rm,body:has(#lobby.mapView):has(#shop.on) #shop .sitem.tkt>.bb{grid-column:1/-1}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem.gift{width:auto!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shint{grid-column:1/-1;grid-row:3;margin:0!important;font-size:10.5px!important}
+body:has(#lobby.mapView):has(#shop.on) #shop #bShopBack{grid-column:1/-1;grid-row:4;margin:0!important;padding:8px!important}
+body:has(#lobby.mapView):has(#shop.on) #shop :is(.dpv,.cpv,.camrow,.crow){background:linear-gradient(#1b2a4e,#0d1630)!important;border:1.5px solid rgba(216,180,106,.7)!important;border-radius:8px!important;box-shadow:none!important;color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop :is(.dpv,.cpv,.camrow,.crow) :is(.cph,.cn1,.camtx,.camtx *,.q3h,.q3r,.q3r>span,.q3r>b){color:#c4d4f4!important;text-shadow:none!important}body:has(#lobby.mapView):has(#shop.on) #shop :is(.cn1,.camtx b){color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop :is(.camrow,.crow) .seg{background:#081026!important;border:1px solid rgba(216,180,106,.45)!important;box-shadow:none!important}body:has(#lobby.mapView):has(#shop.on) #shop :is(.camrow,.crow) .seg button{color:#c4d4f4!important;text-shadow:none!important;box-shadow:none!important}body:has(#lobby.mapView):has(#shop.on) #shop :is(.camrow,.crow) .seg button.on{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .camrow .pav{background-color:#141f3c!important}
+body:has(#lobby.mapView):has(#shop.on) #shop #bShopBack{width:100%!important;max-width:none!important;justify-self:stretch}
+/* 地圖模式專用：背包與任務（卡牌模式不受影響） */
+body:has(#lobby.mapView) #bag,body:has(#lobby.mapView) #questSel{background:rgba(3,10,26,.66)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body:has(#lobby.mapView) #bag .panel,body:has(#lobby.mapView) #questSel .panel{background:linear-gradient(rgba(34,50,90,.98),rgba(12,20,42,.98))!important;border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:10px!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}
+body:has(#lobby.mapView) #bag .gttl,body:has(#lobby.mapView) #questSel .gttl{background:linear-gradient(rgba(72,32,52,.98),rgba(36,14,28,.98))!important;border:2px solid #d8b46a!important;border-radius:8px!important;color:#ffe9b0!important;box-shadow:0 6px 16px rgba(0,0,0,.5)!important;font-family:"Noto Serif TC","Songti TC",serif;text-shadow:0 2px 4px #000!important;-webkit-text-stroke:0!important}
+body:has(#lobby.mapView) #bag #bagX{background:linear-gradient(rgba(34,50,90,.98),rgba(12,20,42,.98))!important;color:#ffe9b0!important;border:2px solid #d8b46a!important;box-shadow:0 3px 8px rgba(0,0,0,.5)!important}
+body:has(#lobby.mapView) #bag .bcoin{background:#081026!important;border:1.5px solid #d8b46a!important;box-shadow:none!important;color:#ffe9b0!important}body:has(#lobby.mapView) #bag .bcoin *{color:#ffe9b0!important;text-shadow:none!important}
+body:has(#lobby.mapView) #bag .shelf{background:#081026!important;border:1px solid rgba(216,180,106,.5)!important;border-radius:10px!important;box-shadow:inset 0 0 18px rgba(0,0,0,.55)!important}
+body:has(#lobby.mapView) #bag .srow{background:none!important;box-shadow:none!important;border-color:rgba(216,180,106,.3)!important}body:has(#lobby.mapView) #bag .srow::before,body:has(#lobby.mapView) #bag .srow::after{display:none!important}
+body:has(#lobby.mapView) #bag .slot{background:linear-gradient(#22335c,#111b38)!important;border:1.5px solid rgba(216,180,106,.65)!important;border-radius:8px!important;box-shadow:0 3px 8px rgba(0,0,0,.4)!important;color:#ffe9b0!important}
+body:has(#lobby.mapView) #bag .slot .nm{color:#ffe9b0!important;text-shadow:0 1px 2px #000!important;background:transparent!important}
+body:has(#lobby.mapView) #bag .slot.none{opacity:.45}body:has(#lobby.mapView) #bag .slot:is(.on,.sel){border-color:#ffd98a!important;box-shadow:0 0 14px rgba(255,210,110,.65)!important}
+body:has(#lobby.mapView) #bag .crBtn{background:linear-gradient(rgba(72,32,52,.98),rgba(36,14,28,.98))!important;color:#ffe9b0!important;border:1.5px solid #d8b46a!important;border-radius:8px!important;box-shadow:0 3px 0 #1c0a14!important;text-shadow:none!important;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900}
+body:has(#lobby.mapView) #bag .bdet{background:linear-gradient(rgba(34,50,90,.98),rgba(12,20,42,.98))!important;border:1px solid rgba(216,180,106,.6)!important;border-radius:8px!important;color:#c4d4f4!important;box-shadow:none!important}body:has(#lobby.mapView) #bag .bdet :not(button){color:#c4d4f4!important;text-shadow:none!important}body:has(#lobby.mapView) #bag .bdet b{color:#ffe9b0!important}body:has(#lobby.mapView) #bag .bdet .btn{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;box-shadow:0 3px 0 #6e4d14!important;text-shadow:none!important;border-radius:8px!important}
+body:has(#lobby.mapView) #questSel .qc{background:linear-gradient(#22335c,#111b38)!important;border:1.5px solid rgba(216,180,106,.65)!important;border-radius:8px!important;box-shadow:0 3px 8px rgba(0,0,0,.4)!important}
+body:has(#lobby.mapView) #questSel .qI{background:#081026!important;border:1.5px solid #d8b46a!important;border-radius:50%!important;box-shadow:none!important}
+body:has(#lobby.mapView) #questSel .qT b{color:#ffe9b0!important;text-shadow:none!important}body:has(#lobby.mapView) #questSel .qT small{color:#c4d4f4!important}
+body:has(#lobby.mapView) #questSel .qB{background:#081026!important;border:1px solid rgba(216,180,106,.4);box-shadow:none!important}body:has(#lobby.mapView) #questSel .qB>i{background:linear-gradient(90deg,#a8762a,#f4d891)!important}
+body:has(#lobby.mapView) #questSel .qG{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;box-shadow:0 3px 0 #6e4d14!important;text-shadow:none!important;border-radius:8px!important}body:has(#lobby.mapView) #questSel .qG:disabled{background:#2a3352!important;color:#8e9bc0!important;border-color:rgba(216,180,106,.35)!important;box-shadow:none!important}
+body:has(#lobby.mapView) #questSel .qRs{color:#c4d4f4!important;background:transparent!important;text-shadow:none!important}body:has(#lobby.mapView) #questSel .qRs *{color:#d8b46a!important}
+body:has(#lobby.mapView) #questSel #questSelX{background:none!important;color:#d8c48a!important;border:1.5px solid rgba(216,180,106,.6)!important;border-radius:99px!important;box-shadow:none!important;text-shadow:none!important}
 </style>
 <style>
 .tkt .rm{white-space:normal!important}
@@ -6681,7 +6742,7 @@ function build(){
   N.forEach(([id,x,z])=>Y[id]=gy(x,z));
 }
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
-function frame(ms){raf=0;if(box.hidden)return;
+function frame(ms){raf=0;if(box.hidden||!R)return;
   const asBg=box.classList.contains('bg');
   if(!box.getClientRects().length||document.hidden||(!asBg&&phase!=='lobby')){raf=-1;setTimeout(()=>{raf=requestAnimationFrame(frame)},500);return}
   if(asBg&&ms-lastBg<32){raf=requestAnimationFrame(frame);return}lastBg=ms;
