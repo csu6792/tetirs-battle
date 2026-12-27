@@ -966,6 +966,17 @@ body.bossStorm #bHealMode{display:none}
 @keyframes twWipe{0%,70%{transform:translateY(0)}100%{transform:translateY(-102%)}}
 #bossStage.twIn #boss3d,#bossStage.twIn #bossFace{animation:twBoss 2.8s ease-out}
 @keyframes twBoss{0%,68%{transform:translateY(40px) scale(.85);opacity:0}100%{transform:none;opacity:1}}
+/* BOSS 舞台裡走動的出戰寵物 */
+#bsPet{position:absolute;left:0;bottom:2px;z-index:4;width:84px;height:68px;transform-origin:0 100%;pointer-events:none}
+#bsPet svg{display:block;overflow:visible}
+#bsPet.fl .bpf{transform:scaleX(-1)}
+#bsPet.walk .bpf>svg{animation:bpBob .34s ease-in-out infinite alternate}
+@keyframes bpBob{to{transform:translateY(-4px)}}
+#bsPet canvas{position:absolute;left:-23px;bottom:-4px;width:130px;height:120px}
+#bsPet.d3 .bpf{display:none}
+#bsPet .bpz{position:absolute;left:52px;top:-12px;font-size:15px;color:#cfc8ff;text-shadow:0 1px 2px #000;display:none}
+#bsPet.zz .bpz{display:block}
+@media (prefers-reduced-motion:reduce){#bsPet svg{animation:none!important}}
 /* BOSS HUD */
 #bossHud{display:none;flex-direction:column;gap:6px;flex:none;position:relative;z-index:6;width:min(96vw,420px);margin:0 auto}
 #game.mboss{justify-content:flex-start;align-items:center;gap:6px}
@@ -5111,7 +5122,7 @@ function skRain(){const st=$('bossStage');if(!st)return;const r=st.getBoundingCl
     if(d.animate)d.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY('+(r.height+z*2)+'px) rotate('+(Math.random()*540-270)+'deg)'}],{duration:550+Math.random()*400,delay:Math.random()*600,easing:'cubic-bezier(.5,0,1,1)',fill:'forwards'})}
   const t=document.createElement('b');t.textContent='方塊雨！';t.style.cssText='position:absolute;left:0;right:0;top:36%;text-align:center;font-size:34px;color:#fff;text-shadow:0 3px 0 #7a2bd0,0 0 14px #ffd23a';box.appendChild(t);
   if(t.animate)t.animate([{transform:'scale(2.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:'scale(1)',opacity:1,offset:.8},{transform:'scale(1.1)',opacity:0}],{duration:1500,fill:'forwards'});
-  document.body.appendChild(box);setTimeout(()=>box.remove(),1650);SFX.go&&SFX.go();vib([30,30,60])}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),1650);if(BP.d3)BP.d3.jump();SFX.go&&SFX.go();vib([30,30,60])}
 function skCount(){const lv=skActive();if(!lv||BOSS.done||BOSS.downed)return;
   if(++SKC>=SK_NEED){SKC=0;skRain();send({t:'bskill',lv:lv});if(BOSS.host)bossApplySkill(lv)}
   skChip()}
@@ -5289,6 +5300,27 @@ function lpTick(ms){if(!LP.on)return;LP.raf=requestAnimationFrame(lpTick);const 
     if(dist<1.5){LP.run=false;lpSet(Math.random()<.3?'sleep':'idle',Math.random()<.5?1.2:4)}}
   else{LP.t-=dt;if(LP.t<=0)lpPick()}
   lpPlace();if(LP.d3)LP.d3.draw(ms/1000,dt,LP.st,LP.face,LP.spd)}
+// ===== BOSS 戰／暴風高塔：出戰寵物在上方舞台底部自己走動（只在舞台內、不接收點擊，不擋棋盤與按鈕） =====
+const BP={el:null,d3:null,raf:0,last:0,x:0,tx:0,st:'idle',t:1,face:1,k:'',hungry:false};
+function bpStop(){cancelAnimationFrame(BP.raf);if(BP.d3){BP.d3.dispose();BP.d3=null}if(BP.el){BP.el.remove();BP.el=null}}
+function bpStart(){bpStop();const st=$('bossStage'),b=PETM();if(!st||!b.k||!b.l)return;
+  const el=document.createElement('div');el.id='bsPet';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="bpf">'+lpSvg(b.k)+'</div><div class="bpz">Z z</div>';st.appendChild(el);
+  Object.assign(BP,{el,k:b.k,hungry:!!b.z,x:8,tx:8,face:1,st:'idle',t:.6,last:performance.now()});
+  const try3=n=>{if(BP.el!==el||BP.d3)return;if(!window.PET3D||!PET3D.lobLoad){if(n<20)setTimeout(()=>try3(n+1),300);return}
+    PET3D.lobLoad().then(()=>{if(BP.el!==el||BP.d3)return;const cv=document.createElement('canvas');el.appendChild(cv);
+      try{BP.d3=PET3D.lobMake(cv,BP.k);el.classList.add('d3')}catch(e){console.warn('lobMake',e);cv.remove()}}).catch(e=>console.warn('lobLoad',e))};
+  try3(0);BP.raf=requestAnimationFrame(bpTick)}
+function bpTick(ms){const el=BP.el;if(!el)return;BP.raf=requestAnimationFrame(bpTick);const dt=Math.min(.05,Math.max(0,(ms-BP.last)/1000));BP.last=ms;
+  const st=el.parentNode,W=st.clientWidth,H=st.clientHeight;if(!W)return;
+  const max=Math.max(8,W-92);let spd=0;
+  if(BP.hungry)BP.st='sleep';   // 肚子空空：能力沒發動，趴著睡覺
+  else if(BP.st==='walk'){spd=BP.k==='bunny'?55:BP.k==='capy'?42:BP.k==='alpaca'?52:64;const d=Math.min(max,BP.tx)-BP.x,m=spd*dt;
+    if(Math.abs(d)<=m){BP.x+=d;BP.st='idle';BP.t=.6+Math.random()*1.8}else BP.x+=Math.sign(d)*m}
+  else{BP.t-=dt;if(BP.t<=0){BP.tx=BP.x<max/2?max*(.55+Math.random()*.45):max*Math.random()*.45;BP.face=BP.tx>=BP.x?1:-1;BP.st='walk'}}
+  BP.x=Math.min(max,BP.x);
+  el.style.transform='translateX('+BP.x.toFixed(1)+'px) scale('+Math.max(.6,Math.min(.9,H/230)).toFixed(3)+')';
+  el.classList.toggle('fl',BP.face<0);el.classList.toggle('walk',BP.st==='walk');el.classList.toggle('zz',BP.st==='sleep');
+  if(BP.d3)BP.d3.draw(ms/1000,dt,BP.st,BP.face,spd)}
 function lpSync(id){const eq=PETS.eq&&petLv(PETS.eq)>0?PETS.eq:'',on=!!eq&&(id==='lobby'||id==='wait');document.body.classList.toggle('lpHas',!!eq);
   $('lobPet').classList.toggle('on',on);
   if(on){if(LP.k!==eq||!LP.el)lpBuild(eq);if(!LP.on){LP.on=true;LP.last=performance.now();cancelAnimationFrame(LP.raf);LP.raf=requestAnimationFrame(lpTick)}}
@@ -6399,7 +6431,7 @@ function bossLose(){
   },500);
 }
 function bossTeardown(){
-  BOSS3D.stop();bmStop(true);
+  BOSS3D.stop();bmStop(true);bpStop();
   clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);clearInterval(BOSS.stT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
   BOSS.on=false;BOSS.done=false;BOSS.combo=0;
   document.body.classList.remove('bossForest','bossLava','bossFrost','bossStorm','bossOcto','bossPumpkin','bossNian','bossNoHurt');bossSkin('forest');BOSS_MAX=BT.forest.max;
@@ -6509,7 +6541,7 @@ function beginBoss(seed,ids){
   $('game').classList.add('mboss');
   const cp=$('cbPlay');if(cp){cp.hidden=false;cp.style.pointerEvents='auto'}
   const fr=$('cbFrame');if(fr){fr.style.pointerEvents='auto'}
-  BOSS3D.start(bt);bossUI();bmStart();skChip();
+  BOSS3D.start(bt);bossUI();bmStart();skChip();bpStart();
   if(twTrans&&bt==='tower'){twTrans=false;const st=$('bossStage');if(st){const o=st.querySelector('#twTrans');if(o)o.remove();
     const d=document.createElement('div');d.id='twTrans';
     let pts='';for(let i=-14;i<=14;i++){pts+=' L'+(i*36-18)+','+(-i*22)+' L'+(i*36+18)+','+(-i*22)}
