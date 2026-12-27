@@ -1241,10 +1241,10 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 #lobby.mapView:not(.st2){justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 132px)}
 #wmap{position:relative;flex:none;width:100%;max-width:520px;margin:0 auto;height:clamp(360px,calc(100vh - 195px),760px);border:2px solid #d8b46a;border-radius:18px;overflow:hidden;background:#0a4470;box-sizing:border-box}#wmap[hidden]{display:none}
 #wmap{background:#05386a;box-shadow:0 0 22px rgba(80,200,255,.35)}/* 地圖模式：大廳背景同步換成夜色海洋 */
-body:has(#lobby.on.mapView:not(.st2)) #fall{background:radial-gradient(ellipse at 50% 55%,#12679a,#07325e 55%,#041530)!important;background-color:#041530!important}
-body:has(#lobby.on.mapView:not(.st2)) #fall>*{opacity:.12}
-html:has(#lobby.on.mapView:not(.st2)){background:#041530!important}
-#lobby.mapView:not(.st2)::after{display:none}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) #fall{background:radial-gradient(ellipse at 50% 55%,#12679a,#07325e 55%,#041530)!important;background-color:#041530!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) #fall>*{opacity:.12}
+html:has(#lobby.on.mapView){background:#041530!important}
+#lobby.mapView::after{display:none}
 .wmStage{position:absolute;inset:0;touch-action:none;cursor:grab}.wmStage canvas{display:block;width:100%!important;height:100%!important}
 .wmTags{position:absolute;inset:0;pointer-events:none;overflow:hidden}.wmTag{touch-action:none}
 .wmTag{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;white-space:nowrap;border:1.5px solid #d8b46a;outline:1px solid rgba(216,180,106,.45);outline-offset:2px;border-radius:4px;background:linear-gradient(rgba(28,42,76,.94),rgba(12,20,40,.94));color:#ffe9b0;font-family:"Noto Serif TC","Songti TC",serif;line-height:1.2;padding:3px 9px;cursor:pointer;text-align:center;box-shadow:0 3px 8px rgba(0,0,0,.5)}
@@ -1266,19 +1266,19 @@ html:has(#lobby.on.mapView:not(.st2)){background:#041530!important}
 #lobby:not(.st2) #viewSw button.on{display:none}
 #lobby.mapView:not(.st2) #petBtn{display:none!important}
 /* 地圖模式：上方 HUD 列透明，直接看到海洋 */
-body:has(#lobby.on.mapView:not(.st2)) #sbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) #sbar{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important}
 #mapBag{display:none}
 #lobby.mapView:not(.st2) #mapBag{display:flex;flex-direction:column;align-items:center;position:fixed;left:6px;top:calc(var(--wmTop,60px) + 140px);width:46px;height:51px;z-index:6;border:0;background:none;padding:0;cursor:pointer}
 #mapBag span{flex:none;width:39px;height:39px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#bfe6ff,#5fb0ee);border:2px solid #e8f6ff;box-shadow:0 3px 0 #2f6fa8;box-sizing:border-box}
 #mapBag b{margin-top:2px;line-height:10px;font-size:10px;letter-spacing:1px;color:#fff;text-shadow:0 1px 3px #000,0 0 3px #000}#mapBag:active span{transform:translateY(2px)}
 /* 地圖模式：HUD 與左側入口改成和地圖名牌一致的深藍金框；底部不露出草地底色 */
-body:has(#lobby.on.mapView:not(.st2)){background:#041a38!important}
-body:has(#lobby.on.mapView:not(.st2)) :is(#coinbar,#xpbar .xpf,#bSndL,#bBgm){background:linear-gradient(rgba(34,50,90,.96),rgba(12,20,42,.96))!important;border:1.5px solid #d8b46a!important;box-shadow:0 3px 10px rgba(0,0,0,.45)!important}
-body:has(#lobby.on.mapView:not(.st2)) :is(#coinN,#lvX){color:#ffe9b0!important;text-shadow:0 1px 2px #000}
-body:has(#lobby.on.mapView:not(.st2)) #coinShop{background:linear-gradient(#f0d089,#c89a45)!important;color:#2a1800!important;text-shadow:none!important;box-shadow:none!important}
-body:has(#lobby.on.mapView:not(.st2)) #lvF{background:linear-gradient(#e8c46a,#a8762a)!important}
-body:has(#lobby.on.mapView:not(.st2)) :is(#bSndL,#bBgm){color:#ffe9b0!important}
-body:has(#lobby.on.mapView:not(.st2)) :is(#bSndL,#bBgm).bad{opacity:.6}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on){background:#041a38!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) :is(#coinbar,#xpbar .xpf,#bSndL,#bBgm){background:linear-gradient(rgba(34,50,90,.96),rgba(12,20,42,.96))!important;border:1.5px solid #d8b46a!important;box-shadow:0 3px 10px rgba(0,0,0,.45)!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) :is(#coinN,#lvX){color:#ffe9b0!important;text-shadow:0 1px 2px #000}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) #coinShop{background:linear-gradient(#f0d089,#c89a45)!important;color:#2a1800!important;text-shadow:none!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) #lvF{background:linear-gradient(#e8c46a,#a8762a)!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) :is(#bSndL,#bBgm){color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) :is(#bSndL,#bBgm).bad{opacity:.6}
 #lobby.mapView:not(.st2) :is(#gachaBtn .gbico,#questBtn .qbico,#mapBag span){background:linear-gradient(rgba(34,50,90,.96),rgba(12,20,42,.96))!important;border:1.5px solid #d8b46a!important;box-shadow:0 3px 10px rgba(0,0,0,.45)!important;width:44px;height:44px;border-radius:50%!important;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:visible}
 #lobby.mapView:not(.st2) :is(#gachaBtn .gbico,#questBtn .qbico)::before,#lobby.mapView:not(.st2) :is(#gachaBtn .gbico,#questBtn .qbico)::after{display:none}
 #lobby.mapView:not(.st2) :is(#gachaBtn .gbico,#questBtn .qbico)>svg{width:32px;height:32px}
@@ -1301,9 +1301,109 @@ body:has(#lobby.on.mapView:not(.st2)) :is(#bSndL,#bBgm).bad{opacity:.6}
 .wmClose{margin-top:2px;padding:8px;border:1.5px solid rgba(216,180,106,.5);border-radius:99px;background:none;color:#d8c48a;font:inherit;font-weight:800;cursor:pointer}
 #lobby.mapView:has(.wmPick:not([hidden])) :is(#gachaBtn,#questBtn,#mapBag,#viewSw){visibility:hidden}
 /* 地圖模式：等級星星改成深藍金框菱形徽章（與地圖名牌的菱形角飾一致） */
-body:has(#lobby.on.mapView:not(.st2)) .lvstar>svg{display:none}
-body:has(#lobby.on.mapView:not(.st2)) .lvstar::before{content:"";position:absolute;left:7px;top:7px;width:34px;height:34px;box-sizing:border-box;transform:rotate(45deg);border-radius:6px;background:linear-gradient(135deg,#2f4676,#0c142a);border:2px solid #d8b46a;outline:1px solid rgba(216,180,106,.55);outline-offset:2px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
-body:has(#lobby.on.mapView:not(.st2)) .lvstar b{margin:0;font:900 15px "Noto Serif TC",Georgia,serif;color:#ffe9b0;-webkit-text-stroke:0;text-shadow:0 1px 2px #000}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) .lvstar>svg{display:none}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) .lvstar::before{content:"";position:absolute;left:7px;top:7px;width:34px;height:34px;box-sizing:border-box;transform:rotate(45deg);border-radius:6px;background:linear-gradient(135deg,#2f4676,#0c142a);border:2px solid #d8b46a;outline:1px solid rgba(216,180,106,.55);outline-offset:2px;box-shadow:0 3px 10px rgba(0,0,0,.5)}
+body:has(#lobby.mapView):has(#lobby.on,#wait.on,#shop.on) .lvstar b{margin:0;font:900 15px "Noto Serif TC",Georgia,serif;color:#ffe9b0;-webkit-text-stroke:0;text-shadow:0 1px 2px #000}
+/* 地圖模式專用：房間輸入畫面（卡牌模式不受影響） */
+#lobby.mapView.st2 #lMode{position:relative;box-sizing:border-box;border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:8px!important;background:linear-gradient(rgba(72,32,52,.97),rgba(36,14,28,.97))!important;box-shadow:0 8px 20px rgba(0,0,0,.5)!important;color:#ffe9b0!important;overflow:visible}
+#lobby.mapView.st2 #lMode::before,#lobby.mapView.st2 #lMode::after{content:"";position:absolute;top:50%;left:-10px;width:12px;height:12px;margin-top:-6px;transform:rotate(45deg);background:#d8b46a;display:block}
+#lobby.mapView.st2 #lMode::after{left:auto;right:-10px}
+#lobby.mapView.st2 #lMode .mh1{font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;letter-spacing:4px;color:#ffe9b0!important;text-shadow:0 2px 4px #000!important;-webkit-text-stroke:0!important}
+#lobby.mapView.st2 #lMode .mh2{color:#c4d4f4!important;text-shadow:none!important;letter-spacing:2px}
+#lobby.mapView.st2 .panel{border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:10px!important;background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}
+#lobby.mapView.st2 .fld>span{color:#d8b46a!important;letter-spacing:3px;font-weight:800;text-shadow:none!important}
+#lobby.mapView.st2 .panel input{background:#081026!important;border:1.5px solid rgba(216,180,106,.7)!important;border-radius:6px!important;color:#ffe9b0!important;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)!important;caret-color:#ffe9b0}
+#lobby.mapView.st2 .panel input::placeholder{color:#7d8db5!important;opacity:1}
+#lobby.mapView.st2 .panel input:focus{outline:2px solid #ffd98a;outline-offset:1px}
+#lobby.mapView.st2 .playrow .btn,#lobby.mapView.st2 #bBack{border-radius:8px!important;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;letter-spacing:2px;text-shadow:none!important;text-transform:none}
+#lobby.mapView.st2 #bJoin{background:linear-gradient(#2f4676,#141f3c)!important;color:#ffe9b0!important;border:1.5px solid #d8b46a!important;box-shadow:0 4px 0 #070d1e!important}
+#lobby.mapView.st2 #bRand{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;box-shadow:0 4px 0 #6e4d14!important}
+#lobby.mapView.st2 #bBack{background:none!important;color:#d8c48a!important;border:1.5px solid rgba(216,180,106,.55)!important;box-shadow:none!important;border-radius:99px!important}
+#lobby.mapView.st2 summary{color:#d8c48a!important}#lobby.mapView.st2 .msg{color:#ffb4a8!important;text-shadow:none!important}
+/* 地圖模式專用：等待室（卡牌模式不受影響） */
+body:has(#lobby.mapView):has(#wait.on),html:has(#lobby.mapView):has(#wait.on){background:#041a38!important}
+body:has(#lobby.mapView):has(#wait.on) #fall{background:radial-gradient(ellipse at 50% 40%,#12679a,#07325e 55%,#041530)!important}
+body:has(#lobby.mapView):has(#wait.on) #fall>*{opacity:.12}
+body:has(#lobby.mapView):has(#wait.on) #sbar{background:transparent!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rmWin{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:10px!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}
+body:has(#lobby.mapView):has(#wait.on) #wait :is(.rmTop,.rmFoot,.rmBot){background:transparent!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rtCell{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:1.5px solid #d8b46a!important;border-radius:8px!important;box-shadow:none!important;color:#ffe9b0!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .digits b{background:#081026!important;color:#ffe9b0!important;border:1.5px solid #d8b46a!important;box-shadow:none!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .mpill{background:transparent!important;color:#ffe9b0!important;box-shadow:none!important;border:0!important;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .mpill *{color:#ffe9b0!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .rtLeave{background:linear-gradient(#6a2c40,#3a1422)!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .slot{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border-radius:8px!important;box-shadow:0 0 0 1.5px var(--pc,#d8b46a),0 4px 10px rgba(0,0,0,.4)!important;color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .slot .nm{color:#ffe9b0!important;text-shadow:0 1px 2px #000!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .slot.rdy{box-shadow:0 0 0 2.5px #ffd98a,0 0 16px rgba(255,210,110,.6)!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .slot.empty{background:rgba(8,16,38,.65)!important;box-shadow:none!important;outline:1.5px dashed rgba(216,180,106,.45)!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .slot.empty .av{background:#141f3c!important;color:#7d8db5!important}body:has(#lobby.mapView):has(#wait.on) #wait .slot.empty .nm{color:#7d8db5!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .bubble{background:#081026!important;border:1.5px solid #d8b46a!important;color:#ffe9b0!important}body:has(#lobby.mapView):has(#wait.on) #wait .bubble::before,body:has(#lobby.mapView):has(#wait.on) #wait .bubble::after{display:none!important}body:has(#lobby.mapView):has(#wait.on) #wait .status{color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .cfg{background:#081026!important;border:1px solid rgba(216,180,106,.5)!important;border-radius:8px!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .cfg :is(.lab2,.cfgnone){color:#d8b46a!important;background:transparent!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .seg{background:#141f3c!important;box-shadow:none!important}body:has(#lobby.mapView):has(#wait.on) #wait .seg button{color:#c4d4f4!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .seg button.on{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important}
+body:has(#lobby.mapView):has(#wait.on) #wait #bReady{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;border-radius:8px!important;box-shadow:0 4px 0 #6e4d14!important;text-shadow:none!important;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900}
+body:has(#lobby.mapView):has(#wait.on) #wait .cfgdesc{color:#c4d4f4!important;background:transparent!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .chatbar{background:transparent!important}
+body:has(#lobby.mapView):has(#wait.on) #wait .chatbar button{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:1px solid rgba(216,180,106,.6)!important;border-radius:99px!important;color:#ffe9b0!important;box-shadow:none!important;text-shadow:none!important}
+/* 房間畫面的地圖背景 */
+#wmap.bg{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;z-index:0;pointer-events:none}
+#wmap.bg[hidden]{display:none}#wmap.bg .wmTags,#wmap.bg .wmPick{display:none!important}
+#wmap.bg::after{content:"";position:absolute;inset:0;background:rgba(3,10,26,.66)}
+#wmap.bg .wmStage{filter:blur(3px);transform:scale(1.03)}
+/* 地圖模式專用：商店（卡牌模式不受影響） */
+body:has(#lobby.mapView):has(#shop.on),html:has(#lobby.mapView):has(#shop.on){background:#041a38!important}
+body:has(#lobby.mapView):has(#shop.on) #fall>*{opacity:0}
+body:has(#lobby.mapView):has(#shop.on) #shop .shribbon{background:linear-gradient(rgba(72,32,52,.97),rgba(36,14,28,.97))!important;border:2px solid #d8b46a!important;border-radius:8px!important;color:#ffe9b0!important;box-shadow:0 6px 16px rgba(0,0,0,.5)!important;font-family:"Noto Serif TC","Songti TC",serif;text-shadow:0 2px 4px #000!important;-webkit-text-stroke:0!important;padding-top:6px;padding-bottom:6px}
+body:has(#lobby.mapView):has(#shop.on) #shop .shribbon i{display:none}body:has(#lobby.mapView):has(#shop.on) #shop .shribbon::before,body:has(#lobby.mapView):has(#shop.on) #shop .shribbon::after{display:none}body:has(#lobby.mapView):has(#shop.on) #shop .shribbon :is(b,span){color:#ffe9b0!important;text-shadow:0 2px 4px #000!important;-webkit-text-stroke:0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shtabs{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:1.5px solid rgba(216,180,106,.6);border-radius:10px;box-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shtabs button{background:transparent!important;color:#c4d4f4!important;box-shadow:none!important;border-color:transparent!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shtabs button.on{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;box-shadow:0 3px 0 #6e4d14!important;text-shadow:none!important;border-radius:8px!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shboard{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:10px!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sgrid{background:transparent!important}
+body:has(#lobby.mapView):has(#shop.on) #shop :is(.sitem,.cpv){background:linear-gradient(#1b2a4e,#0d1630)!important;border:1.5px solid rgba(216,180,106,.7)!important;border-radius:8px!important;box-shadow:0 4px 10px rgba(0,0,0,.4)!important;color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .pv{background:radial-gradient(circle,#2c4474,#081026)!important;border:1px solid rgba(216,180,106,.45)!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem :is(.nm,h4){color:#ffe9b0!important;text-shadow:0 1px 2px #000!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem :is(.rm,.sub,.glim,.gsub){color:#c4d4f4!important;text-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem.gift :is(.gitem,.gi,.gitems>*){background:#081026!important;border:1px solid rgba(216,180,106,.5)!important;color:#ffe9b0!important}body:has(#lobby.mapView):has(#shop.on) #shop .sitem.gift :is(.gitem,.gi,.gitems>*) *{color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;box-shadow:0 3px 0 #6e4d14!important;text-shadow:none!important;border-radius:8px!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb:is(.poor,.lock,:disabled){background:#2a3352!important;color:#8e9bc0!important;border-color:rgba(216,180,106,.35)!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb.on{background:#141f3c!important;color:#ffe9b0!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem.eq{border-color:#ffd98a!important;box-shadow:0 0 14px rgba(255,210,110,.55)!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shint{color:#c4d4f4!important;text-shadow:0 1px 3px #000!important}
+body:has(#lobby.mapView):has(#shop.on) #shop #bShopBack{background:rgba(12,20,42,.85)!important;color:#d8c48a!important;border:1.5px solid rgba(216,180,106,.6)!important;border-radius:99px!important;box-shadow:none!important;text-shadow:none!important}
+/* 地圖模式專用：扭蛋機與神秘扭蛋機 */
+body:has(#lobby.mapView) #gacha{background:rgba(3,10,26,.66)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+body:has(#lobby.mapView) #gacha .gpanel{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;border:2px solid #d8b46a!important;outline:1px solid rgba(216,180,106,.45);outline-offset:4px;border-radius:10px!important;box-shadow:0 14px 34px rgba(0,0,0,.55)!important}
+body:has(#lobby.mapView) #gacha .gttl{background:linear-gradient(rgba(72,32,52,.97),rgba(36,14,28,.97))!important;border:2px solid #d8b46a!important;border-radius:8px!important;color:#ffe9b0!important;box-shadow:0 6px 16px rgba(0,0,0,.5)!important;font-family:"Noto Serif TC","Songti TC",serif;text-shadow:0 2px 4px #000!important;-webkit-text-stroke:0!important}
+body:has(#lobby.mapView) #gacha #gStage{background:radial-gradient(circle at 50% 40%,#2c4474,#081026 75%)!important;border:1.5px solid rgba(216,180,106,.7)!important;border-radius:10px!important;box-shadow:inset 0 0 24px rgba(0,0,0,.5)!important}
+body:has(#lobby.mapView) #gacha .gtkp{background:#081026!important;border:1.5px solid #d8b46a!important;color:#ffe9b0!important;box-shadow:none!important}body:has(#lobby.mapView) #gacha .gtkp *{color:#ffe9b0!important;text-shadow:none!important}
+body:has(#lobby.mapView) #gacha .grow .btn{border-radius:8px!important;font-family:"Noto Serif TC","Songti TC",serif;font-weight:900;text-shadow:none!important}
+body:has(#lobby.mapView) #gacha #gPull{background:linear-gradient(#f4d891,#c29340)!important;color:#2a1800!important;border:1.5px solid #ffe9b0!important;box-shadow:0 3px 0 #6e4d14!important;text-shadow:none!important}
+body:has(#lobby.mapView) #gacha #gAll{background:linear-gradient(#2f4676,#141f3c)!important;color:#ffe9b0!important;border:1.5px solid #d8b46a!important;box-shadow:0 3px 0 #070d1e!important}
+body:has(#lobby.mapView) #gacha .grow .btn:disabled{opacity:.5}
+body:has(#lobby.mapView) #gacha #gInv,body:has(#lobby.mapView) #gacha #gInv>*{color:#ffe9b0!important}body:has(#lobby.mapView) #gacha #gInv>*{background:#081026!important;border-color:rgba(216,180,106,.5)!important}
+body:has(#lobby.mapView) #gacha .gnote{color:#c4d4f4!important;text-shadow:none!important}
+body:has(#lobby.mapView) #gacha #gMyst>.btn{background:#2a3352!important;color:#8e9bc0!important;border:1.5px solid rgba(216,180,106,.35)!important;border-radius:8px!important;box-shadow:none!important;text-shadow:none!important}
+body:has(#lobby.mapView) #gacha #gClose{background:linear-gradient(rgba(34,50,90,.97),rgba(12,20,42,.97))!important;color:#ffe9b0!important;border:2px solid #d8b46a!important;box-shadow:0 3px 8px rgba(0,0,0,.5)!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shopwrap{background:rgba(10,18,40,.55)!important;border:1.5px solid rgba(216,180,106,.55)!important;border-radius:14px!important;box-shadow:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .shopwrap::before,body:has(#lobby.mapView):has(#shop.on) #shop .shopwrap::after,body:has(#lobby.mapView):has(#shop.on) #shop .shboard::before,body:has(#lobby.mapView):has(#shop.on) #shop .shboard::after{display:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb::before,body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb::after{display:none!important}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb{background-image:linear-gradient(#f4d891,#c29340)}
+body:has(#lobby.mapView):has(#shop.on) #shop .sitem .bb:is(.poor,.lock,:disabled){background-image:none!important}
+/* 扭蛋機背景：移除白色放射條紋 */
+/* 卡牌模式：柔和光點＋中央光暈＋展示台 */
+#gStage::before{inset:0!important;background:radial-gradient(circle at 10% 18%,rgba(255,255,255,.85) 0 9.0px,transparent 10.6px),radial-gradient(circle at 22% 62%,rgba(255,255,255,.85) 0 5.0px,transparent 6.6px),radial-gradient(circle at 86% 30%,rgba(255,255,255,.85) 0 11.0px,transparent 12.6px),radial-gradient(circle at 92% 70%,rgba(255,255,255,.85) 0 6.0px,transparent 7.6px),radial-gradient(circle at 14% 84%,rgba(255,255,255,.85) 0 8.0px,transparent 9.6px),radial-gradient(circle at 76% 12%,rgba(255,255,255,.85) 0 4.0px,transparent 5.6px),radial-gradient(circle at 70% 56%,rgba(255,255,255,.85) 0 3.0px,transparent 4.6px),radial-gradient(circle at 30% 10%,rgba(255,255,255,.85) 0 3.0px,transparent 4.6px),radial-gradient(ellipse 46% 9% at 50% 91%,rgba(255,170,90,.55),transparent 70%),radial-gradient(circle at 50% 42%,rgba(255,255,255,.95),transparent 48%)!important;animation:gBokeh 3.6s ease-in-out infinite alternate!important}
+/* 地圖模式：星空魔法陣 */
+body:has(#lobby.mapView) #gacha #gStage{background:radial-gradient(circle at 50% 40%,#3a4f9a 0%,#1b2259 38%,#0b0d2e 70%,#05061a)!important}
+body:has(#lobby.mapView) #gacha #gStage::before{background:radial-gradient(circle at 8% 14%,rgba(255,240,190,.95) 0 1.6px,transparent 3.2px),radial-gradient(circle at 19% 42%,rgba(255,240,190,.95) 0 1.0px,transparent 2.6px),radial-gradient(circle at 12% 68%,rgba(255,240,190,.95) 0 1.4px,transparent 3.0px),radial-gradient(circle at 27% 9%,rgba(255,240,190,.95) 0 1.0px,transparent 2.6px),radial-gradient(circle at 36% 24%,rgba(255,240,190,.95) 0 0.8px,transparent 2.4px),radial-gradient(circle at 68% 12%,rgba(255,240,190,.95) 0 1.2px,transparent 2.8px),radial-gradient(circle at 79% 36%,rgba(255,240,190,.95) 0 1.8px,transparent 3.4px),radial-gradient(circle at 91% 19%,rgba(255,240,190,.95) 0 1.0px,transparent 2.6px),radial-gradient(circle at 88% 58%,rgba(255,240,190,.95) 0 1.4px,transparent 3.0px),radial-gradient(circle at 94% 77%,rgba(255,240,190,.95) 0 0.8px,transparent 2.4px),radial-gradient(circle at 6% 88%,rgba(255,240,190,.95) 0 1.0px,transparent 2.6px),radial-gradient(circle at 73% 68%,rgba(255,240,190,.95) 0 0.9px,transparent 2.5px),radial-gradient(circle at 22% 80%,rgba(255,240,190,.95) 0 0.8px,transparent 2.4px),radial-gradient(circle at 61% 6%,rgba(255,240,190,.95) 0 0.9px,transparent 2.5px),radial-gradient(ellipse 40% 8% at 50% 91%,rgba(255,213,120,.6),transparent 70%),radial-gradient(ellipse 47% 11% at 50% 91%,transparent 58%,rgba(255,213,120,.75) 62%,transparent 68%),radial-gradient(ellipse 70% 34% at 20% 30%,rgba(150,80,220,.35),transparent 70%),radial-gradient(ellipse 60% 30% at 85% 62%,rgba(40,170,220,.3),transparent 70%)!important;animation:gStar 2.4s ease-in-out infinite alternate!important}
+@keyframes gBokeh{from{opacity:.65}to{opacity:1}}@keyframes gStar{from{opacity:.6}to{opacity:1}}
+/* 開獎：移除放射光線，改用光暈（爆炸特效由 canvas 繪製） */
+#gReveal .rays,#gFull .frays{display:none!important}
+#gReveal.on .gric,#gFull .fic{animation:gPop .6s .33s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes gPop{0%{transform:scale(0) rotate(-25deg);filter:brightness(4)}100%{transform:none;filter:brightness(1)}}
+#gReveal.on,#gReveal.on.legend{background:radial-gradient(circle at 50% 42%,rgba(90,50,160,.86),rgba(12,6,34,.94) 72%)!important}
+#gReveal .grtx{color:#fff;text-shadow:0 2px 6px #000}
 </style>
 <style>
 .tkt .rm{white-space:normal!important}
@@ -6437,7 +6537,7 @@ function showPick(id){const n=N.find(x=>x[0]===id);pick.hidden=false;
   pick.onclick=e=>{if(e.target===pick)pick.hidden=true}}
 const tag={};N.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='wmTag';b.onclick=()=>{if(moved<9)go(n[0])};tags.appendChild(b);tag[n[0]]=b});
 function paint(){N.forEach(([id,,,n,d,st])=>{const b=tag[id],L=locked(id);b.classList.toggle('off',L);b.classList.toggle('hall',!st);b.innerHTML='<b>'+n+'</b><small>'+(L?'🔒 '+BOSS_WHEN[id].replace('限定 ',''):d+(st?' <i>'+'★'.repeat(st)+'☆'.repeat(5-st)+'</i>':''))+'</small>'})}
-let hud=56,T,R,sc,cam,world,raf=0,bad=false,yaw=0,pitch=.95,spin=0,W=0,H=0;const anim=[],Y={};
+let lastBg=0,hud=56,T,R,sc,cam,world,raf=0,bad=false,yaw=0,pitch=.95,spin=0,W=0,H=0;const anim=[],Y={};
 // ---- 地形 ----
 const LAND=[[0,-11,7],[-5.5,-6,5],[5.5,-6,5],[0,-3,6],[-5.5,2.5,4.6],[5.5,1.5,4.6],[0,4,6.5],[-4.6,8,4.3],[4.6,8,4.3],[0,9,3.6],[-6,16.5,2.7],[7.6,13.9,2.7]];
 const nz=(x,z)=>Math.sin(x*1.7+z*.6)*.5+Math.sin(z*2.3-x*1.1)*.3+Math.sin((x+z)*4.1)*.2;
@@ -6582,7 +6682,9 @@ function build(){
 }
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||(w===W&&h===H))return;W=w;H=h;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 function frame(ms){raf=0;if(box.hidden)return;
-  if(!box.getClientRects().length||document.hidden||phase!=='lobby'){raf=-1;setTimeout(()=>{raf=requestAnimationFrame(frame)},500);return}
+  const asBg=box.classList.contains('bg');
+  if(!box.getClientRects().length||document.hidden||(!asBg&&phase!=='lobby')){raf=-1;setTimeout(()=>{raf=requestAnimationFrame(frame)},500);return}
+  if(asBg&&ms-lastBg<32){raf=requestAnimationFrame(frame);return}lastBg=ms;
   resize();const t=ms/1000,tn=Math.tan(14*Math.PI/180),s=Math.abs(Math.sin(yaw)),co=Math.abs(Math.cos(yaw)),d=Math.max(11.4/(tn*cam.aspect),18*Math.sin(pitch)/(tn*(H-hud)/H)+5)*(1+s*.3);cam.setViewOffset(W,H,0,-hud/2,W,H);
   if(!drag){yaw+=spin;spin*=.94}world.rotation.y=yaw;world.position.set(-Math.sin(yaw)*2.5,0,-Math.cos(yaw)*2.5);
   cam.position.set(0,d*Math.sin(pitch),d*Math.cos(pitch));cam.lookAt(0,0,0);anim.forEach(f=>f(t));R.render(sc,cam);
@@ -6598,6 +6700,11 @@ window.addEventListener('pointercancel',()=>drag=null);
 window.addEventListener('pointerup',e=>{if(!drag)return;drag=null;if(moved>=9||!R||e.target!==R.domElement)return;spin=0;const r=stage.getBoundingClientRect(),rc=new T.Raycaster();rc.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
   const h=rc.intersectObjects(world.children,true).find(i=>!i.object.isSprite);if(!h)return;const l=world.worldToLocal(h.point.clone());let best=null,bd=3.4;N.forEach(([id,x,z])=>{const d=Math.hypot(l.x-x,l.z-z);if(d<bd){bd=d;best=id}});if(best)go(best)});
 function fit(){if(box.hidden||!box.getClientRects().length)return;box.style.top='0px';const full=navigator.standalone&&innerHeight>innerWidth?Math.max(innerHeight,screen.height):0;box.style.setProperty('height',full?full+'px':'');box.style.setProperty('bottom',full?'auto':'');hud=Math.round($('coinbar').getBoundingClientRect().bottom+10)}
+// 建立房間與等待室：地圖移到畫面後方當背景（不可點、壓暗），回大廳再放回原位
+function place(){const scr=document.body.dataset.scr,L=$('lobby'),bgOn=L.classList.contains('mapView')&&(scr==='wait'||scr==='shop'||(scr==='lobby'&&L.classList.contains('st2')));
+  if(bgOn===box.classList.contains('bg'))return;box.classList.toggle('bg',bgOn);
+  if(bgOn){const f=$('fall');f.parentNode.insertBefore(box,f.nextSibling);box.style.top='0px';pick.hidden=true;if(!raf)raf=requestAnimationFrame(frame)}else{row.parentNode.insertBefore(box,row);requestAnimationFrame(fit)}}
+new MutationObserver(place).observe(document.body,{attributes:true,attributeFilter:['data-scr']});new MutationObserver(place).observe($('lobby'),{attributes:true,attributeFilter:['class']});
 window.addEventListener('resize',fit);new MutationObserver(()=>requestAnimationFrame(fit)).observe($('lobby'),{attributes:true,attributeFilter:['class']});
 const setTop=()=>$('lobby').style.setProperty('--wmTop',Math.round($('coinbar').getBoundingClientRect().bottom+10)+'px');
 function view(v){setTop();const map=v==='map';SS('tb-view',v);box.hidden=!map;$('lobby').classList.toggle('mapView',map);sw.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));pick.hidden=true;if(map){requestAnimationFrame(fit);start()}else renderModes()}
@@ -6607,6 +6714,37 @@ const bg=document.createElement('button');bg.type='button';bg.id='mapBag';bg.set
 bg.innerHTML='<span><svg viewBox="0 0 48 48" width="29" height="29"><path d="M17 12V9a7 7 0 0 1 14 0v3" fill="none" stroke="#5a2a10" stroke-width="4"/><rect x="8" y="11" width="32" height="33" rx="11" fill="#e8862c" stroke="#5a2a10" stroke-width="3"/><path d="M9 22q15 9 30 0v-1q-1-9-11-10h-8Q10 12 9 21z" fill="#ffb04a" stroke="#5a2a10" stroke-width="2.5"/><rect x="15" y="31" width="18" height="10" rx="4" fill="#ffd27a" stroke="#5a2a10" stroke-width="2.5"/><rect x="21" y="23" width="6" height="7" rx="2" fill="#fff3c4" stroke="#5a2a10" stroke-width="2"/></svg></span><b>背包</b>';
 bg.onclick=()=>bagOpen();$('lobby').appendChild(bg);
 setTimeout(()=>view(LS('tb-view')==='map'?'map':'card'),300);
+})();
+// ===== 開獎特效：蓄力吸收 → 爆閃 → 衝擊波、閃電、流星碎片（取代放射光線） =====
+(()=>{
+function boom(el,tier){if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const r=el.getBoundingClientRect();if(!r.width)return;const W=innerWidth,H=innerHeight,cv=document.createElement('canvas'),g=cv.getContext('2d');if(!g)return;
+  const k=Math.min(2,devicePixelRatio||1);cv.width=W*k;cv.height=H*k;g.scale(k,k);cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none';document.body.appendChild(cv);
+  const cx=r.left+r.width/2,cy=r.top+r.height*.42,HUE=[[195,215],[285,320],[42,18]][tier],hue=()=>HUE[Math.random()<.6?0:1]+Math.random()*16-8,CH=330,END=CH+1500+tier*450;
+  const inP=[...Array(40+tier*30)].map(()=>({a:Math.random()*6.283,d:90+Math.random()*200,h:hue()}));let out=[],waves=[],done=0,done2=0,t0=performance.now(),last=t0;
+  const burst=(n,sp)=>{for(let i=0;i<n;i++){const a=Math.random()*6.283,v=(.2+Math.random())*sp;out.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,f:.5+Math.random()*.7,w:1+Math.random()*(2+tier),h:hue()})}};
+  const bolt=(a,len,w,h)=>{let x=cx,y=cy;g.beginPath();g.moveTo(x,y);for(let i=1;i<=8;i++){const d=len*i/8,j=(Math.random()-.5)*34;x=cx+Math.cos(a)*d-Math.sin(a)*j;y=cy+Math.sin(a)*d+Math.cos(a)*j;g.lineTo(x,y)}
+    g.strokeStyle='hsla('+h+',100%,60%,.45)';g.lineWidth=w*4;g.stroke();g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=w;g.stroke()};
+  const glow=(x,y,R,c0,c1)=>{const q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,c0);q.addColorStop(1,c1);g.fillStyle=q;g.fillRect(x-R,y-R,R*2,R*2)};
+  const panel=$('gacha').querySelector('.gpanel');
+  (function frame(now){const t=now-t0,dt=Math.min(2.5,(now-last)/16.7);last=now;if(t>END||!cv.isConnected){cv.remove();return}
+    g.clearRect(0,0,W,H);g.globalCompositeOperation='source-over';g.fillStyle='rgba(2,2,14,'+(.55*Math.min(1,t/200)*Math.max(0,Math.min(1,1-(t-CH-200)/500)))+')';g.fillRect(0,0,W,H);g.globalCompositeOperation='lighter';g.lineCap='round';
+    if(t<CH){const p=t/CH;inP.forEach(q=>{const d=q.d*(1-p*p),a=q.a+p*2,x=cx+Math.cos(a)*d,y=cy+Math.sin(a)*d;g.strokeStyle='hsla('+q.h+',100%,70%,'+p+')';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*24*p,y+Math.sin(a)*24*p);g.stroke()});
+      glow(cx,cy,20+p*70,'rgba(255,255,255,'+p+')','hsla('+HUE[0]+',100%,60%,0)')}
+    else{const e=t-CH;
+      if(!done){done=1;burst(90+tier*90,9+tier*3);waves=[0,110,230].slice(0,1+tier).map(d=>({d}));if(panel)panel.classList.add('shk');vib(tier>1?[90,40,140,40,200]:[60,30,80])}
+      if(tier>1&&e>420&&!done2){done2=1;burst(160,12);waves.push({d:420},{d:520})}
+      if(e<260){g.fillStyle='rgba(255,255,255,'+(.9*(1-e/260))+')';g.fillRect(0,0,W,H)}
+      glow(cx,cy,(110+tier*60)*(1+Math.sin(e/70)*.08),'hsla('+HUE[0]+',100%,80%,'+Math.max(0,.85-e/1500)+')','hsla('+HUE[1]+',100%,50%,0)');
+      waves.forEach(w=>{const p=(e-w.d)/650;if(p<0||p>1)return;const R=20+(1-Math.pow(1-p,3))*Math.max(W,H)*.75;g.strokeStyle='hsla('+HUE[0]+',100%,75%,'+(1-p)+')';g.lineWidth=18*(1-p)+1;g.beginPath();g.ellipse(cx,cy,R,R*.82,0,0,6.283);g.stroke();g.strokeStyle='rgba(255,255,255,'+(1-p)*.8+')';g.lineWidth=2;g.stroke()});
+      if(e<550+tier*350&&Math.floor(e/70)%2===0)for(let i=0;i<2+tier*2;i++)bolt(Math.random()*6.283,120+Math.random()*(120+tier*80),1.2+tier*.5,hue());
+      out.forEach(q=>{const px=q.x,py=q.y;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vx*=Math.pow(.955,dt);q.vy=q.vy*Math.pow(.955,dt)+.11*dt;q.l-=.012*dt/q.f;if(q.l<=0)return;
+        g.strokeStyle='hsla('+q.h+',100%,'+(55+q.l*35)+'%,'+Math.min(1,q.l*1.5)+')';g.lineWidth=q.w*q.l+.5;g.beginPath();g.moveTo(px-q.vx*2.2,py-q.vy*2.2);g.lineTo(q.x,q.y);g.stroke()});
+      out=out.filter(q=>q.l>0)}
+    requestAnimationFrame(frame)})(t0)}
+const rv=$('gReveal');let was=false;
+new MutationObserver(()=>{const on=rv.classList.contains('on');if(on&&!was)boom($('gStage'),rv.classList.contains('legend')?2:rv.classList.contains('rare')?1:0);was=on}).observe(rv,{attributes:true,attributeFilter:['class']});
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.id==='gFull')boom(n,n.classList.contains('leg')?2:1)}))).observe(document.body,{childList:true,subtree:true});
 })();
 // 幽靈南瓜王卡片的獎勵晶片（金幣＋道具圖示）
 (function(){const e=$('bcRwP');if(!e)return;const chip=(ic,t)=>'<span class="bcChip">'+ic+'<b>'+t+'</b></span>';
