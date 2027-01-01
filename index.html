@@ -966,17 +966,6 @@ body.bossStorm #bHealMode{display:none}
 @keyframes twWipe{0%,70%{transform:translateY(0)}100%{transform:translateY(-102%)}}
 #bossStage.twIn #boss3d,#bossStage.twIn #bossFace{animation:twBoss 2.8s ease-out}
 @keyframes twBoss{0%,68%{transform:translateY(40px) scale(.85);opacity:0}100%{transform:none;opacity:1}}
-/* BOSS 舞台裡走動的出戰寵物 */
-#bsPet{position:absolute;left:0;bottom:2px;z-index:4;width:84px;height:68px;transform-origin:0 100%;pointer-events:none}
-#bsPet svg{display:block;overflow:visible}
-#bsPet.fl .bpf{transform:scaleX(-1)}
-#bsPet.walk .bpf>svg{animation:bpBob .34s ease-in-out infinite alternate}
-@keyframes bpBob{to{transform:translateY(-4px)}}
-#bsPet canvas{position:absolute;left:-23px;bottom:-4px;width:130px;height:120px}
-#bsPet.d3 .bpf{display:none}
-#bsPet .bpz{position:absolute;left:52px;top:-12px;font-size:15px;color:#cfc8ff;text-shadow:0 1px 2px #000;display:none}
-#bsPet.zz .bpz{display:block}
-@media (prefers-reduced-motion:reduce){#bsPet svg{animation:none!important}}
 /* BOSS HUD */
 #bossHud{display:none;flex-direction:column;gap:6px;flex:none;position:relative;z-index:6;width:min(96vw,420px);margin:0 auto}
 #game.mboss{justify-content:flex-start;align-items:center;gap:6px}
@@ -2127,12 +2116,12 @@ html:has(body.bossNian),body.bossNian{background:linear-gradient(180deg,#1a0610,
 <path d="M270 52q3-12 12-13l4 8q-7 1-8 9z" fill="#4a6a1c" stroke="#2a3a0c" stroke-width="2"/><path d="M226 62l7-16 11 10 10-16 11 14 10-13 10 14 10-16 10 16 10-11 10 12 7-8-7 20z" fill="#2c2440" stroke="#120a22" stroke-width="2" stroke-linejoin="round"/>
 <g fill="#ffd23a" style="filter:drop-shadow(0 0 5px #ff8a1a)"><path d="M240 94l26-6-14-28z"/><path d="M310 94l-26-6 14-28z"/><path d="M275 104l-9 16h18z"/><path d="M234 122q3 24 41 24t41-24q-22 10-41 4t-41-4z"/></g></svg><i class="bcFx f1"></i><i class="bcFx f2"></i><i class="bcFx f3"></i><i class="bcFx f4"></i>
       <span class="bcTag">墓園</span>
-      <div class="bcBar"><strong class="bcName">幽靈南瓜王</strong><div class="bcMeta"><span class="bcDiff"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="bcHp">50,000</span></div><div class="bcRw" id="bcRwP"></div></div>
+      <div class="bcBar"><strong class="bcName">幽靈南瓜王</strong><div class="bcMeta"><span class="bcDiff"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="bcHp">40,000</span></div><div class="bcRw" id="bcRwP"></div></div>
     </button>
     <button type="button" class="bc nian wide" data-bt="nian" aria-label="年獸">
       <svg class="bcScene" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="190" fill="#5a0d16"/><circle cx="270" cy="90" r="105" fill="#a3161f"/><g transform="translate(90 -5) scale(.95)"><circle cx="128" cy="62" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="150" cy="36" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="180" cy="28" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="210" cy="36" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="232" cy="62" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="240" cy="96" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="230" cy="130" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="130" cy="130" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><circle cx="120" cy="96" r="22" fill="#ffc533" stroke="#8a4a00" stroke-width="3"/><path d="M180 40l-14-32 26 20z" fill="#fff0b8" stroke="#8a4a00" stroke-width="3"/><ellipse cx="180" cy="104" rx="62" ry="58" fill="#ff4438" stroke="#8a0f10" stroke-width="4"/><g fill="#fff"><circle cx="155" cy="90" r="17"/><circle cx="205" cy="90" r="17"/></g><g fill="#2a1010"><circle cx="157" cy="93" r="11"/><circle cx="203" cy="93" r="11"/></g><g fill="#fff"><circle cx="162" cy="87" r="4"/><circle cx="208" cy="87" r="4"/></g><ellipse cx="180" cy="128" rx="34" ry="22" fill="#ffe3b8" stroke="#8a0f10" stroke-width="3"/><ellipse cx="180" cy="116" rx="11" ry="7" fill="#5a1a10"/><path d="M160 132q20 18 40 0" fill="none" stroke="#5a1a10" stroke-width="3.5" stroke-linecap="round"/><path d="M166 137l5 11 5-8zM194 137l-5 11-5-8z" fill="#fff"/><g fill="#ff9aa8"><ellipse cx="135" cy="115" rx="11" ry="7"/><ellipse cx="225" cy="115" rx="11" ry="7"/></g><g fill="#ff4438" stroke="#8a0f10" stroke-width="3"><ellipse cx="145" cy="172" rx="21" ry="15"/><ellipse cx="215" cy="172" rx="21" ry="15"/></g></g><g transform="translate(40 40) rotate(-18)"><rect width="30" height="40" rx="4" fill="#e3202a" stroke="#ffd35a" stroke-width="2.5"/><circle cx="15" cy="17" r="7" fill="#ffd35a"/></g><g transform="translate(92 92) rotate(14)"><rect width="30" height="40" rx="4" fill="#e3202a" stroke="#ffd35a" stroke-width="2.5"/><circle cx="15" cy="17" r="7" fill="#ffd35a"/></g></svg>
       <span class="bcTag">新年</span>
-      <div class="bcBar"><strong class="bcName">年獸</strong><div class="bcMeta"><span class="bcDiff"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="bcHp">50,000</span></div><div class="bcRw" id="bcRwN"></div></div>
+      <div class="bcBar"><strong class="bcName">年獸</strong><div class="bcMeta"><span class="bcDiff"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span><span class="bcHp">40,000</span></div><div class="bcRw" id="bcRwN"></div></div>
     </button>
   </div>
   <button type="button" class="btn ghost" id="bossSelX">取消</button></div></div>
@@ -3669,7 +3658,7 @@ const MODES=[
   {k:'cube',t:['魔術','方塊'],en:'GRIDPOP',p:'2–4P',c:['#b86bff','#6a3de8'],d:'2–4 人各自在 8×8 棋盤拖方塊消行，不互相攻擊；沒空間放就淘汰，最後存活的人獲勝'},
   {k:'cubes',t:['魔術','方塊'],tag:'單人',en:'GRIDPOP',p:'1P',c:['#3fe0c5','#0e8f9c'],d:'單人無時間限制衝高分，沒有對手；沒空間放方塊（死局）就結束。1 分 = 0.5 金幣，100 分 = 10 經驗，道具只能用派對模式'}];
 // BOSS 戰不放在模式卡，只從大廳右上角入口進入
-const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'},octo:{name:'深海章魚王',sub:'深海霸主',max:60000,coin:3000,tix:15,place:'深海',dmg:6},pumpkin:{name:'幽靈南瓜王',sub:'墓園之王',max:50000,coin:1000,tix:5,place:'墓園',dmg:4,items:{apotion:2,bomb:5}},nian:{name:'年獸',sub:'賀歲神獸',max:50000,coin:1000,tix:5,place:'雪夜',dmg:5,items:{apotion:2,bomb:5,shard:1}},mini:{name:'小熔岩魔龍',sub:'火山幼龍',max:3000,coin:200,tix:0,place:'火山'}};
+const BT={forest:{name:'樹精咕咕',sub:'森林守護者',max:16000,coin:1000,tix:5,place:'森林'},lava:{name:'熔岩魔龍',sub:'火山霸主',max:32000,coin:2000,tix:10,place:'火山'},frost:{name:'冰霜巨人',sub:'極地霸主',max:40000,coin:2500,tix:12,place:'雪山'},octo:{name:'深海章魚王',sub:'深海霸主',max:60000,coin:3000,tix:15,place:'深海',dmg:6},pumpkin:{name:'幽靈南瓜王',sub:'墓園之王',max:40000,coin:1000,tix:5,place:'墓園',dmg:4,items:{apotion:2,bomb:5}},nian:{name:'年獸',sub:'賀歲神獸',max:40000,coin:1000,tix:5,place:'雪夜',dmg:5,items:{apotion:2,bomb:5,shard:1}},mini:{name:'小熔岩魔龍',sub:'火山幼龍',max:3000,coin:200,tix:0,place:'火山'}};
 // ===== 暴風高塔（每週挑戰）：每層王「雷雲魔像」血量 = 1000×層數；玩家 HP 無限；每 10 秒雷雲遮住 3×3 棋盤 5 秒 =====
 const TW_MAX=100,TW_HP=1000,TW_COIN=200,TW_TIX=2,TW_REPEAT_COIN=10,TW_BONUS_COIN=5000,TW_BONUS_TIX=10,twMul=fl=>fl%10===0?fl/10:0,   // 每 10 層的額外獎勵倍率（線性）：10 層 ×1、20 層 ×2、30 層 ×3、40 層 ×4…
   TW_CLOUD_IV=10000,TW_CLOUD_MS=5000;
@@ -5122,7 +5111,7 @@ function skRain(){const st=$('bossStage');if(!st)return;const r=st.getBoundingCl
     if(d.animate)d.animate([{transform:'translateY(0) rotate(0)'},{transform:'translateY('+(r.height+z*2)+'px) rotate('+(Math.random()*540-270)+'deg)'}],{duration:550+Math.random()*400,delay:Math.random()*600,easing:'cubic-bezier(.5,0,1,1)',fill:'forwards'})}
   const t=document.createElement('b');t.textContent='方塊雨！';t.style.cssText='position:absolute;left:0;right:0;top:36%;text-align:center;font-size:34px;color:#fff;text-shadow:0 3px 0 #7a2bd0,0 0 14px #ffd23a';box.appendChild(t);
   if(t.animate)t.animate([{transform:'scale(2.2)',opacity:0},{transform:'scale(1)',opacity:1,offset:.2},{transform:'scale(1)',opacity:1,offset:.8},{transform:'scale(1.1)',opacity:0}],{duration:1500,fill:'forwards'});
-  document.body.appendChild(box);setTimeout(()=>box.remove(),1650);if(BP.d3)BP.d3.jump();SFX.go&&SFX.go();vib([30,30,60])}
+  document.body.appendChild(box);setTimeout(()=>box.remove(),1650);SFX.go&&SFX.go();vib([30,30,60])}
 function skCount(){const lv=skActive();if(!lv||BOSS.done||BOSS.downed)return;
   if(++SKC>=SK_NEED){SKC=0;skRain();send({t:'bskill',lv:lv});if(BOSS.host)bossApplySkill(lv)}
   skChip()}
@@ -5300,27 +5289,6 @@ function lpTick(ms){if(!LP.on)return;LP.raf=requestAnimationFrame(lpTick);const 
     if(dist<1.5){LP.run=false;lpSet(Math.random()<.3?'sleep':'idle',Math.random()<.5?1.2:4)}}
   else{LP.t-=dt;if(LP.t<=0)lpPick()}
   lpPlace();if(LP.d3)LP.d3.draw(ms/1000,dt,LP.st,LP.face,LP.spd)}
-// ===== BOSS 戰／暴風高塔：出戰寵物在上方舞台底部自己走動（只在舞台內、不接收點擊，不擋棋盤與按鈕） =====
-const BP={el:null,d3:null,raf:0,last:0,x:0,tx:0,st:'idle',t:1,face:1,k:'',hungry:false};
-function bpStop(){cancelAnimationFrame(BP.raf);if(BP.d3){BP.d3.dispose();BP.d3=null}if(BP.el){BP.el.remove();BP.el=null}}
-function bpStart(){bpStop();const st=$('bossStage'),b=PETM();if(!st||!b.k||!b.l)return;
-  const el=document.createElement('div');el.id='bsPet';el.setAttribute('aria-hidden','true');el.innerHTML='<div class="bpf">'+lpSvg(b.k)+'</div><div class="bpz">Z z</div>';st.appendChild(el);
-  Object.assign(BP,{el,k:b.k,hungry:!!b.z,x:8,tx:8,face:1,st:'idle',t:.6,last:performance.now()});
-  const try3=n=>{if(BP.el!==el||BP.d3)return;if(!window.PET3D||!PET3D.lobLoad){if(n<20)setTimeout(()=>try3(n+1),300);return}
-    PET3D.lobLoad().then(()=>{if(BP.el!==el||BP.d3)return;const cv=document.createElement('canvas');el.appendChild(cv);
-      try{BP.d3=PET3D.lobMake(cv,BP.k);el.classList.add('d3')}catch(e){console.warn('lobMake',e);cv.remove()}}).catch(e=>console.warn('lobLoad',e))};
-  try3(0);BP.raf=requestAnimationFrame(bpTick)}
-function bpTick(ms){const el=BP.el;if(!el)return;BP.raf=requestAnimationFrame(bpTick);const dt=Math.min(.05,Math.max(0,(ms-BP.last)/1000));BP.last=ms;
-  const st=el.parentNode,W=st.clientWidth,H=st.clientHeight;if(!W)return;
-  const max=Math.max(8,W-92);let spd=0;
-  if(BP.hungry)BP.st='sleep';   // 肚子空空：能力沒發動，趴著睡覺
-  else if(BP.st==='walk'){spd=BP.k==='bunny'?55:BP.k==='capy'?42:BP.k==='alpaca'?52:64;const d=Math.min(max,BP.tx)-BP.x,m=spd*dt;
-    if(Math.abs(d)<=m){BP.x+=d;BP.st='idle';BP.t=.6+Math.random()*1.8}else BP.x+=Math.sign(d)*m}
-  else{BP.t-=dt;if(BP.t<=0){BP.tx=BP.x<max/2?max*(.55+Math.random()*.45):max*Math.random()*.45;BP.face=BP.tx>=BP.x?1:-1;BP.st='walk'}}
-  BP.x=Math.min(max,BP.x);
-  el.style.transform='translateX('+BP.x.toFixed(1)+'px) scale('+Math.max(.6,Math.min(.9,H/230)).toFixed(3)+')';
-  el.classList.toggle('fl',BP.face<0);el.classList.toggle('walk',BP.st==='walk');el.classList.toggle('zz',BP.st==='sleep');
-  if(BP.d3)BP.d3.draw(ms/1000,dt,BP.st,BP.face,spd)}
 function lpSync(id){const eq=PETS.eq&&petLv(PETS.eq)>0?PETS.eq:'',on=!!eq&&(id==='lobby'||id==='wait');document.body.classList.toggle('lpHas',!!eq);
   $('lobPet').classList.toggle('on',on);
   if(on){if(LP.k!==eq||!LP.el)lpBuild(eq);if(!LP.on){LP.on=true;LP.last=performance.now();cancelAnimationFrame(LP.raf);LP.raf=requestAnimationFrame(lpTick)}}
@@ -6431,7 +6399,7 @@ function bossLose(){
   },500);
 }
 function bossTeardown(){
-  BOSS3D.stop();bmStop(true);bpStop();
+  BOSS3D.stop();bmStop(true);
   clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);clearInterval(BOSS.stT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
   BOSS.on=false;BOSS.done=false;BOSS.combo=0;
   document.body.classList.remove('bossForest','bossLava','bossFrost','bossStorm','bossOcto','bossPumpkin','bossNian','bossNoHurt');bossSkin('forest');BOSS_MAX=BT.forest.max;
@@ -6541,7 +6509,7 @@ function beginBoss(seed,ids){
   $('game').classList.add('mboss');
   const cp=$('cbPlay');if(cp){cp.hidden=false;cp.style.pointerEvents='auto'}
   const fr=$('cbFrame');if(fr){fr.style.pointerEvents='auto'}
-  BOSS3D.start(bt);bossUI();bmStart();skChip();bpStart();
+  BOSS3D.start(bt);bossUI();bmStart();skChip();
   if(twTrans&&bt==='tower'){twTrans=false;const st=$('bossStage');if(st){const o=st.querySelector('#twTrans');if(o)o.remove();
     const d=document.createElement('div');d.id='twTrans';
     let pts='';for(let i=-14;i<=14;i++){pts+=' L'+(i*36-18)+','+(-i*22)+' L'+(i*36+18)+','+(-i*22)}
