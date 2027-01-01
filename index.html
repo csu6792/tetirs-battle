@@ -5118,8 +5118,9 @@ function skCount(){const lv=skActive();if(!lv||BOSS.done||BOSS.downed)return;
 function bossApplySkill(lv){const B=BOSS,dmg=Math.max(1,Math.min(10,lv|0))*SK_DMG;
   setTimeout(()=>{if(BOSS!==B||!B.on||B.done)return;B.hp=Math.max(0,B.hp-dmg);bossUI();bossFloat(dmg,'');BOSS3D.hit();
     send({t:'bhp',hp:B.hp,combo:B.combo,dmg:dmg,from:me.id,name:nameOf(me.id)});if(B.hp<=0)bossWin()},900)}
-// ===== 技能兌換獨立頁面（暫不開放：SK_OPEN 改成 true 即可開放） =====
-const SK_OPEN=false;
+// ===== 技能兌換獨立頁面（SK_OPEN 改成 false 即可關閉） =====
+const SK_OPEN=true;
+let skArm=0,skArmK='';
 const SK_BASE=lv=>lv>=9?{n:'傳說',c:'#ff4fd8',c2:'#ffe14a',k:4,wait:2200,p:90,rays:1}:lv>=7?{n:'史詩',c:'#ffb400',c2:'#fff3a0',k:3,wait:1700,p:56,rays:1}:lv>=4?{n:'稀有',c:'#a64dff',c2:'#e2c2ff',k:2,wait:1200,p:30,rays:0}:{n:'普通',c:'#3d9bff',c2:'#cfe8ff',k:1,wait:800,p:14,rays:0};
 // 只有 +4（紅焰）和 +10（黑焰）另外換色
 const SK_TIER=lv=>lv===4?{...SK_BASE(lv),c:'#e3262f',c2:'#ffb3a8',red:1}:lv===10?{...SK_BASE(lv),c:'#2a2233',c2:'#ff8a9a',dark:1}:SK_BASE(lv);
@@ -5167,9 +5168,12 @@ function petLearn(k){
   if(!petLv(k)){SFX.rotFail();toast('要先解鎖這隻寵物',1800);return}
   if((INV.shard|0)<SK_COST){SFX.rotFail();toast('神秘碎片不足，需要 '+SK_COST+' 個',2000);return}
   if(petSk(k)>=10){toast('技能已經是最高 +10',1800);return}
-  const got=skRoll();INV.shard-=SK_COST;invSave();
-  if(got>petSk(k)){PETS.sk[k]=got;petSave()}
-  petUI();skPage(k);skAnim(got)}
+  // 點兩次才兌換，避免誤觸消耗碎片
+  if(skArmK!==k||Date.now()-skArm>3000){skArm=Date.now();skArmK=k;const b=$('skGo');if(b){b.textContent='再點一次確認（消耗 '+SK_COST+' 碎片）';setTimeout(()=>{if(b.isConnected&&Date.now()-skArm>=3000)b.textContent='兌換技能書'},3100)}return}
+  skArm=0;const got=skRoll(),old=petSk(k);INV.shard-=SK_COST;invSave();
+  if(got>old){PETS.sk[k]=got;petSave()}
+  petUI();skPage(k);skAnim(got);
+  toast(got>old?'技能學習成功！方塊雨 +'+got:'抽到 +'+got+'，保留原本的 +'+old,3000)}
 function hgHtml(k){if(!petLv(k))return'';const v=petHg(k),r=Math.round(v),c=v>=60?'#2fbf6e':v>=30?'#ffb020':'#ff5a4a',w=v>=60?'吃得飽飽':v>=30?'有點餓':v>0?'好餓':'肚子空空';
   return '<div class="phg"><div><span>飢餓度 <b style="color:'+c+'">'+w+' '+r+'%</b></span><div style="height:9px;border-radius:6px;background:rgba(0,0,0,.3);overflow:hidden;margin:2px 0"><i style="display:block;height:100%;width:'+r+'%;background:'+c+'"></i></div><span style="font-size:10.5px;opacity:.75">'+(petStarved(k)?'<b style="color:#ff5a4a">能力無法發動！</b>':'每小時 -'+HG_RATE+'・出戰每場 -'+HG_MATCH)+'</span></div><button type="button" class="btn alt" id="petFeed">餵食'+FOODS[k].n+'<br>（'+foodN(k)+'）</button></div>'}
 function petUI(){
@@ -5876,7 +5880,7 @@ $('gClose').onclick=gClose;
 // ===== 背包（書櫃）：點大廳的吉祥物打開 =====
 const BAG_IT=[
   {k:'dpotion',n:'防禦藥水',d:DEF_DESC,go:'shop',ic:()=>DEFSVG},
-  {k:'shard',n:'神秘碎片',d:'用來兌換寵物技能書（需 7 個），兌換暫不開放。',go:'',ic:()=>SHARDSVG},
+  {k:'shard',n:'神秘碎片',d:'集滿 7 個可到寵物頁面兌換技能書。',go:'',ic:()=>SHARDSVG},
   {k:'gticket',n:'扭蛋券',d:'到大廳的扭蛋機抽獎，可抽到道具與金幣。魔術方塊每場每滿 500 分得 1 張。',go:'gacha',has:()=>GT|0,ic:()=>GTICKET},
   {k:'gem',n:'寶石',d:'養寵物用：解鎖每隻寵物需要 20 顆。',go:'shop',ic:()=>GEMSVG},
   {k:'apotion',n:'攻擊藥水',d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍。可以在這裡直接使用，也可以在暴風高塔戰鬥中點中間的藥水圖示使用。',go:'shop',ic:()=>POTSVG},
