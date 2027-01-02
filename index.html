@@ -1472,6 +1472,13 @@ body:has(#lobby.mapView) #questSel #questSelX{background:none!important;color:#d
 #btPet .lg{transform-box:fill-box;transform-origin:50% 0}#btPet .lg1{animation:lgsw .34s ease-in-out infinite alternate}#btPet .lg2{animation:lgsw .34s ease-in-out infinite alternate-reverse}
 @keyframes bpWalk{0%,100%{left:4px}50%{left:calc(100% - 150px)}}@keyframes bpFlip{0%{transform:none}50%{transform:scaleX(-1)}}
 @media (prefers-reduced-motion:reduce){#btPet,#btPet *{animation:none!important}}
+#srvSel{display:block;width:100%;box-sizing:border-box;margin:8px 0 6px;padding:9px 10px;border-radius:10px;border:2px solid #4aa8f0;background:#fff;color:#2a3a5a;font:inherit;font-weight:700;font-size:14px}
+.srvTip{margin:6px 2px 0;font-size:11px;line-height:1.4;opacity:.75;text-align:left}
+#lobby.mapView.st2 #srvSel{background:#081026;color:#ffe9b0;border:1.5px solid rgba(216,180,106,.7);border-radius:6px}#lobby.mapView.st2 .srvTip{color:#c4d4f4}
+#srvDown{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(6,10,24,.7);padding:20px}
+#srvDown>div{width:min(100%,300px);box-sizing:border-box;display:flex;flex-direction:column;gap:10px;padding:20px 18px;border-radius:18px;background:#fffaf2;border:3px solid #f0a060;text-align:center;color:#5a3418;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+#srvDown h3{margin:0;font-size:20px}#srvDown p{margin:0;font-size:14px;line-height:1.6}#srvDown .btn{margin:0}
+body:has(#lobby.mapView) #srvDown>div{background:linear-gradient(#22325a,#0c142a);border:2px solid #d8b46a;color:#ffe9b0;border-radius:10px}
 </style>
 <style>
 .tkt .rm{white-space:normal!important}
@@ -3820,9 +3827,20 @@ function join(r){r=(r||'').trim();if(!/^\d{4}$/.test(r))return lmsg('房間代�
   me.name=$('name').value.trim()||'玩家'+Math.floor(Math.random()*100);const url=fixUrl($('url').value)||DEF_URL;$('url').value=url===DEF_URL?'':url;SS(K.name,me.name);SS(K.url,url);
   room=r;players={};myReady=false;myJT=Date.now();CFG={...CFG,mode:SOLOK(pickMode().k)?'surv':pickMode().k};lmsg('正在連線至對戰伺服器…');if(mq)mq.close();
   mq=new MQ(url,me.id,PFX+room,JSON.stringify({t:'bye',f:me.id}),{
-    state:ok=>{if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:(chkLook(),EQ.deco),sk:skShow(),n:me.name,lv:myLv(),jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}noteRoster();$('wst').textContent='';lmsg('');updateWait()}
+    state:ok=>{srvWatch(ok);if(ok){mq.sub(PFX+room);mq.sub(PFX+room+'/v');camKick();send({t:'join',dc:(chkLook(),EQ.deco),sk:skShow(),n:me.name,lv:myLv(),jt:myJT,cfg:CFG});if(phase==='lobby'){phase='wait';show('wait')}noteRoster();$('wst').textContent='';lmsg('');updateWait()}
       else if(phase==='lobby')lmsg('連線失敗，重試中…');else $('wst').textContent='連線中斷，重新連線中…'},
-    msg:(t,s,raw)=>t===PFX+room+'/v'?onCam(raw):onMsg(t,s),err:lmsg})}
+    msg:(t,s,raw)=>t===PFX+room+'/v'?onCam(raw):onMsg(t,s),err:lmsg});srvWatch(false,true)}
+// 連線太久沒回應（10 秒）→ 提示伺服器維修中，請玩家換一個
+const SRV_WAIT=10000;let srvT=0;
+function srvWatch(ok,fresh){if(ok||fresh){clearTimeout(srvT);srvT=0;const o=$('srvDown');if(o)o.remove()}
+  if(ok||srvT)return;const m=mq;srvT=setTimeout(()=>{srvT=0;if(mq&&(!m||mq===m)&&(phase==='wait'||(phase==='lobby'&&$('lobby').classList.contains('st2'))))srvDown()},SRV_WAIT)}
+function srvDown(){if($('srvDown'))return;const o=document.createElement('div');o.id='srvDown';o.setAttribute('role','alertdialog');o.setAttribute('aria-label','伺服器維修中');
+  o.innerHTML='<div><h3>伺服器維修中</h3><p>連線太久沒有回應，<br>請選擇其他伺服器。</p><button type="button" class="btn go" data-a="pick">選擇其他伺服器</button><button type="button" class="btn ghost" data-a="wait">再等一下</button></div>';
+  document.body.appendChild(o);SFX.rotFail();
+  o.querySelector('[data-a=wait]').onclick=()=>{o.remove();srvWatch(false)};
+  o.querySelector('[data-a=pick]').onclick=()=>{o.remove();clearTimeout(srvT);srvT=0;
+    if(phase==='wait')leave();else{if(mq){mq.close();mq=null}lmsg('')}
+    const d=$('url').closest('details');if(d){d.open=true;d.scrollIntoView({block:'center'});const q=$('srvSel');if(q)q.focus()}}}
 function clearMatch(){cbTeardown();for(const id in players)players[id].shop=false;OPS.forEach(o=>o.el.f.remove());OP={};OPS=[];roster=[];alive=new Set();lastAtkBy=null;target=null;myPlace=0}
 function leave(){$('over').classList.remove('twAuto');twAuto=false;clearTimeout(twAutoT);twAutoT=0;if(mq){send({t:'bye'});mq.close();mq=null}clearInterval(cdT);phase='lobby';players={};for(const id in CAM)if(id!==me.id)camDrop(id);clearMatch();$('over').hidden=true;show('lobby');lmsg('')}
 function updateWait(){const ids=allIds(),box=$('slots');
@@ -6822,6 +6840,17 @@ const rv=$('gReveal');let was=false;
 new MutationObserver(()=>{const on=rv.classList.contains('on');if(on&&!was)boom($('gStage'),rv.classList.contains('legend')?2:rv.classList.contains('rare')?1:0);was=on}).observe(rv,{attributes:true,attributeFilter:['class']});
 new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{if(n.id==='gFull')boom(n,n.classList.contains('leg')?2:1)}))).observe(document.body,{childList:true,subtree:true});
 })();
+// ===== 伺服器選單（同一房間的玩家必須選同一個伺服器） =====
+setTimeout(()=>{const inp=$('url'),det=inp&&inp.closest('details');if(!det)return;
+  const LIST=[['伺服器 1',DEF_URL],['伺服器 2','wss://broker.emqx.io:8084/mqtt'],['伺服器 3','wss://broker.hivemq.com:8884/mqtt'],['伺服器 4','wss://test.mosquitto.org:8081/mqtt']];
+  const sel=document.createElement('select');sel.id='srvSel';sel.setAttribute('aria-label','伺服器');
+  LIST.forEach(([n,u])=>sel.add(new Option(n,u)));sel.add(new Option('自訂網址…','custom'));
+  const tip=document.createElement('p');tip.className='srvTip';tip.textContent='朋友要和你選同一個伺服器，才找得到房間。公共伺服器不保證穩定，連不上請換一個。';
+  det.insertBefore(sel,inp);det.appendChild(tip);inp.placeholder='wss://你的伺服器:連接埠/mqtt';
+  const sum=det.querySelector('summary'),paint=()=>{sum.textContent=sel.value==='custom'?'自訂伺服器':sel.options[sel.selectedIndex].text;inp.style.display=sel.value==='custom'?'':'none'};
+  const cur=inp.value.trim()||DEF_URL;sel.value=LIST.some(x=>x[1]===cur)?cur:'custom';paint();
+  sel.onchange=()=>{if(sel.value!=='custom'){inp.value=sel.value===DEF_URL?'':sel.value;SS(K.url,sel.value)}else{inp.value='';inp.focus()}paint()};
+  inp.addEventListener('change',()=>SS(K.url,fixUrl(inp.value)||DEF_URL))},0);
 // 幽靈南瓜王卡片的獎勵晶片（金幣＋道具圖示）
 (function(){const e=$('bcRwP');if(!e)return;const chip=(ic,t)=>'<span class="bcChip">'+ic+'<b>'+t+'</b></span>';
   e.innerHTML=chip('<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" fill="#ffd93b" stroke="#a86a00" stroke-width="2"/><circle cx="10" cy="10" r="4.6" fill="none" stroke="#e29a00" stroke-width="1.6"/></svg>','1,000')+chip(POTSVG,'×2')+chip(ITSVG.bomb,'×5');
