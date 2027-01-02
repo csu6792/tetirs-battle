@@ -1470,6 +1470,7 @@ body:has(#lobby.mapView) #questSel #questSelX{background:none!important;color:#d
 #btPet .bp-flip{width:100%;height:100%;animation:bpFlip 14s steps(1) infinite}
 #btPet svg{display:block;width:52px;height:42px}
 #btPet .lg{transform-box:fill-box;transform-origin:50% 0}#btPet .lg1{animation:lgsw .34s ease-in-out infinite alternate}#btPet .lg2{animation:lgsw .34s ease-in-out infinite alternate-reverse}
+#btPet.d3{width:104px;height:96px;left:-18px;bottom:0;animation:none}#btPet canvas{display:block;width:104px;height:96px}
 @keyframes bpWalk{0%,100%{left:4px}50%{left:calc(100% - 150px)}}@keyframes bpFlip{0%{transform:none}50%{transform:scaleX(-1)}}
 @media (prefers-reduced-motion:reduce){#btPet,#btPet *{animation:none!important}}
 #srvSel{display:block;width:100%;box-sizing:border-box;margin:8px 0 6px;padding:9px 10px;border-radius:10px;border:2px solid #4aa8f0;background:#fff;color:#2a3a5a;font:inherit;font-weight:700;font-size:14px}
@@ -5126,14 +5127,31 @@ const petSk=k=>Math.max(0,Math.min(10,((PETS.sk||{})[k])|0));
 const skRoll=()=>{let r=Math.random()*100;for(let i=0;i<10;i++){r-=SK_RATE[i];if(r<0)return i+1}return 1};
 const skActive=()=>BOSS&&BOSS.on&&MPB&&!MPB.z&&MPB.l>0?petSk(MPB.k):0;
 // 出戰寵物在 BOSS／高塔畫面上方自動走動（只在 BOSS 畫面內，不擋棋盤與按鈕）
-function petWalk(){const st=$('bossStage');if(!st)return;const old=st.querySelector('#btPet');if(old)old.remove();
+// 3D 版沿用大廳寵物的模型與走路動畫；three.js 還沒載入或 WebGL 失敗時保留平面版
+let BP=null;
+function petWalkStop(){const p=BP;BP=null;if(!p)return;cancelAnimationFrame(p.raf);if(p.d3)p.d3.dispose();p.el.remove()}
+function petWalk(){petWalkStop();const st=$('bossStage');if(!st)return;
   const k=PETS.eq;if(!BOSS||!BOSS.on||!k||!petLv(k))return;
-  const e=document.createElement('div');e.id='btPet';e.setAttribute('aria-hidden','true');e.innerHTML='<div class="bp-flip">'+lpSvg(k)+'</div>';st.appendChild(e)}
+  const e=document.createElement('div');e.id='btPet';e.setAttribute('aria-hidden','true');e.innerHTML='<div class="bp-flip">'+lpSvg(k)+'</div>';st.appendChild(e);
+  const p=BP={el:e,d3:null,raf:0};
+  if(!window.PET3D||!PET3D.lobLoad)return;
+  PET3D.lobLoad().then(()=>{if(BP!==p)return;const cv=document.createElement('canvas');
+    try{p.d3=PET3D.lobMake(cv,k)}catch(err){console.warn('lobMake',err);return}
+    e.innerHTML='';e.appendChild(cv);e.classList.add('d3');
+    const still=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let x=4,dir=1,rest=0,last=performance.now();
+    const tick=ms=>{if(BP!==p)return;p.raf=requestAnimationFrame(tick);
+      if(ms-last<30)return;const dt=Math.min(.05,(ms-last)/1000);last=ms;   // 戰鬥中限 30fps，省電、不搶方塊的效能
+      const max=Math.max(4,st.clientWidth-150),sp=Math.max(12,(max-4)/7);let walk=!still&&rest<=0;
+      if(walk){x+=dir*sp*dt;if(x>=max||x<=4){x=Math.max(4,Math.min(max,x));dir=-dir;rest=1.4}}else rest-=dt;
+      e.style.transform='translateX('+x.toFixed(1)+'px)';
+      p.d3.draw(ms/1000,dt,walk?'walk':'idle',dir,walk?sp:0)};
+    p.raf=requestAnimationFrame(tick)}).catch(err=>console.warn('lobLoad',err))}
 function skChip(){const st=$('bossStage');if(!st)return;let c=st.querySelector('#skChip');const lv=skActive();
   if(!lv){if(c)c.remove();return}
   if(!c){c=document.createElement('div');c.id='skChip';c.style.cssText='position:absolute;right:8px;bottom:6px;z-index:6;padding:2px 9px;border-radius:99px;background:rgba(0,0,0,.6);color:#ffe27a;font-size:11px;font-weight:800;pointer-events:none';st.appendChild(c)}
   c.textContent='方塊雨 +'+lv+'　'+SKC+'/'+SK_NEED}
-function skRain(){const st=$('bossStage');if(!st)return;{const bp=st.querySelector('#btPet svg');if(bp&&bp.animate)bp.animate([{translate:'0 0'},{translate:'0 -18px'},{translate:'0 0'}],{duration:320,iterations:3})}const r=st.getBoundingClientRect();if(!r.width)return;
+function skRain(){const st=$('bossStage');if(!st)return;if(BP&&BP.d3)BP.d3.jump();{const bp=st.querySelector('#btPet svg');if(bp&&bp.animate)bp.animate([{translate:'0 0'},{translate:'0 -18px'},{translate:'0 0'}],{duration:320,iterations:3})}const r=st.getBoundingClientRect();if(!r.width)return;
   const box=document.createElement('div');box.style.cssText='position:fixed;z-index:60;pointer-events:none;overflow:hidden;border-radius:16px;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+r.height+'px';
   const cols=['#22c7f0','#ffd21f','#d23fd6','#4ed43c','#ff3b4e','#3a5bff','#ff9a1a'];
   for(let i=0;i<44;i++){const d=document.createElement('i'),z=12+Math.random()*16;d.style.cssText='position:absolute;top:'+(-z-4)+'px;left:'+Math.random()*94+'%;width:'+z+'px;height:'+z+'px;border-radius:4px;background:'+cols[i%7]+';box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.3),0 0 8px '+cols[i%7];box.appendChild(d);
@@ -6432,6 +6450,7 @@ function bossLose(){
   },500);
 }
 function bossTeardown(){
+  petWalkStop();
   BOSS3D.stop();bmStop(true);
   clearInterval(BOSS.atkT);clearInterval(BOSS.frzT);clearInterval(BOSS.stT);clearTimeout(BOSS.cmbT);clearTimeout(BOSS.rvT);
   BOSS.on=false;BOSS.done=false;BOSS.combo=0;
