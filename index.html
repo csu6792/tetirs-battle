@@ -654,7 +654,10 @@ body.ingame #sbar{display:none!important}
   box-shadow:0 0 0 3px #ffb27d,0 4px 0 3px #d9743a,0 10px 16px rgba(150,70,20,.25)}
 #lvtip::before{content:"";position:absolute;top:-8px;left:50%;width:12px;height:12px;margin-left:-6px;background:#fff;transform:rotate(45deg);box-shadow:-3px -3px 0 #ffb27d}
 #lvtip b{font-size:16px;font-weight:400}#lvtip small{font-size:12px;color:#b87a52}
-#xpbar.tip #lvtip{opacity:1;transform:translateX(-50%) scale(1)}
+#xpbar.tip #lvtip{opacity:1;transform:translateX(-50%) scale(1);pointer-events:auto;max-height:calc(100vh - 90px);overflow-y:auto;justify-content:flex-start}
+#lvtip .lvh{align-self:stretch;margin-top:4px;padding-top:4px;border-top:1.5px dashed #ffcfa8;font-size:13px;font-weight:800;text-align:left}
+#lvtip .lvr{align-self:stretch;display:flex;justify-content:space-between;gap:18px;min-width:180px;font-size:12px}#lvtip .lvr b{font-size:12px;font-weight:800;color:#d2601a}
+#lvtip .lvr.off{opacity:.55}
 .sbtn{flex:none;display:flex;gap:6px}
 #bSndL,#bBgm{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#7fd6ff,#1c86ea);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),0 3px 0 #0c4a9e}
 #bSndL svg,#bBgm svg{width:20px;height:20px;fill:#fff}
@@ -1103,6 +1106,7 @@ body.ingame #toast{top:calc(env(safe-area-inset-top) + 50px)}
 #gMyst{display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;align-self:stretch;width:100%;min-width:0;max-width:100%}
 #gMyst>.btn{max-width:100%;min-width:0}
 #gacha .gpanel.myst #gMyst{display:flex}
+#gMyst .mtk{display:flex;align-items:center;gap:6px;padding:4px 14px;border-radius:99px;background:#3a1470;box-shadow:inset 0 0 0 2px #b470ff;color:#fff;font-size:13px;font-weight:800}#gMyst .mtk span{display:flex}#gMyst .mtk b{color:#ffd84d}
 #gMy3d{position:relative;min-width:0;max-width:100%;box-sizing:border-box;width:100%;height:min(360px,52vh);flex:none;display:flex;align-items:center;justify-content:center;border-radius:22px;border:3px solid #ffd35a;box-shadow:0 0 18px rgba(255,200,60,.55),inset 0 0 30px rgba(0,0,0,.5);background:radial-gradient(circle at 50% 42%,#7a3fd0,#2a1160 55%,#0e0526);overflow:hidden}
 #gMy3d canvas{display:block;position:absolute;left:0;top:0;width:100%!important;height:100%!important}
 #gMy3d>svg{max-height:90%}
@@ -2192,7 +2196,7 @@ html:has(body.bossNian),body.bossNian{background:linear-gradient(180deg,#1a0610,
   <div class="crOdds"><span class="g">寶石 1%</span><span class="p">派對模式 20%</span><span>5,000 金幣 10%</span><span>1,000 金幣 69%</span></div>
   <div class="crG" id="crList"></div><div class="crRes" id="crRes"></div>
   <button type="button" class="btn crGo" id="crGo">合成</button><button type="button" class="btn ghost" id="craftX">關閉</button></div></div>
-<div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gnav"><button type="button" id="gPg0" class="on">扭蛋機</button><button type="button" id="gPg1">神秘扭蛋機 ›</button></div><div id="gMyst"><div id="gMy3d"><svg viewBox="0 0 160 200" width="160" height="200"><ellipse cx="80" cy="192" rx="62" ry="6" fill="#000" opacity=".3"/><rect x="30" y="108" width="100" height="80" rx="14" fill="#5b3aa8" stroke="#24104d" stroke-width="5"/><circle cx="80" cy="70" r="58" fill="#3b2673" stroke="#24104d" stroke-width="5"/><text x="80" y="94" text-anchor="middle" font-size="68" font-weight="900" fill="#ffd84d">?</text><rect x="42" y="116" width="76" height="12" rx="6" fill="#ffd84d"/><circle cx="62" cy="152" r="13" fill="#ffd84d" stroke="#24104d" stroke-width="4"/><rect x="88" y="146" width="28" height="30" rx="6" fill="#24104d"/><ellipse cx="56" cy="44" rx="9" ry="16" transform="rotate(35 56 44)" fill="#fff" opacity=".25"/></svg></div><button class="btn" disabled>暫時不開放</button></div><div id="gStage"><div class="gtkp"><span class="gti"></span><b id="gTk">0</b></div><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll">10 連抽</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
+<div class="ovl" id="gacha" hidden><div class="panel wide gpanel"><button class="gx" id="gClose" aria-label="關閉"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></button><h3 class="gttl">扭蛋機</h3><div class="gnav"><button type="button" id="gPg0" class="on">扭蛋機</button><button type="button" id="gPg1">神秘扭蛋機 ›</button></div><div id="gMyst"><div id="gMy3d"><svg viewBox="0 0 160 200" width="160" height="200"><ellipse cx="80" cy="192" rx="62" ry="6" fill="#000" opacity=".3"/><rect x="30" y="108" width="100" height="80" rx="14" fill="#5b3aa8" stroke="#24104d" stroke-width="5"/><circle cx="80" cy="70" r="58" fill="#3b2673" stroke="#24104d" stroke-width="5"/><text x="80" y="94" text-anchor="middle" font-size="68" font-weight="900" fill="#ffd84d">?</text><rect x="42" y="116" width="76" height="12" rx="6" fill="#ffd84d"/><circle cx="62" cy="152" r="13" fill="#ffd84d" stroke="#24104d" stroke-width="4"/><rect x="88" y="146" width="28" height="30" rx="6" fill="#24104d"/><ellipse cx="56" cy="44" rx="9" ry="16" transform="rotate(35 56 44)" fill="#fff" opacity=".25"/></svg></div><div class="mtk"><span id="gMtIc"></span><span>神秘扭蛋券</span><b id="gMtk">×0</b></div><button class="btn" disabled>暫時不開放</button></div><div id="gStage"><div class="gtkp"><span class="gti"></span><b id="gTk">0</b></div><div id="gMachine"></div><div id="gCapW"></div><div id="gFlash"></div><div id="gBanner"></div><div id="gReveal"><div class="rays"></div><div class="gric"></div><div class="grtx"></div></div></div><div class="grow"><button class="btn" id="gPull">扭蛋</button><button class="btn alt" id="gAll">10 連抽</button></div><div id="gInv"></div><div class="gnote">魔術方塊每場對戰，每 500 分可獲得 1 張扭蛋券</div></div></div>
 <div id="sbar">
   <button id="coinbar" title="商店"><span id="coinIc"></span><span class="cn" id="coinN">0</span><em id="coinShop">商店</em></button>
   <div id="xpbar" role="button" aria-label="等級資訊"><div class="xpf"><i id="lvF"></i><span id="lvX"></span></div><div class="lvstar"><svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 4.9 1.4 7.1L12 17.8l-6.4 3.5L7 14.2 1.7 9.3l7.2-.9z"/></svg><b id="lvN">1</b></div><div id="lvtip"></div></div>
@@ -4509,7 +4513,21 @@ const LVT=[[99,'方塊之神'],[70,'傳奇'],[50,'大師'],[30,'達人'],[20,'�
 const lvTitle=l=>(LVT.find(x=>l>=x[0])||LVT[LVT.length-1])[1];
 const lvBonus=l=>20+l*5;
 function lvUI(){const i=lvInfo(XP.t);$('lvN').textContent=i.l;$('lvtip').innerHTML='<b>Lv.'+i.l+'　'+lvTitle(i.l)+'</b><small>'+(i.n?'還差 '+(i.n-i.c)+' XP 升級到 Lv.'+(i.l+1):'已達最高等級')+'</small>';
+  if($('xpbar').classList.contains('tip'))$('lvtip').innerHTML+=lvBonusHtml(i.l);
   $('lvX').innerHTML=i.n?i.c+'<u>/</u>'+i.n+'<em> XP</em>':'MAX';$('lvF').style.width=(i.n?i.c/i.n*100:100)+'%'}
+// 點等級時顯示：目前實際生效的加成（等級、出戰寵物、技能書、藥水）
+function lvBonusHtml(l){const row=(a,b,off)=>'<div class="lvr'+(off?' off':'')+'"><span>'+a+'</span><b>'+b+'</b></div>',head=t=>'<div class="lvh">'+t+'</div>',
+  b=PETB(),d=PET_DEF.find(x=>x.k===b.k),has=!!(d&&b.l),lm=l*.002,sum=p=>'+'+pct((1+p)*(1+lm)-1);
+  let h=head('目前分數加成')+row('一般對戰',sum(has?b.sc:0))+row('BOSS 戰',sum(has?b.sc+b.bw:0))+row('暴風高塔',sum(has?b.sc+b.bw+b.tw:0))+row('其中等級加成','+'+pct(lm))
+    +row('寵物經驗加成','+'+pct(has?b.xp:0));
+  if(!has)h+=head('寵物')+row('尚未出戰寵物','—',1);
+  else{h+=head('出戰寵物：'+d.n+' Lv.'+b.l);
+    if(b.z)h+=row('肚子空空，能力與技能暫停','請餵食',1);
+    else h+=d.tw?row('高塔分數','+'+pct(b.tw)):d.bw?row('高塔・BOSS 分數','+'+pct(b.bw)):row('分數・經驗','+'+pct(b.sc));
+    const sk=petSk(b.k);
+    if(sk)h+=head('技能書：方塊雨 +'+sk)+row('高塔・BOSS 傷害',(sk*SK_DMG).toLocaleString(),b.z)+row('發動條件','每消 '+SK_NEED+' 行',b.z)}
+  if(potOn())h+=head('藥水')+row('高塔攻擊 ×'+POT_MUL,'剩 '+mmss(potLeft()));
+  return h}
 function xpGain(o){const md=MC.mode,pl=myPlace||0,n=roster.length,P=[];
   if(md==='cubes')return Math.round(Math.floor(Math.max(0,G.score|0)/100)*10*(1+PETM().xp));   // 單人方塊：100 分 = 10 經驗（寵物加成照算）
   if(md==='cube')return Math.round((Math.floor((G.score||0)/100)*10+(pl===1?70:0))*(1+PETM().xp));   // 魔術方塊：每 100 分 10 經驗，第一名另加 70
@@ -5524,6 +5542,7 @@ function buildBunny(a,b){
     pat(){jp=0}}
 })();
 const GTICKET='<svg viewBox="0 0 40 28" width="28" height="20"><path d="M4 2h32a2 2 0 0 1 2 2v6a4 4 0 0 0 0 8v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6a4 4 0 0 0 0-8V4a2 2 0 0 1 2-2z" fill="#ffcf3a" stroke="#8a4a00" stroke-width="2.200" stroke-linejoin="round"/><path d="M4 18h34v4a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-4z" fill="#f0a010" opacity=".55"/><path d="M27 5v18" stroke="#8a4a00" stroke-width="1.600" stroke-dasharray="2.500 2.500" opacity=".75"/><polygon points="14.0,7.0 15.8,11.6 20.7,11.8 16.9,14.9 18.1,19.7 14.0,17.0 9.9,19.7 11.1,14.9 7.3,11.8 12.2,11.6" fill="#fff6c8" stroke="#8a4a00" stroke-width="1.400" stroke-linejoin="round"/><path d="M5 5h20" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".7"/></svg>';
+const MTICKET=GTICKET.replace(/#ffcf3a/g,'#b470ff').replace(/#f0a010/g,'#7a34d6').replace(/#8a4a00/g,'#3a1470').replace(/#fff6c8/g,'#f1e4ff');   // 神秘扭蛋券（紫色），數量存在 INV.mticket
 const gCapSvg=(c,rb)=>'<svg viewBox="0 0 60 60" width="86" height="86">'+(rb?'<defs><linearGradient id="gcR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a5f"/><stop offset=".25" stop-color="#ffd23f"/><stop offset=".5" stop-color="#3ddc84"/><stop offset=".75" stop-color="#2ec4f1"/><stop offset="1" stop-color="#b86bff"/></linearGradient></defs>':'')+'<g class="ct"><path d="M6 30a24 24 0 0 1 48 0z" fill="'+(rb?'url(#gcR)':c)+'" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M14 22q4-9 14-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".85"/></g><g class="cb"><path d="M6 30a24 24 0 0 0 48 0z" fill="#f5f7fa" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M13 36q7 13 27 14" fill="none" stroke="#cfd6e0" stroke-width="3" stroke-linecap="round"/></g></svg>';
 const GCOL={gem:'#5ad8ff',reroll:'#2ec4a0',bomb:'#ff7a3a',freeze:'#3aa8ff',party:'#ff6fb5',revive:'#7dff9a',coin:'#ffc21f'};
 // ===== 3D 扭蛋機（WebGL／three.js）：機身、玻璃球內會滾動碰撞的扭蛋、搖桿、出口；three.js 載入或 WebGL 失敗時自動退回平面版 =====
@@ -5910,7 +5929,7 @@ const MY3D=(()=>{let R=null,sc,cam,mach,rings,orbs,sparks,gem,raf=0,on=false,bad
         const w=box.clientWidth||300,h=box.clientHeight||360;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w/h<.85?32*.85*h/w:32;cam.updateProjectionMatrix();
         cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)}).catch(()=>{bad=!!window.THREE;on=false})},
     stop(){on=false;cancelAnimationFrame(raf)}}})();
-function gPage(n){if(gBusy)return;const pn=$('gacha').querySelector('.gpanel');pn.classList.toggle('myst',!!n);pn.querySelector('.gttl').textContent=n?'神秘扭蛋機':'扭蛋機';$('gPg0').classList.toggle('on',!n);$('gPg1').classList.toggle('on',!!n);if(n)MY3D.start();else MY3D.stop()}
+function gPage(n){if(gBusy)return;const pn=$('gacha').querySelector('.gpanel');pn.classList.toggle('myst',!!n);pn.querySelector('.gttl').textContent=n?'神秘扭蛋機':'扭蛋機';$('gPg0').classList.toggle('on',!n);$('gPg1').classList.toggle('on',!!n);if(n){$('gMtIc').innerHTML=MTICKET;$('gMtk').textContent='×'+(INV.mticket|0);MY3D.start()}else MY3D.stop()}
 {const pn=$('gacha').querySelector('.gpanel');let x=null,y=0;
   pn.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
   pn.addEventListener('touchend',e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;
@@ -5929,6 +5948,7 @@ const BAG_IT=[
   {k:'dpotion',n:'防禦藥水',d:DEF_DESC,go:'shop',ic:()=>DEFSVG},
   {k:'shard',n:'神秘碎片',d:'集滿 7 個可到寵物頁面兌換技能書。',go:'',ic:()=>SHARDSVG},
   {k:'gticket',n:'扭蛋券',d:'到大廳的扭蛋機抽獎，可抽到道具與金幣。魔術方塊每場每滿 500 分得 1 張。',go:'gacha',has:()=>GT|0,ic:()=>GTICKET},
+  {k:'mticket',n:'神秘扭蛋券',d:'用來抽神秘扭蛋機。取得方式：未知。',go:'myst',ic:()=>MTICKET},
   {k:'gem',n:'寶石',d:'養寵物用：解鎖每隻寵物需要 20 顆。',go:'shop',ic:()=>GEMSVG},
   {k:'apotion',n:'攻擊藥水',d:'使用後 10 分鐘內，暴風高塔攻擊輸出 2 倍。可以在這裡直接使用，也可以在暴風高塔戰鬥中點中間的藥水圖示使用。',go:'shop',ic:()=>POTSVG},
   {k:'bomb',n:'炸彈',d:'魔術方塊對戰中使用，炸掉自選的 8×2 區域。',go:'shop'},
@@ -5957,13 +5977,13 @@ function bagRender(){
   det.innerHTML='<span class="di">'+bagIc(it)+'</span><div class="dn"></div><div class="dd"></div><button class="btn db" type="button"></button>';
   det.querySelector('.dn').innerHTML='<span></span><b></b>';det.querySelector('.dn span').textContent=it.n;det.querySelector('.dn b').textContent=n?'持有 ×'+n:'未擁有';
   const dd=det.querySelector('.dd');dd.textContent=it.d;
-  const bt=det.querySelector('.db');bt.textContent=it.go==='gacha'?'前往扭蛋機':'前往商店';
+  const bt=det.querySelector('.db');bt.textContent=it.go==='myst'?'前往神秘扭蛋機':it.go==='gacha'?'前往扭蛋機':'前往商店';
   if(it.k==='apotion'){dd.dataset.pot='1';dd.textContent=(potOn()?'效果中，剩 '+mmss(potLeft())+'。':'')+it.d;bt.textContent=n?(potOn()?'再喝一瓶（續 10 分鐘）':'使用（10 分鐘 ×2）'):'前往商店';
     bt.onclick=()=>{if(n){drinkPotion();bagRender()}else{bagClose(true);$('coinbar').click()}};return}
   if(it.k==='dpotion'){dd.dataset.def='1';dd.textContent=(defOn()?'效果中，剩 '+mmss(defLeft())+'。':'')+it.d;bt.textContent=n?(defOn()?'再喝一瓶（續 10 分鐘）':'使用（10 分鐘）'):'前往商店';
     bt.onclick=()=>{if(n){drinkDef();bagRender()}else{bagClose(true);$('coinbar').click()}};return}
   if(!it.go){bt.hidden=true;return}
-  bt.onclick=()=>{bagClose(true);if(it.go==='gacha')gachaOpen();else $('coinbar').click()}}
+  bt.onclick=()=>{bagClose(true);if(it.go==='myst'){gachaOpen();gPage(1)}else if(it.go==='gacha')gachaOpen();else $('coinbar').click()}}
 function bagOpen(){if(phase!=='lobby')return;SFX.hold&&SFX.hold();bagSel='';bagRender();$('bag').hidden=false}
 function bagClose(q){if(!q)SFX.hold&&SFX.hold();$('bag').hidden=true}
 $('bagX').onclick=()=>bagClose();$('bag').addEventListener('click',e=>{if(e.target===$('bag'))bagClose()});
